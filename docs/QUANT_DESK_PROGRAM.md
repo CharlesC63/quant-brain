@@ -1,0 +1,102 @@
+# Quant Desk Program — from Simpler indicators to an autonomous options system
+
+*2026-08-26. Companion to `PLATFORM_MAP.md` (what the tools are) and `domains/technical-systems/simpler/ATLAS.md` (what the systems are). This document is the build plan. Every gate value, sizing number, and go-live decision in it is a placeholder for the operator to set — the knowledge base proposes, it never decides.*
+
+## 0. Where you are now (what exists as of this document)
+
+| Asset | State |
+|---|---|
+| Knowledge base (`quant-brain/`) | 27 clean-room indicator specs (0 verification errors), 18 course distillations, the Atlas, SpotGamma/ORATS/TrendSpider skills, ORATS 752-field catalog, Squeeze Intel schema + 21-issue analysis, 9 textbooks inventoried (not yet distilled) |
+| Data you can reach today | thinkorswim (charts, no API); TrendSpider (charts, scripts, backtester, ICE data); SpotGamma (daily 5,020-symbol Export, Copy-All levels, ToS study file, HIRO/TRACE screens); ORATS Dashboard Basic (Custom Backtester EOD+intraday with CSV signal upload, Otto 30 msgs, Stock/Option Scanner) — **no Data API token on this login**; Massive API (OHLCV, options chains, fundamentals — skill synced); OptionsRR lake (ORATS SMV history, AWS token) |
+| Existing discipline | OptionsRR charter: pre-registration, trial ledger, DSR/BH-FDR, embargoed OOS, cemetery, LOCK-029 broker allowlist, LLM boundary (LLM never sets gates/sizing) |
+| Your trading | Discretionary on ToS: Squeeze Ultra + Simpler tools; Squeeze Intel nightly |
+
+## 1. The four layers
+
+```
+Layer 4  AUTONOMOUS SYSTEM   scheduled agent → signals → risk gates → broker (paper first) → journal
+Layer 3  SYSTEM DESIGN       hypotheses → pre-registered experiments → validated rules → deployable spec
+Layer 2  RESEARCH ENGINE     data lake (OHLCV + ORATS + SpotGamma + SI) → indicator library → backtester → evals
+Layer 1  THE DESK            ToS + SpotGamma + ORATS daily loop for discretionary trading (today)
+Layer 0  KNOWLEDGE BASE      quant-brain: specs, atlas, skills, textbooks, evals (done / ongoing)
+```
+Each layer only consumes what the layer below has *verified*. The desk uses base rates the research engine measured; the system design only promotes rules that survived the engine; the autonomous system only runs specs the design layer ratified. Nothing goes up a layer on a vendor's claim.
+
+## 2. Layer 1 — The desk (start Monday)
+
+**Screen layout (ToS):** (a) daily + 195m + 78m of the name with Squeeze Ultra, 8/13/21 EMAs, ATR(14), SpotGamma levels study (re-pasted daily) and the Hedge Wall / Call Wall / Put Wall drawn; (b) SPX/ES with the SpotGamma index ladder (Vol Trigger, Zero Gamma, Combos); (c) internals panel ($TICK 5-SMA of 5-min, $ADD, VIX/VX) with Key Time Markers at 8:45/9:20/9:40/10:30/2:20/2:40 CT; (d) browser: SpotGamma HIRO + TRACE, ORATS Ticker Analysis, Squeeze Intel JSON viewer.
+
+**Daily loop** (full checklist: `skills/spotgamma/references/workflow-daily.md`):
+1. 6:00–8:00 CT — SpotGamma Founder's AM note; Copy-All index levels; note overnight *shifts*; classify regime (spot vs Zero Gamma / VT; stock vs Hedge Wall); paste ToS study. Export Equity Hub table (one click) into `data/spotgamma/YYYY-MM-DD.csv`.
+2. Candidates — Squeeze Intel picks (A/B+ only, `er_days > 14`, `pc_vol < 1`) ∪ Simpler scanner ideal squeezes ∪ TrendSpider scan of your own Ultra port. Keep names whose daily squeeze is mid-tier with the ideal EMA stack — the code definition, not the chart's colour.
+3. Pricing — ORATS Ticker Analysis (or Otto): `iv30d/orFcst20d`, `exErnIv30d`, `contango`, `slopepctile`, `impliedEarningsMove` vs `ernMv1..4`. Cheap IV (ratio < 0.9) → long call / call debit spread; rich (> 1.15) → put credit spread or wait. Expected move = `exErnIv × √(DTE/252) × price` sets target/stop distances.
+4. Entry — only on a level *and* a HIRO reversal (never the level alone); ignore MID-side flow; 0DTE-driven HIRO is unstable. Ladder GTC limits into the 8/13/21 zone; Squeeze Intel's own limits sit 3.8% below the close on average — that discount is worth copying.
+5. Management — ⅓ at 1.5 ATR, ⅓ at 2.5 ATR or 1.618 extension, rest on momentum warning; 2-minute ATR(9, ×2.9, EMA-modified) trail for intraday; hard invalidation = wall break or Hedge Wall rolling lower; exit before any earnings binary (Squeeze Intel forces F at `er_days ≤ 2`).
+6. 3:40 CT — `/debrief` style journal: plan vs reality per trade, grade plan adherence not P&L, one thing for tomorrow. Append to `journal/YYYY-MM-DD.md`. This journal is Layer 2 data.
+
+**Rules imported from the courses that the evidence supports:** trade only ideal squeezes; don't chase a fire you weren't positioned for (Squeeze Intel removes `squeeze_fired_unfilled` names); size ≤ 2% risk per trade (MTTU) — the 5%/trade in some decks is a contradiction flagged in the Atlas; take partials.
+
+## 3. Layer 2 — Research engine (weeks 1–6)
+
+**Repository:** `quant-research/` (Python 3.12, uv, pandas/polars, numpy, statsmodels, vectorbt or a small custom event backtester, pytest). Separate from `optionsrr/` (whose charter forbids LLM-authored research on its path) and from `quant-brain/` (knowledge only). Layout:
+```
+data/      raw/{massive,orats,spotgamma,squeeze_intel,trendspider_exports}  curated/  (parquet, immutable, dated)
+indicators/  one module per Simpler spec: squeeze_ultra.py, big3.py, true_momentum.py, hilo_elite.py, rotation.py, quantpivots.py, vscore.py ... each with tests against hand-computed fixtures
+events/    signal → event table (symbol, ts, tf, features at ts, no future columns)
+backtest/  event-study (MFE/MAE/hit-rate by ATR), price strategies, options overlay via ORATS marks
+research/  one folder per pre-registered experiment: HYPOTHESIS.md → RESULTS.md (never edited, only appended)
+evals/     question bank for the knowledge base + regression tests for indicators
+```
+**Data plan.** (1) OHLCV: Massive API daily + 1-min for the 550 Simpler-scanner names + index ETFs, 2010→. (2) Options: until the ORATS token question is settled, use ORATS Dashboard exports and the OptionsRR lake for EOD cores/strikes; when the Data API is on this login, `orats` CLI pulls `hist-eod-cores`, `hist-eod-strikes`, `hist-eod-hvs`, `hist-eod-earnings`. (3) SpotGamma: daily Equity Hub CSV from the desk loop (history starts the day you start; no backfill exists). (4) Squeeze Intel: `sources/squeeze-intel/raw/` nightly. (5) TrendSpider: scan exports and Strategy Tester trade logs as CSV.
+
+**Indicator library build order** (from the Atlas reproducibility matrix): Squeeze Ultra (spec decoded; ideal = tier 2 + EMA stack) → Squeeze Stats (the measurement tool) → Big 3 (KC 1.75, MACD 24/52/9, score ±15) → True Momentum Score (full ladders in spec) → HiLo Elite (90-constant ladder) → Rotation (histogram slots; note repaint) → QuantPivots (H1/L1/H2/L2, averaging period 10) → VScore/VWAP → Top Hat/RAF/Darvas. Each port ships with: fixture test vs thinkorswim screenshots on 3 symbols, a repaint audit (Atlas §6), and the TrendSpider port (`skills/trendspider`).
+
+**First experiments (the Atlas §8 tier-1 list, pre-registered):** H1 ideal vs non-ideal squeeze forward MFE in ATR; H3 bars-to-histogram-inflection distribution vs "8–10 bars"; H4 fire-direction base rate vs histogram sign; H6 A+ score 14 vs 15; H8 Squeeze Intel grade → 5/10/20-day return and whether `pc_vol` alone matches it; H9 fill rate of SI limits; H12 rotation repaint cost. Each is an event study, not a P&L backtest — base rates first. Statistics: block bootstrap CIs, Deflated Sharpe where a Sharpe is reported, BH-FDR across the batch, ticker-grouped CV for anything fitted (the Squeeze Intel report already showed grouped-CV R² dropping 0.74 → 0.53 — that pattern will recur).
+
+**ORATS as the options oracle:** for every price event with a validated base rate, upload the event CSV to the ORATS Custom Backtester (intraday engine, 30-DTE Δ40/Δ20 call debit spread and 30-DTE PCS as the two taught structures) and download the trade log. Same signals, independent implementation, their slippage model (75%→53% of width) — a cross-engine check, never statistical confirmation (same SMV data).
+
+## 4. Layer 3 — System design as a professional (weeks 4–12)
+
+A "complete trading system" here means a written spec with: universe and data; signal definition (code-level, look-ahead-free); regime filter (SpotGamma gamma sign / VT, VIX term structure); pricing filter (ORATS `iv30d/orFcst20d`, `exErnIv`, earnings exclusion); structure and strike rules; sizing (fractional Kelly on the measured edge, capped); exits (ATR partials, time stop, invalidation); portfolio rules (slot cap, correlation cap, sector cap — Squeeze Intel's 10-slot / 5-day-TTL rules are a reasonable starting shape); monitoring (drift tests); and the pre-registered numbers it must beat out of sample.
+
+Three candidate systems, in order of evidence available:
+1. **Ideal-Squeeze Momentum (equity + call debit spread).** Signal: Ultra ideal bull on daily with weekly ≥ tier 1; regime: stock above Hedge Wall and index above VT; pricing: `iv30d/orFcst20d < 1.0`, `er_days > 21`; structure: 30–45 DTE Δ40/Δ20 CDS or shares; exits: 1.5/2.5 ATR partials, 2-close-below-EMA21 stop. Everything here has a base rate in the tier-1 experiments.
+2. **Gamma-Regime Premium (SPX PCS / iron condor).** Signal: none — it is a regime-and-pricing system: positive gamma (spot above Zero Gamma and VT), `contango > 0`, VRP positive (`iv30d/orHv20d > 1.1`); structure: PCS short strike at/below Put Wall, IC inside Call/Put Walls, 30–45 DTE; exits: 50% of credit or Vol Trigger breach; skip OPEX week. Textbook grounding: Sinclair/Natenberg on VRP; academic on gamma regimes.
+3. **Squeeze-Intel-Follower (paper only, evaluation system).** Trade the A/B+ picks with their published limits and stops; purpose is to measure the vendor's real base rate at your fills — the Squeeze Intel ledger says 75% stock / 53% options win rate on small n; your log becomes the audit.
+
+**Textbook program feeding this layer** (ingest order): AFML ch. 3–4 (labeling, sample weights), ch. 7–8 (purged CV, feature importance), ch. 10–11 (bet sizing, backtest dangers), ch. 14 (DSR); Chan 2013 ch. 2–4 (backtesting pitfalls, mean reversion vs momentum); Pardo (walk-forward); Aronson ch. 6 (data-mining bias); Natenberg ch. 7–9, 11–12 (vol, spreads, greeks); MLAM §4 (ONC), §6 (feature importance), §8 (backtest overfitting). Each chapter → `domains/*/NOTES.md` with provenance, plus 5 eval questions.
+
+## 5. Layer 4 — Autonomous system (weeks 8+, gated)
+
+The autonomy ladder from the AI workshops is the right one and matches OptionsRR's charter: **read-only → notify → journal → paper-execute → live with hard gates.** Never skip a rung; each rung runs ≥ 4 weeks and is graded on plan adherence, not P&L.
+
+**Architecture (all deterministic code; the LLM is out of the trade loop):**
+```
+06:30  ingest      SpotGamma export (browser task you approve) · ORATS cores (API) · SI JSON · Massive bars
+07:00  compute     indicators → events → regime → pricing filters → candidate list with per-name base rate
+07:30  risk gates  slot cap, sector cap, correlation cap, earnings exclusion, VIX/VT regime switch, daily loss limit, max notional — YAML config, operator-set numbers only
+07:45  orders      paper broker first (ORATS autotrade paper / TrendSpider bot webhook → paper), then a real broker API under LOCK-029 allowlist (Schwab Trader API for the ToS account; IBKR as alternative) — never a browser-driven ToS click
+15:40  manage      ATR partials, stops, time stops from the spec; no discretionary override without a journal entry
+16:30  journal     fills, plan-vs-reality, drift metrics; append-only; weekly DSR/rolling-window monitoring vs pre-registered bands
+```
+The LLM's roles: morning brief (full analysis, zero verdicts), anomaly explanation, journal synthesis, research assistant. Not: gate values, sizing, order placement.
+
+**Kill switches (operator-set):** daily loss, consecutive-loss count, drawdown from peak, data-staleness (ORATS `updatedAt`, SpotGamma export age), regime flip mid-day (VT breach), any fill outside the expected-slippage band.
+
+## 6. Ninety-day sequence
+
+| Weeks | Deliverable |
+|---|---|
+| 1 | Desk running with the daily loop; SpotGamma export + SI JSON archived daily; `quant-research` repo scaffolded; Squeeze Ultra + Stats ported to Python with fixture tests |
+| 2–3 | Massive OHLCV lake for the scanner universe; event tables for Ultra/Big3; experiments H1, H3, H4, H6 run and written up |
+| 4–5 | ORATS token resolved; H8/H9 on Squeeze Intel with 40+ issues; first CSV-signal run in the ORATS backtester; AFML ch. 3–4, 7–8 distilled |
+| 6–8 | System 1 spec pre-registered; walk-forward + purged-CV results; TrendSpider port live as your own scan; System 2 regime study with your SpotGamma history (≈40 days by then) |
+| 9–10 | Read-only autonomous brief running on a schedule; risk-gate YAML drafted by you; paper broker connected |
+| 11–12 | Paper-execute System 1 with full journal; review against pre-registered bands; decide on live (or not) |
+
+## 7. Decisions only you can make
+1. Which ORATS login carries the Data API (or buy Delayed on this one).
+2. Broker for Layer 4 (Schwab Trader API vs IBKR) and whether ToS stays display-only.
+3. Risk numbers: per-trade risk %, slot cap, daily loss, drawdown kill — all placeholders until you set them.
+4. Universe: Simpler's 550 names vs S&P 500 + liquid ETFs.
+5. How much of the textbook program precedes system design (recommend AFML + Chan before pre-registering System 1).

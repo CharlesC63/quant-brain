@@ -1,0 +1,66 @@
+ticker,position_source,leg_group_id,structure,contract_label,direction,strike,expiry,entry_premium,exit_premium,contracts,pnl_dollar,pnl_pct,fill_date,closed_date,reason,n_legs,first_issue,last_issue,reason_family,restated
+ZM,default,default:ZM,long_call,100C 07-17,call,100.0,2026-07-17,7.5,12.0,7,3150.0,60.0,2026-05-29,2026-06-04,T1 $16.00 + trail $8.00,1,2026-08-04,2026-08-13,Trail stop,False
+SLB,default,default:SLB,long_call,50C 07-17,call,50.0,2026-07-17,6.5,7.88,8,1104.0,21.2,2026-05-27,2026-06-05,T1 $8.25 + trail $7.50,1,2026-08-04,2026-08-13,Trail stop,False
+IBKR,default,default:IBKR,long_call,85C 07-17,call,85.0,2026-07-17,5.0,9.88,10,4880.0,97.6,2026-06-04,2026-06-15,T1 $9.50 + T2 $10.25,1,2026-08-04,2026-08-13,T1 + trail/T2 (legacy label),False
+BKR,default,default:BKR,long_call,55C 07-17,call,55.0,2026-07-17,6.45,6.15,8,-240.0,-4.7,2026-06-16,2026-06-17,Stop hit,1,2026-08-04,2026-08-13,Stop hit,False
+ADM,default,default:ADM,long_call,75C 07-17,call,75.0,2026-07-17,3.8,2.67,13,-1469.0,-29.7,2026-06-16,2026-06-18,Stop hit,1,2026-08-04,2026-08-13,Stop hit,False
+CAT,default,default:CAT,long_call,860C 07-17,call,860.0,2026-07-17,82.88,135.25,1,5237.0,63.2,2026-06-08,2026-06-18,Target hit (final),1,2026-08-04,2026-08-13,Target hit (final),False
+DOCN,default,default:DOCN,long_call,165C 07-17,call,165.0,2026-07-17,26.55,18.1,2,-1690.0,-31.8,2026-06-17,2026-06-22,Stop hit,1,2026-08-04,2026-08-13,Stop hit,False
+SMTC,default,default:SMTC,long_call,145C 07-17,call,145.0,2026-07-17,18.6,35.15,3,4965.0,89.0,2026-06-17,2026-06-22,Target hit (partial),1,2026-08-04,2026-08-13,Target hit (partial/T1),False
+APLD,default,default:APLD,long_call,41C 08-21,call,41.0,2026-08-21,8.05,7.55,6,-300.0,-6.2,2026-06-23,2026-06-24,Stop hit,1,2026-08-04,2026-08-13,Stop hit,False
+GH,default,default:GH,long_call,120C 08-21,call,120.0,2026-08-21,18.55,28.6,2,2010.0,54.2,2026-06-22,2026-06-25,Target hit (final),1,2026-08-04,2026-08-13,Target hit (final),False
+AMD,default,default:AMD,long_call,480C 08-21,call,480.0,2026-08-21,80.6,83.45,1,285.0,3.5,2026-06-23,2026-06-26,Trail stop,1,2026-08-04,2026-08-13,Trail stop,False
+CSX,default,default:CSX,long_call,42.5C 07-17,call,42.5,2026-07-17,4.05,5.25,12,1440.0,29.6,2026-06-16,2026-06-26,Target hit (final),1,2026-08-04,2026-08-13,Target hit (final),False
+LLY,default,default:LLY,long_call,1040C 08-21,call,1040.0,2026-08-21,125.33,192.73,1,6740.0,53.8,2026-06-25,2026-06-26,Target hit (T1),1,2026-08-04,2026-08-13,Target hit (partial/T1),False
+NESR,default,default:NESR,long_call,22.5C 07-17,call,22.5,2026-07-17,3.6,5.7,14,2940.0,58.3,2026-06-16,2026-06-26,Target hit (final),1,2026-08-04,2026-08-13,Target hit (final),False
+CGNX,default,default:CGNX,long_call,60C 08-21,call,60.0,2026-08-21,9.7,11.4,5,850.0,17.5,2026-06-23,2026-07-01,Trail stop,1,2026-08-04,2026-08-13,Trail stop,False
+GTX,default,default:GTX,long_call,31C 07-17,call,31.0,2026-07-17,3.59,4.15,14,784.0,15.6,2026-06-23,2026-07-01,T1 $4.60 + trail stop $3.70,1,2026-08-04,2026-08-13,Trail stop,False
+RIOT,default,default:RIOT,long_call,25C 07-17,call,25.0,2026-07-17,3.7,1.95,14,-2450.0,-47.3,2026-06-23,2026-07-01,Stop hit,1,2026-08-04,2026-08-13,Stop hit,False
+MRVL,default,default:MRVL,long_call,260C 08-21,call,260.0,2026-08-21,51.5,35.0,1,-1650.0,-32.0,2026-07-01,2026-07-02,Stop hit,1,2026-08-04,2026-08-13,Stop hit,False
+DELL,default,default:DELL,long_call,400C 08-21,call,400.0,2026-08-21,58.85,53.55,1,-530.0,-9.0,2026-07-13,2026-07-15,Trail stop,1,2026-08-04,2026-08-13,Trail stop,False
+NTAP,default,default:NTAP,long_call,160C 08-21,call,160.0,2026-08-21,11.9,11.9,4,0.0,0.0,2026-07-13,2026-07-15,Trail stop,1,2026-08-04,2026-08-13,Trail stop,False
+PENG,default,default:PENG,long_call,70C 08-21,call,70.0,2026-08-21,12.9,17.2,2,860.0,33.3,2026-07-14,2026-07-15,"Target hit (T1, 50%)",1,2026-08-04,2026-08-13,Target hit (partial/T1),False
+PENG,default,default:PENG,long_call,70C 08-21,call,70.0,2026-08-21,12.9,12.0,2,-180.0,-7.0,2026-07-14,2026-07-15,Trail stop after partial,1,2026-08-04,2026-08-13,Trail stop after partial,False
+AMD,default,default:AMD,long_call,490C 08-21,call,490.0,2026-08-21,83.2,53.85,1,-2935.0,-35.3,2026-07-13,2026-07-16,Stop hit,1,2026-08-04,2026-08-13,Stop hit,False
+CCK,default,default:CCK,long_call,105C 09-18,call,105.0,2026-09-18,12.8,13.39,2,118.0,4.6,2026-07-24,2026-07-24,"Target hit (T1, 50%)",1,2026-08-04,2026-08-13,Target hit (partial/T1),False
+CCK,default,default:CCK,long_call,105C 09-18,call,105.0,2026-09-18,12.8,14.7,2,380.0,14.8,2026-07-24,2026-07-27,Target hit (final),1,2026-08-04,2026-08-13,Target hit (final),False
+CVS,default,default:CVS,long_call,100C 09-18,call,100.0,2026-09-18,10.65,3.35,3,-2190.0,-68.5,2026-07-27,2026-07-28,"Target hit (T1, 50%)",1,2026-08-04,2026-08-13,Target hit (partial/T1),False
+CVS,default,default:CVS,long_call,100C 09-18,call,100.0,2026-09-18,10.65,11.45,2,160.0,7.5,2026-07-27,2026-07-28,Target hit (final),1,2026-08-04,2026-08-13,Target hit (final),False
+MAC,default,default:MAC,long_call,24C 08-21,call,24.0,2026-08-21,2.15,2.6,12,540.0,20.9,2026-07-22,2026-07-28,"Target hit (T1, 50%)",1,2026-08-04,2026-08-13,Target hit (partial/T1),False
+MAC,default,default:MAC,long_call,24C 08-21,call,24.0,2026-08-21,2.15,1.85,11,-330.0,-14.0,2026-07-22,2026-07-30,Trail stop after partial,1,2026-08-04,2026-08-13,Trail stop after partial,False
+WSBC,default,default:WSBC,long_call,40C 09-18,call,40.0,2026-09-18,2.35,2.45,11,110.0,4.3,2026-07-31,2026-08-03,"Target hit (T1, 50%)",1,2026-08-04,2026-08-13,Target hit (partial/T1),False
+SON,default,default:SON,long_call,55C 09-18,call,55.0,2026-09-18,3.8,4.0,7,140.0,5.3,2026-07-30,2026-08-04,"Target hit (T1, 50%)",1,2026-08-04,2026-08-13,Target hit (partial/T1),False
+PACS,default,default:PACS,long_call,40C 09-18,call,40.0,2026-09-18,8.8,2.95,6,-3510.0,-66.5,2026-07-31,2026-08-05,Stop hit,1,2026-08-05,2026-08-14,Stop hit,False
+AUB,default,default:AUB,long_call,40C 08-21,call,40.0,2026-08-21,2.75,2.15,18,-1080.0,-21.8,2026-07-23,2026-08-06,Time stop,1,2026-08-06,2026-08-14,Time stop,False
+SON,default,default:SON,long_call,55C 09-18,call,55.0,2026-09-18,3.8,3.4,6,-240.0,-10.5,2026-07-30,2026-08-06,Trail stop after partial,1,2026-08-06,2026-08-17,Trail stop after partial,False
+ORKA,default,default:ORKA,long_call,85C 08-21,call,85.0,2026-08-21,12.5,17.5,2,1000.0,40.0,2026-07-27,2026-08-10,"Target hit (T1, 50%)",1,2026-08-10,2026-08-17,Target hit (partial/T1),False
+ONB,default,default:ONB,long_call,25C 09-18,call,25.0,2026-09-18,2.4,1.7,21,-1470.0,-29.2,2026-07-29,2026-08-12,Time stop,1,2026-08-12,2026-08-18,Time stop,False
+ORKA,default,default:ORKA,long_call,85C 08-21,call,85.0,2026-08-21,12.5,22.6,2,2020.0,80.8,2026-07-27,2026-08-12,Target hit (final),1,2026-08-12,2026-08-17,Target hit (final),False
+ASB,default,default:ASB,long_call,30C 09-18,call,30.0,2026-09-18,1.95,2.25,7,210.0,15.4,2026-08-06,2026-08-13,"Target hit (T1, 50%)",1,2026-08-13,2026-08-18,Target hit (partial/T1),False
+ASB,deep_dive,ASB:deep_dive:2026-09-18:call_debit_spread:lc30_sc35,call_debit_spread,30/35C 09-18,call,30.0,2026-09-18,1.95,2.26,7,217.0,15.9,2026-08-06,2026-08-13,"Target hit (T1, 50%)",2,2026-08-13,2026-08-18,Target hit (partial/T1),False
+JNJ,default,default:JNJ,long_call,250C 09-18,call,250.0,2026-09-18,16.15,13.8,3,-705.0,-14.6,2026-07-30,2026-08-13,Time stop,1,2026-08-13,2026-08-18,Time stop,False
+USB,default,default:USB,long_call,60C 09-18,call,60.0,2026-09-18,4.65,5.95,3,390.0,28.0,2026-08-04,2026-08-13,"Target hit (T1, 50%)",1,2026-08-13,2026-08-18,Target hit (partial/T1),False
+WSBC,default,default:WSBC,long_call,40C 09-18,call,40.0,2026-09-18,2.35,2.75,10,400.0,17.0,2026-07-31,2026-08-13,Target hit (final),1,2026-08-13,2026-08-18,Target hit (final),False
+RELY,default,default:RELY,long_call,23C 09-18,call,23.0,2026-09-18,2.15,3.9,6,1050.0,81.4,2026-08-10,2026-08-14,"Target hit (T1, 50%)",1,2026-08-14,2026-08-18,Target hit (partial/T1),False
+CROX,deep_dive,CROX:deep_dive:2026-09-18:call_debit_spread:lc140_sc150,call_debit_spread,140/150C 09-18,call,140.0,2026-09-18,3.25,1.65,8,-1280.0,-49.2,2026-08-06,2026-08-17,closed to make room — weakest open position at the 10-slot cap,2,2026-08-17,2026-08-18,Evicted (10-slot cap),False
+CROX,default,default:CROX,long_call,130C 09-18,call,130.0,2026-09-18,11.0,7.05,2,-790.0,-35.9,2026-08-06,2026-08-17,closed to make room — weakest open position at the 10-slot cap,1,2026-08-17,2026-08-18,Evicted (10-slot cap),False
+FTNT,deep_dive,FTNT:deep_dive:2026-09-18:call_debit_spread:lc150_sc170,call_debit_spread,150/170C 09-18,call,150.0,2026-09-18,10.25,9.13,2,-224.0,-10.9,2026-08-07,2026-08-18,closed to make room — weakest open position at the 10-slot cap,2,2026-08-18,2026-08-18,Evicted (10-slot cap),True
+FTNT,default,default:FTNT,long_call,150C 09-18,call,150.0,2026-09-18,16.65,12.75,2,-780.0,-23.4,2026-08-07,2026-08-18,closed to make room — weakest open position at the 10-slot cap,1,2026-08-18,2026-08-18,Evicted (10-slot cap),False
+ILMN,default,default:ILMN,long_call,190C 09-18,call,190.0,2026-09-18,17.6,8.55,1,-905.0,-51.4,2026-08-06,2026-08-18,closed to make room — weakest open position at the 10-slot cap,1,2026-08-18,2026-08-18,Evicted (10-slot cap),False
+ASB,deep_dive,ASB:deep_dive:2026-09-18:call_debit_spread:lc30_sc35,call_debit_spread,30/35C 09-18,call,30.0,2026-09-18,1.95,1.35,6,-360.0,-30.8,2026-08-06,2026-08-19,Trail stop after partial,2,2026-08-19,2026-08-19,Trail stop after partial,False
+ASB,default,default:ASB,long_call,30C 09-18,call,30.0,2026-09-18,1.9,1.57,6,-198.0,-17.4,2026-08-06,2026-08-19,Trail stop after partial,1,2026-08-19,2026-08-19,Trail stop after partial,False
+CGON,deep_dive,CGON:deep_dive:2026-09-18:call_debit_spread:lc75_sc85,call_debit_spread,75/85C 09-18,call,75.0,2026-09-18,4.05,4.65,2,120.0,14.8,2026-08-14,2026-08-19,"Target hit (T1, 50%)",2,2026-08-19,2026-08-25,Target hit (partial/T1),False
+CGON,default,default:CGON,long_call,70C 09-18,call,70.0,2026-09-18,10.85,14.15,1,330.0,30.4,2026-08-14,2026-08-19,"Target hit (T1, 50%)",1,2026-08-19,2026-08-19,Target hit (partial/T1),False
+DNTH,deep_dive,DNTH:deep_dive:2026-09-18:call_debit_spread:lc100_sc115,call_debit_spread,100/115C 09-18,call,100.0,2026-09-18,8.55,9.45,1,90.0,10.5,2026-08-14,2026-08-19,"Target hit (T1, 50%)",2,2026-08-19,2026-08-25,Target hit (partial/T1),False
+DNTH,default,default:DNTH,long_call,100C 09-18,call,100.0,2026-09-18,14.2,18.0,1,380.0,26.8,2026-08-14,2026-08-19,"Target hit (T1, 50%)",1,2026-08-19,2026-08-25,Target hit (partial/T1),False
+FTNT,deep_dive,FTNT:deep_dive:2026-09-18:call_debit_spread:lc150_sc170,call_debit_spread,150/170C 09-18,call,150.0,2026-09-18,9.6,8.25,2,-270.0,-14.1,2026-08-07,2026-08-19,closed to make room — weakest open position at the 10-slot cap (exited at the open),2,2026-08-19,2026-08-19,Evicted (10-slot cap),False
+LLY,deep_dive,LLY:deep_dive:2026-09-18:call_debit_spread:lc1160_sc1300,call_debit_spread,1160/1300C 09-18,call,1160.0,2026-09-18,51.02,95.93,1,4491.0,88.0,2026-08-14,2026-08-19,"Target hit (T1, all — 1 contract)",2,2026-08-19,2026-08-25,Target hit (partial/T1),False
+LLY,default,default:LLY,long_call,1160C 09-18,call,1160.0,2026-09-18,62.0,141.65,1,7965.0,128.5,2026-08-14,2026-08-19,"Target hit (T1, all — 1 contract)",1,2026-08-19,2026-08-25,Target hit (partial/T1),False
+PNC,deep_dive,PNC:deep_dive:2026-09-18:call_debit_spread:lc260_sc270,call_debit_spread,260/270C 09-18,call,260.0,2026-09-18,2.45,1.04,8,-1128.0,-57.6,2026-08-18,2026-08-19,Stop hit,2,2026-08-19,2026-08-25,Stop hit,False
+PNC,default,default:PNC,long_call,250C 09-18,call,250.0,2026-09-18,8.95,4.55,3,-1320.0,-49.2,2026-08-18,2026-08-19,Stop hit,1,2026-08-19,2026-08-25,Stop hit,False
+USB,default,default:USB,long_call,60C 09-18,call,60.0,2026-09-18,4.58,4.08,2,-100.0,-10.9,2026-08-04,2026-08-19,Trail stop after partial,1,2026-08-19,2026-08-19,Trail stop after partial,False
+DK,deep_dive,DK:deep_dive:2026-09-18:call_debit_spread:lc65_sc70,call_debit_spread,65/70C 09-18,call,65.0,2026-09-18,1.9,1.62,9,-252.0,-14.7,2026-08-17,2026-08-20,Trail stop,2,2026-08-20,2026-08-25,Trail stop,False
+DK,default,default:DK,long_call,62.5C 09-18,call,62.5,2026-09-18,5.6,4.75,4,-340.0,-15.2,2026-08-17,2026-08-20,Trail stop,1,2026-08-20,2026-08-25,Trail stop,False
+DNTH,deep_dive,DNTH:deep_dive:2026-09-18:call_debit_spread:lc100_sc115,call_debit_spread,100/115C 09-18,call,100.0,2026-09-18,8.55,8.55,1,0.0,0.0,2026-08-14,2026-08-20,Trail stop after partial,2,2026-08-20,2026-08-25,Trail stop after partial,False
+DNTH,default,default:DNTH,long_call,100C 09-18,call,100.0,2026-09-18,14.2,14.25,1,5.0,0.4,2026-08-14,2026-08-20,Trail stop after partial,1,2026-08-20,2026-08-25,Trail stop after partial,False
+RELY,default,default:RELY,long_call,23C 09-18,call,23.0,2026-09-18,2.12,2.38,6,156.0,12.3,2026-08-10,2026-08-20,Trail stop after partial,1,2026-08-20,2026-08-25,Trail stop after partial,False
