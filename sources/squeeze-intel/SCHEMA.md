@@ -1,6 +1,6 @@
 # Squeeze Intel nightly JSON — schema notes (schema_version 1.3.0)
 
-Observed from five issues (scan dates 2026-08-18, 19, 20, 21, 24). Drop each night's raw JSON into this folder as `YYYY-MM-DD.json`; nothing here is redistributed.
+Observed from five issues (scan dates 2026-08-18, 19, 20, 21, 24); archive now holds 26 issues 2026-07-27 → 2026-09-02 (2026-08-26 was not captured). Issues added 2026-09-03: 08-27, 08-28, 08-31, 09-01 (5 picks only), 09-02 — all schema 1.3.0, VIX 14.4–16.3 contango, swing_health 4 → 2 DETERIORATING across the week. Drop each night's raw JSON into this folder as `YYYY-MM-DD.json`; nothing here is redistributed.
 
 ## Top level
 `schema_version`, `product`, `scan_date`, `generated_at` (~16:35–16:38 CT), `disclaimer`, `usage_note` ("Grades are absolute: they map to fixed score bands and are not ranked against tonight's list"), `counts {picks, published_picks}`, `profile`, `market`, `picks[]`, `swing_health`, `portfolio`, `portfolio_options`, `context`, `coverage`.

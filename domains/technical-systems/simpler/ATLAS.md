@@ -84,7 +84,7 @@ Synthesized 2026-08-26 from 27 clean-room indicator specs (`indicators/`), 18 co
 | 9 × 2.4 | Big 3 code (condition 15 and stack) | [indicators/big3-squeeze.md §2] |
 | 10 × 3.1 | True Momentum / TM Score ATR light (±5 pts) | [indicators/true-momentum.md §3.4] |
 | 5 × 3.5 | Allison 15-min setup chart | [courses/small-account-growth.md §2d] |
-| Modified TR | max(min(H−L, 1.5×avg(H−L)), gap-adjusted terms); stop ratchets, flips on close | [SG-notes §D] |
+| Modified TR | `HiLo = min(H−L, 1.5×SMA_n(H−L))`; `HRef/LRef` gap terms halved; `TR_mod = max(HiLo, HRef, LRef)`; stop = EMA_n(TR_mod)×k; ratchets, **flips on the close** vs the prior bar's stop; alerts one bar late. Taught sets: 9×2.9 (Gambell, 2m ES/SPX), 9×2.4 (Big 3), 10×3.1 (True Momentum) — one algorithm | [indicators/hg-atr-trailing-stops.md §A] [SG-notes §D] |
 
 **2g. QuantPivots.** up_p = 100·(H_{p−1} − O_{p−1})/C_{p−1}, down_p likewise; aveUp = SMA_N(up), SD_N; H1 = O_p(1+aveUp/100), H2 = O_p(1+(aveUp+SD)/100); L1/L2 mirrored; N = 30 (10 for ≥ quarter — code default and JC's p43 dialog agree); levels fixed for the period. [indicators/darvas-quantpivots-multicross.md §B2–B3] [courses/sandbox-strategy.md §2]
 
@@ -273,6 +273,10 @@ Flags: **U** self-reported/unverifiable · **T** in-sample tool output (reproduc
 | Sam Cloud / Multi MA / IV labels / Key Times | yes | yes (IV: no) | IV rank & percentile as separate fields | no | [indicators/sam-cloud-multi-ma.md §6] [indicators/iv-percentile.md §6] |
 | Rokop VWAP system | yes with tick-aggregated data | partial (no tick bars/delta) | — | HIRO ≈ Market Delta on ES only | [courses/small-account-futures.md §10] |
 | Squeeze Intel engine | no (score partly reverse-engineered, R² 0.74; hidden RS input) | — | `pc_vol`, `iv_hv`, `wksNextErn`, `slope` all native | walls, GEX, gamma_flip = SpotGamma | [SI-REPORT §2,6] [ORATS-CAT §1] |
+| ATR flip stop (Gambell 9×2.9) / chandelier label | yes | script (TrendSpider's ATR stop is the chandelier, not the flip) | — | no | close-flip vs stop-order fill is a declared S3 convention [indicators/hg-atr-trailing-stops.md §A5] |
+| PDH/PDL/PDC · SwingLevelsPRO · 2Y−FFR label | yes / yes with a 100-bar confirmation lag / FRED | native / script / no | — | no | SwingLevelsPRO stamps the pivot 100 bars before it is knowable [indicators/levels-and-macro-labels.md §B5] |
+| Cumulative / Comparative $TICK | **no** — needs exchange tick and A/D series (ToS-only); lake proxy = per-minute up-minus-down count | chart only | — | no | proxy must be labelled as such [indicators/cumulative-tick.md §A6] |
+| GRaB candles (34-EMA wave) · FibQueen 8/34 trigger | yes | native | — | no | wave state {above, inside, below} is a 3-state trend label for S4 [indicators/grab-candles-fibqueen-ema.md §A7] |
 | SpotGamma-as-taught | no (proprietary levels) | alerts on imported levels | OI/volume per strike for the missing sweep/block test | yes | [courses/options-flow-secrets.md §10] |
 
 ---

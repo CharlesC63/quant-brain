@@ -38,3 +38,8 @@ None beyond the cloud, the level line, and the bubble. No alerts, no scan plots.
 
 ## 9. Open questions / undisclosed
 - None material; the studies are what they appear to be.
+
+## Variants seen 2026-09-03 (operator exports in `SimplerX/`)
+- `SamCloudSTUDY.ts` (loose, no header): the same two-MA cloud with **FastLength = 21** instead of the shipped 20 — the operator's own edit (an 8/21-style fast line); the shipped `ST_SamCloudSTUDY.ts` (© 2026, 5/5/26) in `True Momentum Pro System/` is unchanged. Record which is on the chart when citing a Sam Cloud read.
+- `ST_Multi_MASTUDY-2.ts` = Eric Purdy's original (Last Revision 10/07/20); `True Momentum Pro System/ST_Multi_MASTUDY.ts` = Sam Shames' 5/1/26 re-issue — the bodies are byte-identical apart from the header, so the spec above covers both.
+- `IVPercentileSTUDY.ts` and `ST_KeyTimeMarkersSTUDY.ts` re-exported loose are identical to the copies already spec'd (`iv-percentile.md`, `key-time-markers-ivpercent.md`).

@@ -46,6 +46,8 @@ State is read from the **previous bar**; `boxHigh`/`boxLow` are the running box 
 * The fractal-arrow block (lookback 8, `arrowOffset` = min(len−1, lastBar−bar)) is reused verbatim in `ST_VWAPMax` for arrow *placement* (`vscore-volume-suite.md`).
 * Different from the classic Darvas rule (box bottom = lowest low after the top, each confirmed by 3 bars); here confirmation counts are 2 and 2, and the first post-top bar's low is ignored.
 
+**Alias (2026-09-03):** `ST_DarvasBoxSTUDY.ts` (By Eric Purdy, Revision 09/20/17, © 2017; from `SimplerX/Day Trading Futures Strategy plus Live Trading/Darvas Box Indicator/`, Rokop's futures class) is the same six-state box machine, breakout arrows and backward extensions without the fractal pivot arrows and without the `plotDarvasBox`/`plotDarvasArrows` toggles — the 2017 base that the 2021 "LSG" Signals version extends. Same look-ahead in the backward extension (A5). No separate spec.
+
 ## A8. Testable hypotheses
 1. Event: `breakoutLong` bar (close above a confirmed box top). Hypothesis: 10-bar forward return > unconditional; falsified if not significant.
 2. Boxes whose height < 1·ATR(14) at confirmation break out with larger 10-bar follow-through than boxes > 2·ATR; falsified if no monotone relation.
