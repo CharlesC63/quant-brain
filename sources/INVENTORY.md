@@ -15,7 +15,7 @@ Status legend: **text** = extracts cleanly · **OCR** = scanned, needs OCR befor
 | 4 | Harvey, Liu, Zhu — *…and the Cross-Section of Expected Returns* | multiplicity, t-stat hurdles | 64 | text | **INGESTED 2026-08-27** (same notes file as #3); verified. |
 | 5 | Aronson — *Evidence-Based Technical Analysis* (2007) | validation, data-mining bias, TA claims testing | 544 | text | **INGESTED 2026-08-27** → `aronson-part1-ch01-04.md`, `aronson-part2-ch04-06.md`, `aronson-part3-ch07-09.md`; evals 38/25/25 Q; verified. |
 | 6 | Natenberg — *Option Volatility & Pricing* (2nd ed., 1994) | options-pricing-greeks, vol trading | 475 | OCR'd 2026-08-27 | **INGESTED 2026-08-27** → `domains/options-pricing-greeks/books/natenberg-part{1..4}-*.md`; evals 30/25/15/23 Q; verified (`…_natenberg.md`, 112/119 confirmed, 6 OCR-unverifiable figures flagged in the notes). OCR'd copy delivered back to Research_Text as `*_ocr.pdf`. |
-| 7 | Chan — *Quantitative Trading: How to Build Your Own Algorithmic Trading Business* | business of quant, backtesting basics, Kelly | 220 | **PLACEHOLDER** | **SOURCE IS FAKE**: the "full" PDF has real text on pp. 1–27 only; pp. 28–220 are filler. `L-0016903735` (25-page sample) is the only genuine copy — KEEP it. Stub written from the sample: `domains/strategy-design/books/chan-quantitative-trading.md`, `evals/chan-qt.md` (16 Q + 40 pending). **Operator: re-source a genuine PDF.** |
+| 7 | Chan — *Quantitative Trading: How to Build Your Own Algorithmic Trading Business* (2nd ed., 2021) | business of quant, backtesting basics, Kelly, execution, exits, CPO | 232 (printed) | Perlego ereader 2026-09-03 | **INGESTED 2026-09-03** from the operator's Perlego subscription (chapters 1–8 in full; prefaces from the 25-page sample) → `domains/strategy-design/books/chan-quantitative-trading.md`, `evals/chan-qt.md` (59 Q). Raw text kept transient, not in the repo. The local "full" PDF (`chanqt.pdf`, 220 pp.) remains a **placeholder** (filler beyond p. 27) — do not cite it; the 25-page sample `L-0016903735` is the only genuine local file. Verified 2026-09-03 for Ch. 3–8 (see notes §1). |
 | 8 | Pardo — *Design, Testing, and Optimization of Trading Systems* (1st ed., Wiley 1992 — not the 2008 *Evaluation and Optimization*; same WFA/WFE rules, different pagination) | walk-forward, optimization, robustness | 175 | OCR'd 2026-08-27 | **INGESTED 2026-08-27** → `domains/backtesting-and-validation/books/pardo-evaluation-optimization.md`, `evals/pardo.md` (50 Q); verified. |
 | 9 | López de Prado — *Machine Learning for Asset Managers* (Cambridge Elements, 2020) | denoising/detoning, ONC clustering, financial labels, MDA/clustered feature importance, HRP/NCO, backtest overfitting | 150 | text (OCR'd) | **INGESTED 2026-08-27** → `domains/portfolio-and-ml/books/mlam-2020.md`, `evals/mlam.md` (44 Q); verified. File: `Machine Learning for Asset Managers - Lopez de Prado 2020 (OCR).pdf`. |
 
@@ -49,14 +49,14 @@ Status legend: **text** = extracts cleanly · **OCR** = scanned, needs OCR befor
 
 ## Files to drop / dedupe
 - `* - Copy.pdf` ×5 (Tsay, Koskinen, Osborne-Rubinstein, TSaM, and one more) — exact duplicates.
-- ~~`L-0016903735-pdf.pdf` — 25-page sample of Chan *Quantitative Trading* (full copy held).~~ **KEEP** — the "full copy" is a placeholder (see Tier 1 #7).
+- ~~`L-0016903735-pdf.pdf` — 25-page sample of Chan *Quantitative Trading* (full copy held).~~ **KEEP** — the "full copy" PDF is a placeholder; the book was ingested from Perlego instead (see Tier 1 #7).
 - `e01_978-1-119-48208-6_01.pdf` — AFML front matter/TOC (full copy held).
 
 ## OCR queue (run in cloud workspace with tesseract/ocrmypdf before ingestion)
 ~~Natenberg · Pardo · Crack · OHLCV playbook~~ (OCR'd 2026-08-27; `*_ocr.pdf` copies delivered) · Carter (one edition) · spot-check AFML (text layer proved adequate for parts 1–2).
 
 ## Tier 1 status (2026-08-27)
-8 of 9 sources distilled, evaluated and adversarially verified (280 claims checked, 4 corrections applied — reports in `sources/VERIFICATION_BOOKS_2026-08-27_*.md`). Cross-source synthesis: `docs/TEXTBOOK_DOCTRINE.md`. Playbooks and research files updated with citations the same day. Outstanding: Chan *Quantitative Trading* (#7, placeholder source).
+8 of 9 sources distilled, evaluated and adversarially verified (280 claims checked, 4 corrections applied — reports in `sources/VERIFICATION_BOOKS_2026-08-27_*.md`). Cross-source synthesis: `docs/TEXTBOOK_DOCTRINE.md`. Playbooks and research files updated with citations the same day. Outstanding as of 2026-08-27: Chan *Quantitative Trading* (#7, placeholder source). **Update 2026-09-03:** #7 ingested from Perlego (9/9 distilled); a subagent verification pass over Ch. 3–8 (≈ 185 claims, 5 corrected, 1 re-tagged, 6 softened) is recorded in the notes' §1; Ch. 1–2 were not re-verified (raw text not retained).
 
 ## Not in this folder yet
 Slides, thinkorswim indicators, and web resources — separate inventory once their locations are provided.

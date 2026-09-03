@@ -1,0 +1,16 @@
+{
+ "strikes_sha256": "3b1e8a6141721086",
+ "code_sha256": "d0091c4e054f2b3f",
+ "rows": 33754,
+ "built": "2026-09-03",
+ "tickers": [
+  "IWM",
+  "NDX",
+  "QQQ",
+  "SPX",
+  "SPXW",
+  "SPX_CPLX",
+  "SPY",
+  "XSP"
+ ]
+}

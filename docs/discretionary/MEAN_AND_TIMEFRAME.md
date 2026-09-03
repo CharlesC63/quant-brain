@@ -16,7 +16,7 @@ Source: user's Cowork transcript from another machine (Operative Mean Detector v
 | Entry timing | 1–2 rungs below thesis: 195m (not 4h — uneven equity bars), 30m (only clean equity intraday aggregation) | RTH-only charts below daily |
 | Execution | < 15m | mean = VWAP / anchored VWAP, not an EMA |
 | Hold | ≈ 7–10 bars of the squeeze's timeframe | daily → 1–3 weeks; 195m → 2–4 days; 30m → intraday (0DTE, parked) |
-| Options DTE | ≥ 3 × expected hold | daily squeeze → 30–45 DTE; 195m → weeklies |
+| Options DTE | ≥ 3 × expected hold | **as taught (verified 2026-09-02, `domains/technical-systems/simpler/VERIFIED_CLAIMS.md` VC-1):** daily squeeze → JC: ≥ 30 days (long calls may go 60; debit/credit spreads 30 "no need to go further"), Horton: 30+ DTE; 4h → Horton 10–15+ DTE; 2h/1h/30m/15m → Horton 5–10+ DTE (JC on the 30m: "a few days to expiration"); 5m → 2–5+ DTE; QuantPivot-level index condors → JC: 2h/4h levels 0DTE, daily next-day, weekly end-of-week. Time stops: not profitable 25% into the option's life → cut; credit spreads out by Wednesday of expiry week / 3 DTE |
 
 ## Structure by timeframe
 - Directional (long calls / debit spreads / shares): on the timeframe where the coil is; bet on expansion.

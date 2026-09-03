@@ -160,6 +160,7 @@ Synthesized 2026-08-26 from 27 clean-room indicator specs (`indicators/`), 18 co
 | Rule | Owner | Src |
 |---|---|---|
 | Daily 30+ DTE; 4h 10–15+; 2h–15m 5–10+; 5m 2–5 DTE; delta ~70 singles; ATM short strike for credits; no IV condition | Horton | [courses/big3-signals-and-squeeze-masterclass.md §6] |
+| Daily squeeze: ≥ 30 days out slightly-ITM calls ("gift of time… ok to go out to 60 days"); OTM CDS Δ40/Δ20 and ATM PCS 30 days out, "no need to go further"; 2018 "old way" was Δ70 15 days out; 30-min chart spreads "a few days to expiration"; QP-level condors 2h/4h → 0DTE, daily → next day, weekly → end of week | Carter | [VERIFIED_CLAIMS.md VC-1] [courses/quick-hits.md §4] [courses/sandbox-strategy.md §3] |
 | ≥ 30 DTE ITM calls (to 60); CDS delta 40/20; ATM PCS 30 DTE; no naked directionals without a squeeze | Carter (Ultra) | [SG-notes §A] |
 | delta-70 at 45 or 21 DTE; credit D50 short / D10–20 long; debit D60–70 / D20–30, 10–28 DTE; credit spreads "best house edge" when vol falling | Shames | [courses/true-momentum-pro.md §6] [courses/austin-mentorship-q4-2022.md §6] |
 | ATM PCS + OTM CDS combo, "3 ATM PCS ≈ 1 ATM call"; 1–8 DTE | Carter (Triple) | [courses/triple-squeeze-pro.md §6] |

@@ -1,5 +1,5 @@
 # S2 — Dealer-gamma regime proxy from ORATS open interest, and its effect on squeeze fires
-Status: PRE-REGISTERED · Registered: 2026-08-27 · Owner: operator · Trial budget: ≤ 8 variants (placeholder)
+Status: **RUN 2026-09-03 — proxy built 2007→2026 (A′ internal validity strong); (A) deferred pending Jul–Aug 2026 strikes; (B) falsified/reversed → CEMETERY; see RESULTS.md** · Registered: 2026-08-27 · Owner: operator · Trial budget: ≤ 8 variants (placeholder)
 
 ## 1. Claim
 (A) A net-gamma-by-strike series rebuilt from ORATS EOD open interest under the index convention (calls → dealers long, puts → dealers short) reproduces the sign of SpotGamma's published regime (spot above/below Zero Gamma) on ≥ 80% of days and its Call/Put Wall within one strike on ≥ 60% of days, measured forward from 2026-08-25 on SPX/SPY/QQQ and the Squeeze Intel names. (B) Conditional on (A) passing, ideal-squeeze fires (Ultra definition) that occur with the underlying below its proxy Zero Gamma show larger 10-bar MFE and lower reversal frequency than fires above it.
