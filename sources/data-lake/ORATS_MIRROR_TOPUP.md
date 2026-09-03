@@ -1,5 +1,7 @@
 # ORATS SMV mirror top-up — 2026-06-25 → current (operator runbook, written 2026-09-03)
 
+> **STATUS: PARKED (operator decision 2026-09-03).** No further ORATS data will be purchased until the system proves it works (QDP s7 decision). Nothing below is pending; the runbook is kept so the top-up is a 15-minute job on the day data is bought. Until then the research edge is 2026-06-24.
+
 **Why this exists.** The 703 lake's strikes end at 2026-06-24 because the vendor mirror `s3://optionsrr-703-research-569016464204/orats/smv_strikes/` ends there (4,903 day-zips, 2007-01-03 → 2026-06-24; `BUCKET_STUDY.md §3`). Everything downstream — `historical/{T}/strikes`, `iv_surface`, `strikes_ext`, and this repo's Athena tables — inherits that edge. S2 part (A) (proxy vs SpotGamma agreement on the Squeeze Intel names, ground truth 2026-07-27 → 09-02, 26 issues) cannot run until the mirror covers that window.
 
 **Why it is an operator act and not mine.** OptionsRR's own constitution: vendor data enters only via operator-run bulk mirrors; research never calls vendor APIs (LOCK-048 am-001); the legal writers to the mirror are `scripts/ingest_massive_flatfiles.py` and *operator-run* `aws s3 sync` of the local ORATS bulk (LOCK-045 am-002 §am-002-1). The ORATS download itself needs the operator's ORATS login/token, which I do not handle. The earlier idea of ~2,600 `hist/strikes` API requests is withdrawn — the bulk path is the sanctioned one and tops up every ticker at once.

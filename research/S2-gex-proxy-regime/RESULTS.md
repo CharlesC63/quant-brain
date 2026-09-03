@@ -43,3 +43,6 @@ On all 2.2M universe-days, following the TTM-histogram direction earns an adjust
 - (A): deferred, operator action needed (strikes for 2026-07-27 → 08-25).
 - (B) as registered: **falsified** → CEMETERY.
 - (A′) and the exploratory continuation finding: recorded as measured evidence in `docs/REGIME_PLAYBOOK.md` §9 and §11 inputs; S4 pre-registration to test the continuation-by-regime rule properly (walk-forward, detrended, per-system).
+
+## Note — 2026-09-03 · part (A) parked
+Operator decision: no further ORATS data until the system proves it works. Part (A) cannot be run inside the data window (the SpotGamma-derived ground truth starts 2026-07-27; the strikes end 2026-06-24) and is parked, not falsified. The proxy's standing rests on (A′) — the internal-validity evidence above — and it is used in S4 as a *measured* label with that caveat written next to it. The Squeeze Intel archive now holds 26 issues (2026-07-27 → 09-02); the part-(A) test is pre-registered and runs unchanged the day post-June strikes exist. Nothing else in S1/S1b/S2/S4 is affected: all of it lies inside the frozen window.
