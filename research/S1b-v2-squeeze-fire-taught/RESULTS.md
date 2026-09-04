@@ -1,8 +1,8 @@
 # S1b-v2 — Results (append-only)
 
-## Runs 1–2 — 2026-09-04 · train 2016-07→2021-12 and validation 2022-01→2024-12 · ledger #1, #2 · **PROVISIONAL until the operator's chart count (§2b gate 2) is in**
+## Runs 1–2 — 2026-09-04 · train 2016-07→2021-12 and validation 2022-01→2024-12 · ledger #1, #2 · **gate 2b-2 PASSED the same day (44/44 code fires on the operator's chart, 0 missed) — not provisional**
 
-**Gates.** (1) `test-spec` PASS — tier table, nesting, fire ⇒ tier 0 from tier ≥ 1 after ≥ 3 bars, and the negative case (red→black downgrade is *not* a fire). (3) `truncate-test` PASS — 100 sampled tickers, input cut 60 trading days early, 226,990 overlapping bars, **0 mismatches** in tier, fire or momentum. (2) Operator count on the live chart: **pending** — the code's 2025 fire dates for SPY/QQQ/AAPL/TSLA/NVDA (8/12/8/6/10) were sent 2026-09-04.
+**Gates.** (1) `test-spec` PASS — tier table, nesting, fire ⇒ tier 0 from tier ≥ 1 after ≥ 3 bars, and the negative case (red→black downgrade is *not* a fire). (3) `truncate-test` PASS — 100 sampled tickers, input cut 60 trading days early, 226,990 overlapping bars, **0 mismatches** in tier, fire or momentum. (2) Operator chart count: **PASS** — the operator placed the crosshair on all 44 code fire dates for SPY/QQQ/AAPL/TSLA/NVDA 2025; pixel classification of the dot row found a green dot after ≥3 in-squeeze dots at 44/44 (38 exact, 2 within one bar, 4 by eye), and no chart fire the code lacked inside windows covering ≈95% of the five name-years. `gate/GATE_2025_CHART_COUNT.md`.
 
 **Data.** Panel `c6cc09a0330afd5a`, code `19f8396a08364b30`. **119,749 raw fires (6.72 per name-year)** on 1,975 names — tier → 0 after ≥ 3 in-squeeze bars of any tier, Squeeze Ultra band math (L = 21, EMA-basis BB, SMA-basis KC with EMA-smoothed TR). 98.9% release from a black dot (nested bands widen through black before green); the run had reached red in 41% of fires and orange in 26%. After universe, earnings proxy, direction ≠ 0 and the 20-bar lockout: **32,000 F1 events in training (18,690 bull / 12,895 bear), 17,894 in validation.** Control `ctl_S1b_downgrade` = the red→black bar S1b actually tested, on the new band math.
 
@@ -37,7 +37,7 @@ Expected-move units (raw directional 10-day return ÷ IV·√(10/252)): F1 −0.
 5. **Where the squeeze can still live:** (a) intraday fires (the minute lake — S1b-v2 is daily only and the desk's squeezes are mostly 30M–4H); (b) as a *volatility* timing tool for premium *selling* rather than a direction tool — S1 measured the state, not the fire, in vol units and found VRP dominates; the fire's effect on forward realized/implied is not in this study; (c) conditioned on the S2 gamma regime, which S2 part (B) already tested on the *ideal* fire and found reversed. Only (a) and (b) are open.
 
 ## Disposition
-- Claim §1: **falsified on training, confirmed on validation — provisional pending gate 2.** → `research/CEMETERY.md` (provisional row). If the operator's chart count differs from the code's by more than ±15%, this row is voided and the run is re-done on corrected band math, charged as new trials.
+- Claim §1: **falsified on training, confirmed on validation.** All three conformance gates passed. → `research/CEMETERY.md`.
 - Family trial count: 18 (S1b 12 + S1b-v2 6). Any further squeeze-fire registration deflates against 18.
 - Holdout 2025-01→2026-06 untouched.
 - Not tested (new registrations only): intraday fires; the fire as a vol event (forward RV/IV after the green dot); weekly/daily multi-timeframe confluence.

@@ -1,42 +1,15 @@
-S1b withdrawn (wrong event), S1b-v2 taught-fire study run, Tier 2/3 verification, doctrine s6, template item (o)
+S1b-v2 gate 2b-2 closed: 44/44 code fires match the operator's Squeeze Ultra chart, 0 missed
 
-Operator ruling 2026-09-04: the low-compression black dot is in squeeze; the
-fire is the dot turning green (tier -> 0), as indicators/squeeze-ultra.md s3
-already specified. S1b's code fired when BB left the 1.5x Keltner, i.e. on the
-red->black downgrade: 97.3% of its 77,143 events were the squeeze loosening
-with the dot still on, and it captured 1.67% of true fires -- the same defect
-the OptionsRR SESSION-31 audit found in itself (1.92%). Amendment 1 (which
-said the defect was absent) is struck; Amendment 2 records the correction.
-S1b's CEMETERY row is withdrawn as untested (append-only withdrawal row); its
-numbers are relabelled as the downgrade bar's base rate.
-
-research/S1b-v2-squeeze-fire-taught/: pre-registered before any outcome,
-implements the Squeeze Ultra spec verbatim (L=21, EMA-basis BB, SMA-basis KC
-with EMA-smoothed TR, tier table, fire = tier 0 after >=3 in-squeeze bars of
-any tier). Three conformance gates: spec unit test PASS (with the negative
-case), truncation look-ahead test PASS (0/226,990 bars), operator chart count
-PENDING (2025 fire dates for SPY/QQQ/AAPL/TSLA/NVDA sent). 119,749 fires,
-6.72/name-year. Train and valid: no directional edge -- adjusted 10-day
-+1 / -4 bp, CIs straddle zero under day/week/month clustering, P(+1.5 ATR
-first) 0.352/0.350 = control 0.352/0.349, ideal arm no better, no tier-depth
-or red-dot-count effect. Hurdle not met; CEMETERY row provisional on gate 2.
-Family trial count 18.
-
-templates/HYPOTHESIS_TEMPLATE.md item (o): spec conformance + event-rate gate
-before any outcome is read. Two projects made the same error independently.
-
-Tier 2/3 verification: six reports under sources/VERIFICATION_BOOKS_2026-09-04_*
-(about 1,900 items). Corrections applied in place, including: Kaufman
-Strength Oscillator is signed, not absolute (REGIME_PLAYBOOK s11.5 adoptee);
-Newey-West lag for T=2,434 is 8 not 5; Chan Machine Trading is not a CPO
-source (CPO = Commodity Pool Operator there); Carter 2006 never says ATR and
-never gives the histogram formula; all ESL part-2 cites were line numbers;
-Brown-Kritzman c3 decimal; Osborne-Rubinstein map asserted unread results.
-
-docs/TEXTBOOK_DOCTRINE.md s6: Tier 2/3 addenda per decision, seven tension
-rows, ten contradiction-register rows; methodology precedence enforced;
-status banner replaced. INDEX, INVENTORY, REGIME_PLAYBOOK s11, HORIZON doc,
-CEMETERY wired to all of the above.
+Operator placed the crosshair on every 2025 fire date the code produced for
+SPY/QQQ/NVDA/AAPL/TSLA (44 screenshots). Dot rows were classified by pixel
+colour and indexed in bars from the crosshair on the panel's own calendar:
+a green dot after >=3 in-squeeze dots at 44/44 (38 exact, 2 within one bar,
+4 by eye), and no chart fire the code lacks inside windows covering about 95%
+of the five name-years. The one apparent miss (SPY 04-02) was a reader
+artifact; the full-width panel shows the code's tier sequence bar for bar.
+The code implements the chart. Results de-provisioned in RESULTS, HYPOTHESIS,
+CEMETERY, INDEX, REGIME_PLAYBOOK s11, HORIZON doc. Reader script and method
+in research/S1b-v2-squeeze-fire-taught/gate/.
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GucWGQZ4x2SANQ8vjjDcbs
