@@ -48,3 +48,67 @@ The full registration needs ≥ 4 ported Simpler systems firing per day; none is
 Added 2026-09-03 — **run-2 method registered: Conditional Parameter Optimization (Chan QT Ex. 7.1), not a second rule table.** Run 1 showed neither the v0 rules nor v10.2 beats "sell premium every day" (RESULTS.md). The next attempt is Chan's CPO in the form that stays inside the QDP §5 ML boundary: label = a *ported system's own* next-period return for each candidate parameter set (never the index return); features = the S4 daily state table (S2 regime and distance to Zero Gamma, VIX, VIX/VIX3M, VVIX, SKEW, stack/slope, extension, squeeze tier, ADX, IV/RV, OPEX) plus the parameter values; model = gradient-boosted trees, regression; decision = the parameter set with the highest predicted return for the next day; trained on E, scored frozen on T inside the same WFA geometry as run 1. Prerequisites: ≥ 1 ported system with a parameter grid (S3's exit grid on the squeeze fire is the candidate), and the run-1 baseline (PREMIUM-always, +0.051 SD/day) as the hurdle. Chan's reported edge (73 % → 83 % over three OOS years on one GLD strategy) is vendor evidence and sets no expectation here [Chan QT p.138–146 → domains/strategy-design/books/chan-quantitative-trading.md]. Each CPO variant (feature set, grid, model) is a ledger trial.
 
 **Run-2 amendment — 2026-09-04 (pre-data; audit lens D).** The CPO run registered above is **deferred**: its prerequisite (≥ 1 ported system with a parameter grid — S3's exit grid) no longer exists after `docs/PROGRAM_REVIEW_2026-09-04.md` §5 retired the indicator ports and folded S3 into System 1. **Run 2 = the 2007–2016 extension**, one trial: same v0 rows, same four families, same detrending and SD units; SPY spot before 2016-07 from the strikes-implied delta-0.5 forward (S2 Run 1; 5–95% error −0.27%/+0.36%, carried into every reported return); realized vol before 2016-07 from that spot series, disclosed as derived. Before any outcome is read: a template-(o) pass on the `sqz` column — run 1 used BB(20,2)/KC(20,1.5) SMA band math with tier 2 approximated as `bbkc ∈ [0.667, 1)`, not the Squeeze Ultra spec (L = 21, EMA-basis BB, EMA-smoothed TR; `indicators/squeeze-ultra.md` §3) — re-labelled with the `s1b2_fire.py` tier classifier; if only the `sqz` column changes, the re-read of run 1's row 4a is disclosed as a correction, not charged as a trial. Three clustered SEs (day, ISO-week, month) beside the day-block bootstrap.
+
+---
+
+## Amendment — 2026-09-05 · Template item (o) pass on the `sqz` column, and the row-4a correction
+
+This executes the pre-condition the run-2 amendment (2026-09-04) set: *"Before any outcome is read: a
+template-(o) pass on the `sqz` column … re-labelled with the `s1b2_fire.py` tier classifier; if only the
+`sqz` column changes, the re-read of run 1's row 4a is disclosed as a correction, not charged as a trial."*
+Only the `sqz` column changed. **This is a correction, not a trial; no ledger row.** No holdout was opened,
+no RESULTS number was rewritten, `s4_classifier.py` is unmodified (sha `02c5d1444d0bf474`). Code:
+`code/s4_row4a_recompute.py` (sha `0dd1fac3b9b2e8db`) — it imports `build_features` / `v0_row` from
+`s4_classifier.py` and the tier from `s1b2_fire.per_ticker` rather than re-deriving either. Full report:
+`research/CONFORMANCE_2026-09-05_S2_S4.md`.
+
+**(o)(1) — FAIL, confirmed on all four counts.** Run 1's `bbkc15 = (2·2σ₂₀)/(2·1.5·ATR₂₀)` departs from
+`indicators/squeeze-ultra.md` §3 in (a) length 20 vs 21; (b) *no Bollinger basis at all* — a width ratio is
+equivalent to the spec's `Δ_k = BB_up − KC_up(k)` only if both bands share a basis, and the spec's
+deliberately do not (EMA-basis BB against SMA-basis Keltner), so the discarded (EMA₂₁ − SMA₂₁) term is a
+real part of the definition; (c) Keltner shift `SMA₂₀(TR)` vs `EMA₂₁(TR)`; (d) "in squeeze" as tier ≥ 2
+rather than the operator ruling's tier ≥ 1 (the black dot). This is the second gap `S1b/HYPOTHESIS.md`
+Amendment 2 recorded, inherited by S4 on a state variable.
+
+**(o)(2) — PASS.** `python s4_row4a_recompute.py test-spec` → 8/8, with four negative cases: a tier-3
+(orange) bar is not a tier-2 event; a tier-1 (black) bar is in squeeze but not a tier-2 event; warm-up bars
+never fire; and the run-1 ratio flag *must disagree* with the spec mid tier.
+
+**(o)(3) — rate reported; the gap is the finding.** SPY daily, 2016-07-11 → 2026-07-09 (2,513 days):
+"in squeeze" **9.6% (run 1) vs 35.7% (spec)** — out by 3.7×, entirely the uncounted black dot; tier-2 flag
+8.4% (212 days) vs 13.4% (333 days). Spec tier shares 0/1/2/3 = 64.3 / 18.8 / 13.4 / 3.6%. Overlap of the
+two tier-2 flags: both 116, run-1 only 96, spec only 217 — **Jaccard 0.270**. Row-4a membership: 83 days
+(run 1) → 127 (spec), only 57 shared.
+
+**Row 4a, before and after.** Identical window, inputs, family definitions, subset rule and CI recipe on
+both sides; only the squeeze columns differ. Statistic = conditional mean in daily-SD units over days with
+all four family outcomes defined; CI = day-block bootstrap (block 10, 1,000 draws, seed 7). The BEFORE
+column reproduces RESULTS run 1 on the point estimates exactly and the CIs within bootstrap noise.
+
+| row 4a | n | LONG | PREMIUM | FADE |
+|---|---|---|---|---|
+| BEFORE — run 1, L = 20 SMA ratio | 63 | +0.22 [−0.04, +0.46] | **+0.22 [+0.11, +0.31]** | −0.12 |
+| AFTER — Squeeze Ultra spec, L = 21 | **105** | **+0.02 [−0.30, +0.28]** | **+0.14 [−0.02, +0.27]** | −0.03 |
+
+Three clustering units on the corrected PREMIUM cell (standing rule, item (i)): day [+0.05, +0.21] (105
+clusters), week [+0.03, +0.24] (55), month [+0.02, +0.25] (36). Reported without cherry-picking: run 1's own
+day-block recipe now spans zero, the cluster bootstraps do not; the "day" cluster is one observation per
+cluster and so is an iid diagnostic only. **No construction restores +0.22.**
+
+Row 1 is essentially untouched (PREMIUM +0.108 → +0.110, n 1,096 → 1,070), so playbook §11 rule (i) stands.
+
+**What this does to the claims.** Playbook §11 rule (ii) rested on row 4a's *increment over row 1*. On spec
+band math that increment is **+0.03 SD** (row 1 +0.110 vs row 4a +0.140) with a CI many times its own width.
+**Rule (ii) has no measured increment over rule (i)** and should be demoted to "the coil state is not
+distinguishable from the default positive-gamma bull state" rather than re-quoted at +0.14 — the days in
+question already sit inside row 1's population. The "long is borderline" reading (+0.22 [−0.01, +0.45]) is
+gone at +0.02 [−0.30, +0.28].
+
+**Not repaired, inherited unchanged:** the whole-sample window and spent holdout (audit finding 1); no
+family trial count, DSR, CPCV or BHY; and n = 105 is 105 *overlapping* 10-day windows over 36 months
+(≈ 10–36 independent bets) — the larger n is the same decade re-partitioned, not more evidence.
+
+**Also affected, deliberately not re-read.** Because `sqz_on` changed too, rows 3, 6, 7, 14 and 15 change
+membership (68 days leave rows 6 and 7 for row 15). Re-reading their outcomes would be new measurement, not
+a correction, so it is not done here — but **their published numbers are now provisional**, computed on the
+same non-conformant column, pending a registered re-read.

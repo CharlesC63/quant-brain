@@ -65,6 +65,21 @@ Registration before outcomes; the withdrawals as "untested" rather than quiet ed
 
 Not on the list: any further squeeze registration beyond the one-arm vol question; S6 except as the narrowed last item; new ingestion; the retired indicator ports.
 
+## Addendum — 2026-09-05: what the conformance pass found
+
+The audit's decisive finding 1 required a template-(o) pass on S2 and S4 and a recompute of row 4a on spec band math. Both ran (`research/CONFORMANCE_2026-09-05_S2_S4.md`). Two results change the audit's own conclusions:
+
+**Row 4a does not survive.** The S4 squeeze flag was not an approximation of the spec — it was a different object (in-squeeze share 9.6% → 35.7%, Jaccard 0.270 against the spec tier). Recomputed on the Squeeze Ultra spec, identical window and statistic:
+
+| | n | LONG | PREMIUM |
+|---|---|---|---|
+| Before (L = 20 ratio) | 63 | +0.22 [−0.04, +0.46] | **+0.22 [+0.11, +0.31]** |
+| After (spec L = 21) | 105 | +0.02 [−0.30, +0.28] | **+0.14 [−0.02, +0.27]** |
+
+Row 1 is untouched at +0.110, so the *content* of playbook rule (ii) — the increment a squeeze adds over plain positive gamma — is **+0.03 SD with a CI many times its width.** Rule (ii) has no measured increment and is demoted, not re-quoted at +0.14. The "long is borderline" reading is gone. Because the flag changed, rows 3/6/7/14/15 also moved membership (68 days) and are provisional; their outcomes were deliberately **not** re-read, since that would be new measurement on a spent holdout. **The desk's four measured rules are now three.**
+
+**S2's regime label has no reproducible producer.** The label that S2(B)-v2, S4, both playbooks and System 1 all consume was built by "`s2_gex.py` + the inline profile script" — and that script **is not in the repository**. `s2_gamma_regime.parquet` carries no code hash and no input hash, so item (o)(1) cannot be evaluated for it at all, and §6's "scripts; hashes" is unmet. The shipped `build` path in `s2_gex.py` agrees with the operative label on **17.1% of days** and is not marked as retired. Separately, the `|x| > 1e6` overflow filter documented in `LAKE_ACCESS.md` is absent from S2 everywhere: 611 of 33,754 rows are contaminated in the artifact the shipped code produces, 386 of them losing Zero Gamma entirely. **Mitigating:** the overflow never reached the operative label (it is built from integer OI × Black-Scholes gamma, not vendor γOI), so no published number is wrong — the defect is latent until someone re-runs `build`. But the label cannot be reproduced from the repository as it stands, and every claim resting on it inherits that. **Reconstructing the producer is now a blocking prerequisite for S7 and for anything that promotes the gamma label.**
+
 ## Addendum — 2026-09-05: the timeframe gap (operator-raised)
 
 The operator asked why every measurement is daily when the desk trades 195m, 78m, 30m and below. The audit's lens C flagged this and the synthesis under-weighted it. Three corrections:
@@ -76,6 +91,24 @@ The operator asked why every measurement is daily when the desk trades 195m, 78m
 **The distinction that reconciles this with the horizon evidence: signal timeframe is not holding period.** The Carver floor `h* = 9c²/(k²σ_d²)` constrains how long a position is *held*. A 78m fire timing entry into a ten-day hold pays one spread and sits entirely outside the five-day objection — and is exactly what the instructors teach (Layup "D + 78m"; Squeeze Intel's 195m rows; the entry-timing rung in `docs/discretionary/MEAN_AND_TIMEFRAME.md`). What the floor forbids is *holding* for 78 minutes. The rewritten S5 separates the two: arm (B) tests lower-timeframe triggers into daily-horizon holds (unconstrained, untested, probably where the value is); arm (A) prices the intraday-hold ladder honestly at three fill rungs.
 
 **Binding data constraint, verified 2026-09-05.** Index 1-minute bars exist in the lake for 2023 → 2026-07 (≈ 141 MB gz/day, ≈ 106 GB total — an operator-run extraction on the Mac, not a sandbox pull). `massive-stocks/by-ticker/` is **daily only**, so there is **no single-name or ETF intraday history**. S5 therefore runs on indices, its results transfer to single names only as a prior, and its 3.5-year intraday sample cannot clear MinBTL at the family's trial count — all stated in the file rather than discovered later.
+
+## Implementation — accepted 2026-09-05, applied
+
+| Audit finding | What was done |
+|---|---|
+| 1 · post-hoc rules, spent holdout | Template-(o) pass run on S2 and S4 (`research/CONFORMANCE_2026-09-05_S2_S4.md`). Row 4a recomputed on spec bands and **demoted** — increment over row 1 is +0.03 SD. S2's missing producer script found and made a blocking prerequisite. The four measured rules are now three |
+| 2 · vol ratio, not a trade | **`research/S7-index-premium-benchmark/` registered** — the dollar benchmark, gated vs unconditional put-spread P&L at three fill rungs. Registered expecting to fail |
+| 3 · exit contradicts the regime | S7 exits **hold-to-rule through flips** (50% of credit / 7 DTE / structural max loss), typed mean-reversion, no price stop |
+| 4 · the structure is the losing one | Strike is S7's **primary arm**: ATM (Weekly Wires, the one taught structure) / Δ30 / at-the-wall. Iron condor dropped until k ≥ 0.40. Reward:risk and breakeven win rate registered per arm |
+| 5 · unreachable proof gate | **QDP §7 amended**: refutation-only holdout, DSR with T in bets, promotion to small-live on four structural gates (reconciliation, fill slippage, ≥ 95% label agreement, no breach of structural max loss), Bailey minimum moved to *scaling*. Pardo's bands become a diagnostic, not a gate |
+| 6 · the operator's core is missing | **`research/S8-cross-sectional-options/` registered** — IV−HV gap, term slope, idiosyncratic vol; 102 inference months; new family at zero trials; blocking gate is a Goyal–Saretto replication |
+| 7 · prohibitions miss the flicker | Playbook §11.0 rewritten: **rule 0 is closed bars only, HTF labels at HTF close**, cause cited to the spec's own intrabar-recompute and HTF-leakage sections |
+| 8 · the record overstated itself | 37 corrections applied across 18 files; trial convention ruled (arm × block, family 26); chart-gate scope rewritten to what ran |
+| Material · sizing | Playbook §8a added: width − credit as the hard cap, Kelly on the full loss distribution with the 40–50% haircut, ruin-with-N for scaling, CPPI fraction D. Supersedes the Kelly rows for premium systems only |
+| Material · system cards | All 23 relabelled **CONTRADICTED** (8) / **MEASURABLE NOW** (8) / **UNMEASURABLE IN FREEZE** (7), each contradicted card citing the result that killed it |
+| Timeframe addendum | S5 unparked and rewritten around signal-vs-hold; daily-scope warning at the head of playbook §11 |
+
+Not yet done, and deliberately: the S2 producer reconstruction (blocks S7); the operator's own one-name-year chart count; the risk multipliers, account size and SPX-vs-SPY, which remain the operator's.
 
 ## Decisions for the operator
 

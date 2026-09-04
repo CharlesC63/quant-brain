@@ -1,35 +1,52 @@
-Timeframe gap: S5 unparked and rewritten around signal-vs-hold; daily-scope warning on the regime rules
+Audit implemented: S7 and S8 registered, proof gate amended, playbook surgery, template-(o) pass on S2/S4
 
-Operator raised that every measurement is daily while the desk trades 195m,
-78m, 30m and below. Three corrections.
+Operator accepted the audit. Applied:
 
-1. Over-claim fixed: "the squeeze is dead" is true of the DAILY fire only.
-S1b-v2 and S2(B)-v2 measured daily events; the 195m/78m fire is a different
-event on a different indicator (spec L=13 intraday vs L=21 daily), untested.
+CONFORMANCE PASS (research/CONFORMANCE_2026-09-05_S2_S4.md) -- two findings
+that change the audit's own conclusions:
+* Row 4a does not survive the spec recompute. The S4 squeeze flag was a
+  different object, not an approximation (in-squeeze 9.6% -> 35.7%, Jaccard
+  0.270). PREMIUM +0.22 [+0.11,+0.31] n=63 -> +0.14 [-0.02,+0.27] n=105;
+  row 1 untouched at +0.110, so the increment rule (ii) claimed is +0.03 SD
+  with a CI many times its width. Rule (ii) demoted. The desk's four measured
+  rules are now three. Rows 3/6/7/14/15 moved membership and are provisional;
+  their outcomes deliberately not re-read (spent holdout).
+* S2's regime label has no reproducible producer -- the inline profile script
+  that built s2_gamma_regime.parquet is not in the repo, the artifact carries
+  no hashes, and the shipped build path agrees with it on 17.1% of days.
+  Item (o)(1) cannot be evaluated for the input System 1 conditions on. The
+  |x|>1e6 overflow filter is absent everywhere in S2 (611/33,754 rows
+  contaminated in the shipped artifact, 386 losing Zero Gamma). Mitigating:
+  the overflow never reached the operative label, so no published number is
+  wrong -- the defect is latent. Reconstruction is now a blocking
+  prerequisite for S7.
 
-2. S5 was parked 2026-09-04 for two wrong reasons and is unparked. The minute
-lake is already mirrored and paid for -- massive/us_indices/minute_aggs_v1
-holds US index 1-min bars 2023 -> 2026-07, verified by listing; the freeze
-forbids new purchases, not reading a mirror. And a zero at the daily rung is
-one point on the ladder, not a refutation. Rewritten around the distinction
-that reconciles this with the horizon evidence: signal timeframe is not
-holding period. The Carver floor constrains the hold; a 78m trigger into a
-10-day hold pays one spread and sits outside it -- and is what the
-instructors teach (Layup "D + 78m"; Squeeze Intel 195m rows). Arm (A) prices
-the intraday-hold ladder, arm (B) tests lower-TF triggers into daily holds,
-arm (D) tests whether the gamma effect inverts intraday.
+NEW REGISTRATIONS
+* S7 index-premium benchmark -- the study that decides whether System 1
+  exists. Traded put-spread P&L, gated vs unconditional, three fill rungs,
+  strike as the primary arm (ATM / D30 / at-the-wall), hold-to-rule exit
+  through regime flips, structural max loss as the cap. Holdout is
+  deliberately 2007-2015: the only span that did not inform the gamma label
+  and the only one containing 2008 and 2011. Powered (MinBTL 2.0y vs 5.5y
+  train). Registered expecting to fail.
+* S8 cross-sectional single-name options anomalies -- the core the operator's
+  own research recommends. IV-HV gap, term slope, idio vol; 102 inference
+  months; new family at zero trials; blocking gate is a Goyal-Saretto
+  replication before any new claim.
 
-3. Safety: REGIME_PLAYBOOK s11 now carries a scope warning. The four measured
-rules are DAILY-horizon rules, and S2's own results predict they may invert
-intraday ("negative gamma = trending" is the vendor's intraday narrative,
-untested). Applied to a 78m decision, "fade in negative gamma" may be exactly
-backwards -- so on an intraday chart in negative gamma the desk is in
-undetermined territory until S5 arm (D) runs.
+QDP s7 PROOF GATE AMENDED -- the old step (3) needed 10-39 years at the
+target Sharpe (the OptionsRR F09 defect: an unreachable pass branch).
+Now: refutation-only holdout, DSR with T in bets not daily marks, promotion
+to small-live on four structural gates (reconciliation, fill slippage, >=95%
+label agreement, no structural-max-loss breach), Bailey minimum moved to
+scaling. Pardo's 15 bands become a diagnostic, not a gate, at n~8 trades.
 
-Data constraint verified: massive-stocks/by-ticker is DAILY only, so no
-single-name or ETF intraday history exists; S5 runs on indices and transfers
-to single names only as a prior, and its 3.5-year sample cannot clear MinBTL
-at the family's 34 trials -- stated in the file, not discovered later.
+PLAYBOOK -- s11.0 prohibitions rewritten with rule 0 = closed bars only /
+HTF labels at HTF close (the documented cause of the flicker); all 23 system
+cards relabelled CONTRADICTED (8) / MEASURABLE NOW (8) / UNMEASURABLE IN
+FREEZE (7) with the killing result cited; s8a sizing for premium systems
+(width - credit hard cap, Kelly on the full loss distribution with the 40-50%
+haircut, ruin-with-N, CPPI D); daily-scope made inline throughout s9/s11.
 
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GucWGQZ4x2SANQ8vjjDcbs

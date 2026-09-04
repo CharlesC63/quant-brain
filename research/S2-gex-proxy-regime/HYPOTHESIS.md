@@ -39,3 +39,61 @@ Added 2026-08-27: part (B) folds are purged by date (drop training fires whose 1
 - **Blocks**: train 2016-07→2021-12 and valid 2022-01→2024-12 reported separately and pooled, as v1 did. Holdout untouched.
 - **Multiplicity**: charged as one trial on the S2 ledger (#4) and one on the squeeze-fire family (now **26** under the arm × block convention — S1b 12 + S2(B) v1 1 + S1b-v2 12 + this 1; ruling 2026-09-04).
 - **Conformance** (template (o)): inherits S1b-v2's three passed gates; the regime label is joined on `trade_date` only — no recomputation.
+
+---
+
+## Amendment 3 — 2026-09-05 · Template item (o) conformance pass (no outcome recomputed)
+
+Ordered by `docs/PROGRAM_AUDIT_2026-09-04.md` decisive finding 1. Full report:
+`research/CONFORMANCE_2026-09-05_S2_S4.md`. A `test-spec` command was added to `code/s2_gex.py`
+(sha `17cb665ce51a4abb`; was `d0091c4e054f2b3f`, the hash recorded in
+`data/s2_gamma_daily.parquet.meta.json`). No measurement code was changed, no RESULTS number rewritten,
+no holdout opened. Not a trial.
+
+**Result: 14 of 18 checks pass.**
+
+**Passed.** (i) *Sign convention* — calls → dealers long, puts → dealers short, `net = Σcall_γOI − Σput_γOI`,
+`$GEX = γOI × 100 × spot² × 0.01`; the operative table behaves the same way (net gamma monotone increasing
+in hypothetical spot on 99.8% of SPX_CPLX days). (ii) *Zero Gamma is an interpolated crossing, not a
+nearest-strike snap* — exact on synthetic ladders, and the operative table's Zero Gamma lies off the 1%
+re-pricing grid on 100% of rows. (iii) *No future information* — an S2-level truncation test (template item
+(l)) is bit-identical; spot is contemporaneous (corr 0.952 at lag 0, ≈ 0 at ±1); the `_5d` columns are a
+near-expiry sub-aggregate, not a forward window; OI is stamped one session late, so the label is
+conservative. (iv) State rate reproduces: P(positive gamma) = 0.635 on SPX_CPLX 2016-07→2026-06 vs
+RESULTS' 0.63.
+
+**Failed — four defects, none of which touches a published number, all of which would the moment
+`s2_gex.py build` is re-run.**
+1. **The `|x| > 1e6` overflow filter required by `sources/data-lake/LAKE_ACCESS.md` is absent.** The garbage
+   is in the input (1,660 strike-rows, 364 of 28,918 ticker-days) and reached the artifact the shipped code
+   produced, `s2_gamma_daily.parquet`: 611 of 33,754 rows contaminated, **386 of them lose Zero Gamma
+   entirely** (regime → 0). 250 are SPX_CPLX, all inside the S4 window. One injected 2.3e42 strike turns
+   Zero Gamma 103.0 → NaN, net gamma +3 → −2.3e42, and moves the Put Wall.
+2. **A gamma tangency is counted as a crossing** — cumulative gamma touching zero and returning to the same
+   sign reports `n_zero_cross = 1`. Latent on float data; a definition error nonetheless.
+3–4. Consequences of (1) on `net_gamma_oi` and the Put Wall.
+
+**The structural finding, larger than any of the four.** RESULTS Run 1 retired the static cumulative-OI
+crossing and named the operative producer as *"`code/s2_gex.py` + the inline profile script"*. **The inline
+profile script is not in the repository**, and `data/s2_gamma_regime.parquet` — the table consumed by
+S2 (B)-v2, S4 run 1, `REGIME_PLAYBOOK.md` §9/§11 and `ZERO_DTE_PLAYBOOK.md` §7 — carries no `.meta.json`,
+no code hash and no input hash. **Item (o)(1) cannot be evaluated for the operative label, and §6's
+"scripts; hashes" is unmet for it.** The ±10% re-pricing grid survives as `lake/s2/gamma_profile.parquet`,
+so the label is recoverable, but the gamma family currently rests on an artifact that cannot be reproduced
+from this repository. The shipped `s2_gex.py build` path is worse than useless as a substitute: its regime
+agrees with the operative one on **17.1%** of shared ticker-days, and nothing in the file says it is retired.
+
+**(o)(3), external half: cannot run.** S2's external conformance check *is* part (A), the agreement test
+against SpotGamma's published levels, parked since 2026-09-03 because the ground truth starts 2026-07-27
+and the strikes end 2026-06-24. **S2 has no external conformance check inside the data freeze**, and that
+limit should be stated wherever the label is quoted rather than left in the (A) deferral note.
+
+**Assumption now recorded in §2 by reference** (`skills/spotgamma/SKILL.md` §4 gotcha 2): SpotGamma's
+Equity Hub single-stock model uses a *different* sign convention from the index model this proxy
+implements. Harmless today (all seven roots are index/ETF); part (A)'s single-name comparison against the
+Squeeze Intel archive must convert before comparing.
+
+**Disposition.** No result changes. (A′), Run 4 and every downstream gamma claim stand as written, with
+the reproducibility caveat above attached. Recommended, not applied: recover/rewrite and hash the
+re-pricing script; apply the overflow filter and fix the tangency guard to reach 18/18; mark or delete the
+static-crossing path in `s2_gex.py`.
