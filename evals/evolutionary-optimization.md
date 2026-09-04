@@ -16,7 +16,7 @@ Source notes: `domains/backtesting-and-validation/books/evolutionary-optimizatio
    → An evolutionary computation approach "that favors trading models with higher stability, which is essential for success in this application domain"; extended papers from the Data Mining for Business workshop held with PAKDD 2007 in Nanjing. → [p.13 (2), p.17 (6)]
 
 5. **What inconsistency exists between the editors' reference list and the volume's own pagination for the Ni et al. chapter?**
-   → The reference list gives "pages 13–26" (and offsets every chapter by +2, e.g. Kaya "27–35", Sousa "47–52"), while the running heads print the chapter at pp. 11–24. → [p.20 (9) vs p.22 (11)]
+   → The reference list gives "pages 13–26" (and offsets chapters by a varying amount — +2 for Kaya "27–35" and Sousa "47–52", but +6 for Datta; verified 2026-09-04), while the running heads print the chapter at pp. 11–24. → [p.20 (9) vs p.22 (11)]
 
 ## Ch. 1 — Evolutionary Optimization of Trading Strategies (Ni, Cao, Zhang)
 

@@ -1,5 +1,7 @@
 # S1b — Results (append-only)
 
+> **2026-09-04 relabel (Amendment 2):** every number below is measured on the **red→black tier-downgrade bar**, not on the squeeze fire — S1b's code fired when BB left the 1.5×KC, which under the operator's ruling is the squeeze loosening, not ending. The base rates stand under that name. The fire itself is measured in `research/S1b-v2-squeeze-fire-taught/RESULTS.md` (same answer: no directional edge).
+
 ## Runs 1–2 — 2026-09-03 · train 2016-07→2021-12 and validation 2022-01→2024-12 · ledger #1, #2
 **Data.** Same panel as S1 (`c6cc09a0330afd5a`), code `3f95b887d2bd3c23`. 77,143 raw daily fires (BB 20/2σ re-exiting KC 20/1.5 ATR after ≥ 3 squeeze bars) on 1,975 names; after the `liquid_chain` universe, earnings proxy, momentum ≠ 0 and 20-day lockout: **21,913 F1 events in training (12,484 bull / 9,118 bear), 11,243 in validation**. Direction = sign of the TTM momentum histogram at the fire bar; entry next open; returns market-adjusted by subtracting the same-day universe median.
 

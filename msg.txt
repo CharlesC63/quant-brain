@@ -1,44 +1,42 @@
-Tier 2/3 textbooks, Simpler course + loose-doc distillation, ORATS University, horizon doctrine, S1b encoding-fidelity amendment
+S1b withdrawn (wrong event), S1b-v2 taught-fire study run, Tier 2/3 verification, doctrine s6, template item (o)
 
-Textbooks: Tier 2 now 9/9 and Tier 3 7/9 (two deliberate exclusions). 25 new
-book-notes files across five domain folders and 15 new eval banks: Chan
-Machine Trading (2 parts), Kaufman TSaM (3), ESL (2), Tsay (2), Carter 2006,
-Miner 2008, Crack, Chen-Ankenman, Osborne-Rubinstein (map), Jaynes (partial),
-Fama 1991, Vanderpost, Koskinen DRL, Landsgesell-Knoll, Evolutionary
-Optimization, OHLCV edge playbook. Library is now 35 book-notes / 32 eval
-banks (about 700 Q). Not verified against page text yet -- flagged as such.
+Operator ruling 2026-09-04: the low-compression black dot is in squeeze; the
+fire is the dot turning green (tier -> 0), as indicators/squeeze-ultra.md s3
+already specified. S1b's code fired when BB left the 1.5x Keltner, i.e. on the
+red->black downgrade: 97.3% of its 77,143 events were the squeeze loosening
+with the dot still on, and it captured 1.67% of true fires -- the same defect
+the OptionsRR SESSION-31 audit found in itself (1.92%). Amendment 1 (which
+said the defect was absent) is struck; Amendment 2 records the correction.
+S1b's CEMETERY row is withdrawn as untested (append-only withdrawal row); its
+numbers are relabelled as the downgrade bar's base rate.
 
-Simpler: 7 course folders and about 40 loose documents distilled. New course
-notes 10x-formula, day-trading-futures-strategy, multi-squeeze-pro-class,
-timing-mastery-fibonacci, weekly-prep-and-big-picture,
-fly-notes-and-hg-sg-webinar-2024, desk-documents-2026; dated addenda in
-scanner-watchlist-building and true-momentum-pro. Course count 18 -> 25.
+research/S1b-v2-squeeze-fire-taught/: pre-registered before any outcome,
+implements the Squeeze Ultra spec verbatim (L=21, EMA-basis BB, SMA-basis KC
+with EMA-smoothed TR, tier table, fire = tier 0 after >=3 in-squeeze bars of
+any tier). Three conformance gates: spec unit test PASS (with the negative
+case), truncation look-ahead test PASS (0/226,990 bars), operator chart count
+PENDING (2025 fire dates for SPY/QQQ/AAPL/TSLA/NVDA sent). 119,749 fires,
+6.72/name-year. Train and valid: no directional edge -- adjusted 10-day
++1 / -4 bp, CIs straddle zero under day/week/month clustering, P(+1.5 ATR
+first) 0.352/0.350 = control 0.352/0.349, ideal arm no better, no tier-depth
+or red-dot-count effect. Hurdle not met; CEMETERY row provisional on gate 2.
+Family trial count 18.
 
-ORATS University distilled from the live site (previously only catalogued):
-sources/orats/UNIVERSITY_100_200.md and UNIVERSITY_300_400.md.
+templates/HYPOTHESIS_TEMPLATE.md item (o): spec conformance + event-rate gate
+before any outcome is read. Two projects made the same error independently.
 
-docs/HORIZON_AND_FEASIBILITY.md (new): where a retail desk's horizon floor
-actually is -- SR_net(h) = (k - c/(sigma_d*sqrt(h)))*sqrt(252/h), the Carver
-floor h* = 9c^2/(k^2*sigma_d^2), costs <= 1/3 of gross Sharpe; the panel
-clustering error S1-S4 are exposed to; and a line-by-line reconciliation of
-the OptionsRR SESSION-31 audit against our own studies.
+Tier 2/3 verification: six reports under sources/VERIFICATION_BOOKS_2026-09-04_*
+(about 1,900 items). Corrections applied in place, including: Kaufman
+Strength Oscillator is signed, not absolute (REGIME_PLAYBOOK s11.5 adoptee);
+Newey-West lag for T=2,434 is 8 not 5; Chan Machine Trading is not a CPO
+source (CPO = Commodity Pool Operator there); Carter 2006 never says ATR and
+never gives the histogram formula; all ESL part-2 cites were line numbers;
+Brown-Kritzman c3 decimal; Osborne-Rubinstein map asserted unread results.
 
-S1b Amendment 1 (no outcomes touched, holdout unopened): the audit's DECISIVE
-finding F01 was that its encoded squeeze-release term fired at about 2% of the
-taught semantics, so its FAIL adjudicated a different trade. Reconstructed the
-multi-tier rule from the stored bbkc (tier k <=> bbkc*(1.5/k) < 1) and compared
-bar for bar: all 77,143 S1b fires are 100.0% contained in the taught multi-tier
-stream (96,653 events); the entire 20.2% difference is the type-3->2 tier
-downgrade, which is not a release. Rate 4.29 raw / 3.2-3.6 post-lockout fires
-per name-year against the audit's 2.7 benchmark. That defect is absent here, so
-the S1b null is about the squeeze fire as taught. One operator ruling left:
-whether the desk's live chart counts the low-compression (k=2.0) tier as
-in-squeeze -- if it does, 124,222 releases exist that S1b never tested.
+docs/TEXTBOOK_DOCTRINE.md s6: Tier 2/3 addenda per decision, seven tension
+rows, ten contradiction-register rows; methodology precedence enforced;
+status banner replaced. INDEX, INVENTORY, REGIME_PLAYBOOK s11, HORIZON doc,
+CEMETERY wired to all of the above.
 
-INDEX, sources/INVENTORY and docs/TEXTBOOK_DOCTRINE wired to all of the above.
-TEXTBOOK_DOCTRINE sections 2-4 explicitly still speak for the Tier-1 nine; the
-25 new books are listed with their expected effect and the two things that must
-happen before that synthesis is rewritten.
-
-Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GucWGQZ4x2SANQ8vjjDcbs

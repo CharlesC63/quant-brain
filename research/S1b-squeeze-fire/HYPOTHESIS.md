@@ -1,5 +1,5 @@
 # S1b — The squeeze *fire*: does the first bar out of a TTM squeeze carry a directional edge?
-Status: **RUN — hurdle not met (train + valid), claim to CEMETERY; see RESULTS.md** · **Amendment 1 (2026-09-04): fire-encoding fidelity audited — 100% contained in the taught multi-tier semantics; the OptionsRR F01 defect is absent** · Registered: 2026-09-03 (before any outcome was computed) · Owner: operator · Trial budget: ≤ 6 arms · Sibling of S1 (same panel, same universe, same blocks); S1 tested the squeeze *state* in vol units and died — this tests the *fire* in signed price units, which is what the desk trades.
+Status: **SUPERSEDED — Amendment 2 (2026-09-04): the encoded event was the red→black tier downgrade, not the fire; claim §1 withdrawn from CEMETERY as UNTESTED; successor `research/S1b-v2-squeeze-fire-taught/`.** ~~Amendment 1 (2026-09-04) concluded the OptionsRR F01 defect was absent — that conclusion was wrong; see Amendment 2.~~ · Registered: 2026-09-03 (before any outcome was computed) · Owner: operator · Trial budget: ≤ 6 arms · Sibling of S1 (same panel, same universe, same blocks); S1 tested the squeeze *state* in vol units and died — this tests the *fire* in signed price units, which is what the desk trades.
 
 ## 1. Claim
 On the daily chart, the first bar on which Bollinger(20, 2σ) re-exits Keltner(20, 1.5 × ATR) after a squeeze of ≥ 3 bars ("fire"), taken in the direction of the TTM momentum histogram, is followed by a positive market-adjusted return over the next 10 and 20 trading days, and the effect is larger when the 8/13/21 EMA stack agrees with the fire direction (Squeeze Ultra's "ideal" filter).
@@ -83,3 +83,33 @@ Reconstructed the ThinkScript multi-tier rule — `squeeze_type` **drops** from 
 **Effect on the S1b disposition: none.** The tested event stream is a 100%-contained subset of the taught one at a plausible rate, so the CEMETERY entry for Claim §1 stands as written. What this amendment does buy is that the null is now about the squeeze fire *as taught*, not about an encoding artifact — which is exactly the distinction the sister project's F01 failed to establish before burying its own FAIL.
 
 **Reproduction.** Derivable from `s1b_events.parquet` alone (columns `ticker, trade_date, bbkc, fire, in_universe, ern_excl, dir`); tier reconstruction `bbkc·(1.5/k) < 1`; no new data pull, no vendor API call.
+
+---
+
+## Amendment 2 — 2026-09-04 · **Amendment 1 was wrong. S1b tested the wrong event. Claim §1 is withdrawn from the CEMETERY as untested.**
+
+**The operator's ruling (2026-09-04):** "the low compression is in squeeze. the black dot is low squeeze, red dot is mid compression and orange dot is high compression." This is what `domains/technical-systems/simpler/indicators/squeeze-ultra.md` §3 had specified since 2026-08-26 — tier 1 (black, Δ₂.₀ ≤ 0) is a squeeze state; **0 = no squeeze, green dot**; `multi-squeeze-ultra.md` §11 defines the fire as "tier → 0". Amendment 1 adopted the OptionsRR audit's phrasing ("exit from type 2 or 3") instead of our own spec, and reached the wrong conclusion. This amendment corrects it.
+
+**What S1b encoded.** `bbkc = (2σ₂₀)/(1.5·ATR₂₀)`; squeeze on ⇔ `bbkc < 1` ⇔ tier ≥ 2; fire ⇔ `bbkc ≥ 1` after ≥ 3 on-bars — i.e. **the tier dropping below 2**, landing on tier 1 *or* tier 0. Under the ruling, landing on tier 1 is a red→black dot change with the squeeze still on.
+
+**Measured on the same event table (`s1b_events.parquet`, tiers reconstructed from the stored `bbkc` by `bbkc·(1.5/k) < 1`):**
+
+| stream | events | per name-year |
+|---|---|---|
+| **True fires** — tier → 0 after ≥ 3 in-squeeze bars of any tier | **124,222** | 6.91 |
+| S1b's tested events | 77,143 | 4.29 |
+| — of which land on tier 0 (true fires) | **2,078 (2.7%)** | |
+| — of which land on tier 1 (red→black downgrade, still squeezing) | **75,065 (97.3%)** | |
+| True fires S1b captured | **2,078 / 124,222 = 1.67%** | |
+| OptionsRR SESSION-31 F01, same ratio | 469 / 24,470 = 1.92% | |
+
+**Reading.** S1b adjudicated the bar on which the squeeze *loosens but stays on*. That is not the taught trade, and its null says nothing about the taught trade. The defect is the same one the sister project's audit found in itself — an encoded term firing at ≈ 2% of the taught event — at the same magnitude, reached independently. Both projects wrote the correct definition down and then coded a different one without checking; so the fix is a template rule, not more care (`templates/HYPOTHESIS_TEMPLATE.md` item (o), added today).
+
+**A second conformance gap, recorded.** S1b's band math was also not Squeeze Ultra's: length 20 with an SMA basis and SMA-smoothed ATR everywhere, against the spec's L = 21, EMA-basis Bollinger, SMA-basis Keltner with EMA-smoothed true range, and an EMA-basis momentum delta. The tier-boundary error dominates, but the successor implements the spec verbatim so this gap closes too.
+
+**Disposition.**
+- Claim §1: **withdrawn from CEMETERY — status UNTESTED.** The 2026-09-03 CEMETERY row stands as history; a withdrawal row is appended there today.
+- The 12 trials S1b charged (6 arms × train, valid) are **not refunded**: they were spent on the squeeze-fire family on this data and count toward deflation of the successor (S1b-v2 §5).
+- What S1b *did* establish, relabelled: the red→black downgrade bar — the squeeze loosening from mid/high to low compression — has no directional edge over unconditional momentum-direction entry. That is a real base rate and stays in RESULTS.md under its correct name.
+- Successor: `research/S1b-v2-squeeze-fire-taught/` — registered 2026-09-04 before any outcome was computed; event = spec §3 verbatim under the ruling; three conformance gates, one of which needs the operator's chart count.
+- Amendment 1's containment argument was arithmetically correct and semantically irrelevant: 100% of S1b's events sit inside the *multi-tier drop* stream, but that stream includes tier downgrades, which are not fires.
