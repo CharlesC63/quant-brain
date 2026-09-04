@@ -1,5 +1,7 @@
 # Textbook Doctrine — what the Tier-1 library says the desk and the research engine must do
 
+> **Status 2026-09-04: §§2–4 are the Tier-1 synthesis and have not been re-derived against the 25 Tier-2/3 books ingested on 2026-09-04. See §5 for what those add and what must happen before this file is rewritten.**
+
 *2026-08-27. Read-first synthesis of the nine Tier-1 sources distilled into `domains/*/books/` and verified in `sources/VERIFICATION_BOOKS_2026-08-27_{natenberg,validation,strategy}.md`. Audience: the operator (discretionary options on thinkorswim with the Simpler squeeze systems, SpotGamma, ORATS) and future Claude sessions. This document ranks below the notes it cites and above every playbook: where `docs/REGIME_PLAYBOOK.md`, `docs/ZERO_DTE_PLAYBOOK.md` or `domains/technical-systems/simpler/ATLAS.md` disagree with a sentence here, the sentence here wins until the S1–S6 program measures otherwise.*
 
 **Citation key.** Every claim carries a notes file and a page, written `[KEY p.N]` where N is the PDF page index used in the notes (printed page in parentheses where the notes give it). Full form of the example in the brief: [N2 p.218 (207)] = Natenberg p.218 (207) → `domains/options-pricing-greeks/books/natenberg-part2-ch07-11.md`.
@@ -154,7 +156,27 @@ Across the library: 280 checks, 3 wrong (fixed), 1 miscited (fixed), 7 unverifia
 
 **Chan, *Quantitative Trading* 2nd ed.** — ingested 2026-09-03 from Perlego; the items listed here on 2026-08-27 are recovered (minimum-length rule [CQ p.61], data-snooping via DSR reference [CQ p.60], Kelly and drawdown control [CQ p.109–132], CPO [CQ p.138–146]). Still missing: re-verification of Ch. 1–2 (raw text not retained) and a genuine local copy — the Perlego reader is the source of record. Options remain out of scope [CQ p.xviii].
 
-**Tier 2 not ingested:** Crack, Carter, Chan's *Machine Trading* (the only named source for options backtesting [CQ p.24]), the OHLCV playbook, and the replacements named in `docs/REGIME_PLAYBOOK.md` §11.5 — Tsay's regime-switching volatility chapters and Kaufman's trend-strength measures. Until then the vol axis keeps fixed thresholds.
+~~**Tier 2 not ingested:**~~ **INGESTED 2026-09-04 — but not yet synthesized into §§2–4 of this file.** Tier 2 is now 9/9 and Tier 3 is 7/9 (`sources/INVENTORY.md`). **This document still speaks for the Tier-1 nine only.** The 25 new notes files below are on disk, evaluated, and citable directly — but §2 (doctrine by decision), §3 (tensions) and §4 (the Simpler contradiction register) have *not* been re-derived against them. Treat §§2–4 as the Tier-1 synthesis until this line is removed.
+
+**The 2026-09-04 additions and what each is expected to change here** (claims below are the distilling agents' summaries, **not yet verified against the page text** the way the Tier-1 nine were in `sources/VERIFICATION_BOOKS_2026-08-27_*.md`):
+
+| Notes file | Key | Expected effect on this doctrine |
+|---|---|---|
+| `strategy-design/books/chan-machine-trading-part1-ch01-04.md`, `part2-ch05-08.md` | CM1, CM2 | The named source for **options backtesting** [CQ p.24] is now in the library — §2e should gain an options-specific backtest procedure, and the CPO doctrine (ML picks *your* parameters, never predicts the market) should be stated once here rather than only in the Chan QT notes. |
+| `backtesting-and-validation/books/tsay-part1-ch01-03.md`, `part2-ch04-05-07.md` | T1, T2 | The **regime-switching volatility chapters** named in `REGIME_PLAYBOOK.md` §11.5. Until §2a is re-derived, **the vol axis keeps its fixed thresholds** — that caveat is unchanged. |
+| `technical-systems/books/kaufman-tsam-part1..part3` | K1–K3 | **Trend-strength measures** (also named in §11.5), volatility systems, and a testing/optimization chapter that overlaps Pardo — §3 will need a new tension row where Kaufman and Pardo differ on window ratios. |
+| `portfolio-and-ml/books/esl-part1-ch02-07-08.md`, `part2-ch09-10-15-16.md` | E1, E2 | The foundations AFML assumes. Should firm up §2e's model-selection language (bias/variance, the bootstrap, why boosting overfits differently from bagging). |
+| `portfolio-and-ml/books/chen-ankenman-mathematics-of-poker.md` | MP | Bankroll and risk-of-ruin as a *decision* framework — pairs with §2c's Kelly rows and with Chan QT's half-Kelly + worst-loss cap. |
+| `portfolio-and-ml/books/jaynes-probability-theory-partial.md` | J | Priors are always present; the question is whether they are stated. Relevant to every `HYPOTHESIS.md` §3 prior block. |
+| `portfolio-and-ml/books/crack-2014-heard-on-the-street.md` | CR | Quiz bank only — no doctrine expected. |
+| `portfolio-and-ml/books/osborne-rubinstein-1994-game-theory-map.md` | OR | A **map**, not a read-through. No doctrine until a microstructure thread needs it. |
+| `portfolio-and-ml/books/koskinen-2025-drl-gtrxl.md`, `landsgesell-knoll-2026-distributional-regression.md` | KD, LK | What modern ML actually claims on price series, and proper scoring rules for calibration — relevant to `evals/` design, not to §2. |
+| `strategy-design/books/fama-1991-efficient-markets-ii.md` | F | **The joint-hypothesis problem.** Every null in S1–S6 is a joint test of the rule *and* the benchmark; §2e should say so explicitly. |
+| `strategy-design/books/ohlcv-edge-playbook.md`, `vanderpost-next-gen-algorithmic-trading.md` | OP, V | Own synthesized doc and a low-density tooling overview — hypothesis lists, not doctrine. |
+| `backtesting-and-validation/books/evolutionary-optimization-trading-strategies.md` | EO | Cautionary: what GA/GP search does to the multiplicity count in §2e. |
+| `technical-systems/books/miner-2008-high-probability-trading.md`, `carter-2006-mastering-the-trade.md` | MI, CA | Discretionary setup sources — feed §4's contradiction register (the Simpler rules have close cousins here), not §2. |
+
+**Before §§2–4 are rewritten**, two things must happen in order: (1) a verification pass over these 25 notes equivalent to the 2026-08-27 one, since none of the numbers above has been checked against page text; (2) a decision on precedence — the Tier-1 nine were chosen as *methodology* sources, and Kaufman/Carter/Miner are not that, so they must not be allowed to dilute §2e by volume.
 
 **Formulas marked [OCR uncertain]:** the Bund skew f(x) = 30·x² + 1 [N4 p.421–422]; butterfly prices near a pin [N2 p.157]; the time-spread progression 1½ → 2¼ → 3¾ → 6 [N2 p.159–161]; the Fig. 14-5A implied-vs-HV gap [N3 p.293]; the OEX box "10⅛ to 10¼" [N4 p.329]; theta signs in Appendix B [N4 p.439–441]; Parkinson printed as a standard deviation rather than an RMS [N4 p.453–454]; MLAM Snippet 6.3 [M p.88]; whether the DSR print uses T or T − 1 [D Open questions]. None is load-bearing [VN Overall confidence], but Appendix B should be reconciled against a clean copy before any desk-computed HV or Greek is published.
 

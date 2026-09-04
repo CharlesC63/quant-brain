@@ -32,5 +32,6 @@ Return in expected-move units (raw directional 10-day return ÷ IV·√(10/252))
 
 ## Disposition
 - Claim §1: **falsified on training, confirmed on validation.** → `research/CEMETERY.md`.
-- Not tested (would be new registrations): exact tier-2 nesting (1.0/1.5 KC), weekly/daily multi-timeframe confluence (the "triple squeeze"), intraday fires (needs the minute lake), fires conditioned on the S2 gamma regime — the last is the only one with a prior worth spending a trial on.
+- Not tested (would be new registrations): exact tier-2 nesting (1.0/1.5 KC) — now sized at **9,752 type-3-only releases, 0.54/name-yr** (HYPOTHESIS.md Amendment 1); weekly/daily multi-timeframe confluence (the "triple squeeze"); intraday fires (needs the minute lake); fires conditioned on the S2 gamma regime — the last is still the only one with a prior worth spending a trial on.
+- **Encoding fidelity (Amendment 1, 2026-09-04, no outcomes touched):** the 77,143 fires are a **100.0%-contained strict subset** of the ThinkScript multi-tier semantics (96,653 events); the 20.2% difference is entirely the type-3→2 tier downgrade, which is not a release. Rate 4.29/name-yr raw, 3.2–3.6/name-yr as post-lockout F1, against the OptionsRR audit's 2.7/name-yr taught-semantics benchmark. The audit's F01 defect (an encoded term firing at ~2% of the taught count) is **not present here**, so this null adjudicates the squeeze fire *as taught*.
 - Holdout 2025-01→2026-06 untouched.

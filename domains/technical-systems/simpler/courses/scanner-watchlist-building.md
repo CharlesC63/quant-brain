@@ -135,3 +135,77 @@ No hit rates or backtests for any scan were given.
 - Thursday 5/7 session (David) has no chat log; Lorna's 5/11 answers on day-trade settings, holding period, 0DTE SPX use, and chart layout were spoken, not typed.
 - Whether the Radar Screen list is disclosed anywhere (chat says it is JC's curated list; no ticker list in the archive).
 - Carter's short-float threshold for "high short interest" (asked, unanswered).
+
+---
+
+## Addendum 2026-09-03 — May 2026 sessions, Scanner & Radar, JC Trading Checklist
+
+Re-read of the converted text files in `/tmp/sx2/scanner-watchlist/` against the sections above. The material is the same archive the notes were built from, so this addendum records only what the earlier pass omitted or got loose, plus the first machine-readable (OCR) copy of the checklist. Existing sections are unchanged.
+
+**Sources and tags (addendum).** Same tags as above. `[CK pN]` now refers to the OCR text "JC Trading Checklist.txt" (5 pages; manifest listed it at 0 characters, the OCR was added later). "ChatLog_2026-05-05T03_45_14.865Z.txt" re-verified byte-identical to "ChatLog_Mon May 4 2026.txt" (`cmp`), so there are two logs, not three. No log exists for David's Thursday 5/7 session. The Details doc and FAQ text contain nothing beyond what §1 and §7 already quote.
+
+### A. JC Trading Checklist — OCR verification and omitted sentences `[CK p1–5]`
+
+The OCR confirms §2 word-for-word for every rule, number and checklist item (2.5–5% weekly / wire 2.5%; 55-period MA in the entry rules vs 34-period in the checklist; 8 > 21 > 34 > 55 daily stack; 2 ATR daily stop; 2% → 5% risk; ≤ 8 positions; 10%-of-highs bonus; "2 or 3 standard deviation Keltner channels"). Sentences the earlier pass dropped, verbatim:
+
+- Goals: "My goal is consistent growth." (OCR: "y goal is consistent growt") `[CK p1]`.
+- Entry footnote, closing sentence: "These are setups I will look for if there aren't good Squeezes setting up." `[CK p2]`.
+- Risk management: "We are simply using probabilities and statistics in our favor, coupled with technical analysis based on past patterns and market behavior, to make our plays." … "What are our goals? To become a better trader, hold onto our cash, and live to trade another day." `[CK p3]`.
+- POSITION SIZING opens: "I know what percentage of my account I'm risking on this trade." `[CK p4]`.
+- PROFIT TARGET & STOP LOSS opens: "I know where I will exit if things go right, and if they go wrong. Know how you define these levels and have the discipline to stick with them." `[CK p4]`.
+- CONCENTRATION FACTOR in full: "I know how many positions I can reasonably handle at one time to trade well, and adding this position isn't going over my limit. It's better to select less trades and trade them meticulously than overtrade, lose track of your trades, and make unnecessary mistakes. I typically don't like having more than 8 positions, though some traders are fine going over this limit. You must find your own happy medium." `[CK p4]` (OCR garbles "limit" as "Tinnike / Te" — read from context).
+- EXPOSURE opens: "I'm keenly aware of my overall exposure, and I try not to have my risk concentrated too much in one sector or dependent on one market direction." `[CK p4]`.
+- OCR-unreadable fragments: the OBJECTIVES header decoration on p1 ("ut <<<"), the icon glyphs, and the signature line on p5 ("8 AR Cater" = John Carter's signature). No rule text is lost.
+
+### B. Chat answers not captured above `[CHAT-JC]`, `[CHAT-L]`
+
+Data and refresh timing:
+- "is that 3:40 PM Central Time for the update?" — JC: "yes"; Lorna: "yes more or less :)" `[CHAT-JC 13:05]`. ⟨synthesis: "the update" is the post-close daily-bar scan refresh, i.e. ~40 min after the 3:00 pm CT equity close; the question's referent was spoken, not typed.⟩ Combined with "the 15m will update before the daily" `[CHAT-JC 13:13]`, a scan run at 3:30 pm CT for the next open (Roscoe's question, `[CHAT-JC 13:32]`, never answered) is reading the *prior* day's completed daily bar.
+- "Is weekly and monthly on prior day as well?" `[CHAT-JC 13:18]` — unanswered.
+
+What the scanner can and cannot scan:
+- Gap scan: Lorna answered "How can we set up a scanner which will show us stocks that gapped up or down on a daily?" with two screenshots — "look at the picture.. that is how you filter it" `[CHAT-JC 13:27–13:28]` — so a gap filter exists; its field name is image-only and not in the log. David: "We can work through a way to do that Wed or Thurs." `[CHAT-JC 13:28]`.
+- Third-party studies are not scannable: "if I have an indicator, like Sam's HiLO Pro, can you create a custom scan for that?" — Lorna: "not directly no" `[CHAT-JC 13:42–13:43]`; "is it possible to incorporate Taylor's Big 3 indicator to the scanner filter?" `[CHAT-JC 13:29]` — unanswered; "Will Sam's True Momentum get added?" `[CHAT-L 13:13]` — unanswered. (Cross-reference: Sam calls the ST Scanner "the best scanner I have found" and ships TOS scans *because* his own studies are not in it — `true-momentum-pro.md` addendum.)
+- "Can you show how to build RSI below 30 and Momo arrow up?" `[CHAT-JC 13:27]` and "do you envision adding alerting to the scanner" `[CHAT-JC 13:28, 13:31]` — unanswered; treat RSI / Momo-arrow fields and alerts as unconfirmed.
+- You do not need to own an indicator to scan on it: "That mean one needs to own all the indicators that are on the scan list?" — Lorna: "well no. you can see the chart for it. its up to you whether you like the chart look or not" `[CHAT-JC 13:47–13:48]`; "will the voodoo line scan work even if we don't have voodoo lines?" — Lorna: "yes"; David: "You betcha"; Lorna: "it is ONLY running on our webstie, not on YOUR platform" `[CHAT-JC 14:09]`; "it has no connecton to YOUR trading platform" `[CHAT-JC 14:03]`.
+- API: "Do you plan to provide an API, so I'd be able to connect those beautiful scaner/radar duo to my AI Agent?" — David: "The prototype is working. How/when we release something is up in the air." `[CHAT-JC 13:58–13:59]`.
+- Export: "are the 3 export pills available on the radar screen as well" — Lorna: "no" `[CHAT-JC 13:58]` → Copy Symbols / CSV export live only in the Scanner, not the Radar.
+- Result columns: "I see there are 2 Ideal Squeeze columns" — Esther (attendee): "one is the 195 min and the other is daily" `[CHAT-JC 13:59]`; "Idel squeeze same as untra squeeze?" — Lorna: "yes" … "ultra is the latest update that INCLUDES the ideal squeeze info" `[CHAT-JC 14:00–14:01]`. (Loose: per `indicators/squeeze-ultra.md` "ideal" is Ultra's gated subset, not a synonym.)
+- Timing of JC's first scan: "when are you looking at 78 min squeeze?" — Lorna: "its a daily squeeze he scanned for" `[CHAT-JC 13:47]`; the 78-minute variant came later (14:05).
+
+Logistics with a trading use: David's standing slot — "I'll be in the showcase room Wednesday at 3:30 CT" `[CHAT-JC 14:12]`, confirmed "Last Wednesday David was on at 3;30 CT" `[CHAT-L 13:05]`; class dashboard https://www.simplertrading.com/classes/scanner-watchlist-stock-building-sessions-c `[CHAT-JC 14:13]`; chat is wiped nightly ("Clearing the chat in 5 minutes" `[CHAT-JC 20:40, Admin]`), which is why share links must be re-posted from the recording.
+
+Lorna session (5/11) — questions whose answers were audio-only, with the attendee's own paraphrase of the answer where one is typed:
+- "what scanner settings do you like for a DAY trade?" / "what time frame to prefer to trade?" / "how long do you hold" `[CHAT-L 12:25–12:27]` — no typed answer.
+- 5-minute ideal arrows: "shwing 6 periods with ideal on the 5 mts. Which of the 6 do you enter?" … "When it pops up?" … "so enter after the pullback?" … "and the pullback indicator is a 'premium'...?" `[CHAT-L 12:25–12:38, NICOLAS FEDAN]` — attendee's paraphrase of Lorna's spoken answer: enter on the pullback after the ideal arrow, and the pullback study is a paid add-on. Attendee paraphrase, not instructor text.
+- "What do you use as ATR bands?" `[CHAT-L 12:18, Steve D]` → "Thanks / Gotit" — answered on audio; value not logged.
+- "ATI is well above the green zone, but you still consider that a buy?" `[CHAT-L 12:18, Steve Tytler]` — unanswered in text. David's ATI idea is a short put "willing to take assignment" `[CHAT-L 12:06–12:08]`, not a Sushi-zone long, but the room's own example did not meet the "aren't extended and are back to the Sushi area" filter of `[CHAT-JC 13:48]`.
+- ATI put price: "what would be your target on the 4.80 put?" `[CHAT-L 12:39, sphinxman07]` — the 140/145 put was trading ≈ $4.80 (attendee's figure) [claimed]; "at what price level would you short the call while long put I believe was 145 in a prevous example" `[CHAT-L 12:44]` — unanswered.
+- "MAGS" `[CHAT-L 12:50, neon806]` — ticker called out without context.
+- Feature request: "add descriptors to the advanced filter conditions" `[CHAT-L 12:27]` — no answer.
+
+### C. Rules of the Room worth keeping `[DETAILS p3–4]`
+
+Rule 11: "because of regulations, I will not make unsubstantiated income or trading claims in the room. CFTC and NFA rules state that we cannot post hypothetical results unless they are marked as such. If I post any trading results from my live trading account, I will provide proof to back up the claim." — the house policy that explains why no scan hit-rate was ever typed in these sessions; every number in §8 stays [claimed].
+
+### D. New numbers
+
+| Item | Value | Source |
+|---|---|---|
+| Daily scan update | ≈ 3:40 pm CT ("more or less") | `[CHAT-JC 13:05]` |
+| Ideal-squeeze result columns | 2: 195-min and daily (attendee) | `[CHAT-JC 13:59]` |
+| ATI put premium | ≈ $4.80 (attendee) [claimed] | `[CHAT-L 12:39]` |
+| David's showcase slot | Wednesdays 3:30 pm CT | `[CHAT-JC 14:12]` |
+
+### E. Contradictions added
+
+- **Live example vs stated filter**: the only trade idea typed in the three sessions (ATI short put) was flagged by an attendee as "well above the green zone" `[CHAT-L 12:18]`, against David's own description of JC's filter — "things in a squeeze which aren't extended and are back to the Sushi area" `[CHAT-JC 13:48]`. Different structure (premium sale vs directional long), but the room never said so.
+- **"Ideal = Ultra"** `[CHAT-JC 14:00]` vs `indicators/squeeze-ultra.md` (ideal is a gate inside Ultra) — Lorna's "yes" is shorthand; her next line ("ultra … INCLUDES the ideal squeeze info") is the accurate one.
+- **Scanner coverage vs Sam's endorsement**: HiLo Pro "not directly" scannable `[CHAT-JC 13:43]`, True Momentum "added?" unanswered `[CHAT-L 13:13]`, while `true-momentum-pro.md` §7 records Sam calling the ST Scanner the best he has found and distributing TOS scans as the fallback.
+- Checklist sizing 2% → 5% `[CK p4]` sits above the 2% MTTU default and the Purdy zero-ruin ≈ 2% rows in `docs/REGIME_PLAYBOOK.md` §8; Chan QT Ch. 6 (half-Kelly, worst-day cap) treats 5% as an upper bound to be earned, not a start — the checklist's "work up to 5% by adding" is closer to Chan than the ATLAS §4 "default 5% and bigger" Carter row.
+
+### F. Hypotheses added (event-defined, daily OHLCV)
+
+9. **Two-column ideal filter**: names showing an ideal squeeze on *both* the 195-min and daily columns `[CHAT-JC 13:59]` at the 3:40 pm CT refresh have a higher 5-day forward return than daily-only ideals; null: no difference (S&P 500 + Nasdaq 100, 2018–2025, ≥ 200 events per arm).
+10. **Stale-bar cost of the 3:30 run**: a "next-open" list built at 3:30 pm CT from the prior day's daily bar (before the ≈ 3:40 update) vs the same rule run on the completed bar after 3:40; measure the fraction of names whose squeeze state flips on the update and the difference in next-day open-to-close return of the two lists. Null: flip rate < 5% and no return difference.
+11. **Extended-vs-Sushi premium sale**: short-put entries on squeeze names > 1 ATR above the 21 EMA (the ATI condition) vs inside the 8/13/21 zone — compare 20-day probability of the put finishing ITM; null: equal.

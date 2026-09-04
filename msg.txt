@@ -1,0 +1,44 @@
+Tier 2/3 textbooks, Simpler course + loose-doc distillation, ORATS University, horizon doctrine, S1b encoding-fidelity amendment
+
+Textbooks: Tier 2 now 9/9 and Tier 3 7/9 (two deliberate exclusions). 25 new
+book-notes files across five domain folders and 15 new eval banks: Chan
+Machine Trading (2 parts), Kaufman TSaM (3), ESL (2), Tsay (2), Carter 2006,
+Miner 2008, Crack, Chen-Ankenman, Osborne-Rubinstein (map), Jaynes (partial),
+Fama 1991, Vanderpost, Koskinen DRL, Landsgesell-Knoll, Evolutionary
+Optimization, OHLCV edge playbook. Library is now 35 book-notes / 32 eval
+banks (about 700 Q). Not verified against page text yet -- flagged as such.
+
+Simpler: 7 course folders and about 40 loose documents distilled. New course
+notes 10x-formula, day-trading-futures-strategy, multi-squeeze-pro-class,
+timing-mastery-fibonacci, weekly-prep-and-big-picture,
+fly-notes-and-hg-sg-webinar-2024, desk-documents-2026; dated addenda in
+scanner-watchlist-building and true-momentum-pro. Course count 18 -> 25.
+
+ORATS University distilled from the live site (previously only catalogued):
+sources/orats/UNIVERSITY_100_200.md and UNIVERSITY_300_400.md.
+
+docs/HORIZON_AND_FEASIBILITY.md (new): where a retail desk's horizon floor
+actually is -- SR_net(h) = (k - c/(sigma_d*sqrt(h)))*sqrt(252/h), the Carver
+floor h* = 9c^2/(k^2*sigma_d^2), costs <= 1/3 of gross Sharpe; the panel
+clustering error S1-S4 are exposed to; and a line-by-line reconciliation of
+the OptionsRR SESSION-31 audit against our own studies.
+
+S1b Amendment 1 (no outcomes touched, holdout unopened): the audit's DECISIVE
+finding F01 was that its encoded squeeze-release term fired at about 2% of the
+taught semantics, so its FAIL adjudicated a different trade. Reconstructed the
+multi-tier rule from the stored bbkc (tier k <=> bbkc*(1.5/k) < 1) and compared
+bar for bar: all 77,143 S1b fires are 100.0% contained in the taught multi-tier
+stream (96,653 events); the entire 20.2% difference is the type-3->2 tier
+downgrade, which is not a release. Rate 4.29 raw / 3.2-3.6 post-lockout fires
+per name-year against the audit's 2.7 benchmark. That defect is absent here, so
+the S1b null is about the squeeze fire as taught. One operator ruling left:
+whether the desk's live chart counts the low-compression (k=2.0) tier as
+in-squeeze -- if it does, 124,222 releases exist that S1b never tested.
+
+INDEX, sources/INVENTORY and docs/TEXTBOOK_DOCTRINE wired to all of the above.
+TEXTBOOK_DOCTRINE sections 2-4 explicitly still speak for the Tier-1 nine; the
+25 new books are listed with their expected effect and the two things that must
+happen before that synthesis is rewritten.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GucWGQZ4x2SANQ8vjjDcbs

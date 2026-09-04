@@ -295,3 +295,92 @@ Example: MSFT daily downtrend → "Buy" bubble at the Swing Level low (~$380) af
 - "Weekly Notes" format (reviewed live, `[p.128]`) is not in the archive; the .xlsm carries no macros.
 - No statistics, backtests, or live-trading P&L are provided; live-trading sessions (May 20–Jun 10 2026) are not in the archive.
 - "TrendOsc" on `[p.121–122]` appears to be the older name for TrueMomentum (slides `[p.62–63, p.76]` also say "Example is from old indicator").
+
+---
+
+## Addendum 2026-09-03 — 2026 class deck, Q2 2026 FAQ, Weekly Score Sheet
+
+Full re-read of the text conversions in `/tmp/sx2/true-momentum-pro-2026/` (deck 152 pp, FAQ 3 pp, Info Sheet 5 pp, scan-share doc 2 pp, xlsm dump) against the notes above and the specs `indicators/true-momentum.md`, `true-momentum-score.md`, `true-momentum-scan.md`, `hilo-elite.md`, `sam-cloud-multi-ma.md`, `iv-percentile.md`. Same tags as the header. Only deltas are recorded; existing sections stand.
+
+**What the text conversion does and does not contain.** The code/table slides `[CLASS p.51, 87–92, 95, 97, 98 (table), 101, 103 (grid), 123, 135]` come through as captions only ("** You don't need to know this.", "** You definitely want to know this.") — the point tables in §2h, the HTF cheat sheet in §2f, "My Favorite Strategies" in §6 and the notes-to-self in §7 were transcribed from rendered images in the first pass and cannot be re-verified from this text; the checks below use the specs instead. The xlsm dump carries formulas only, so the conditional-format bands in §7 are likewise unverifiable here. `[CLASS p.84]` is a defective slide: titled "XXXXXX Total Score Label" with the HiLo "Thrust" paragraph pasted in — the Total Score label was never written up in the deck.
+
+### A. Rules and settings the first pass omitted
+
+- Indicator hygiene: "All indicators are available in your class folder … Make sure you have the latest updates installed!" `[CLASS p.12]`; TradingView users get access by emailing their TradingView username to support@simplertrading.com `[INFO p.1]`. The class was Saturday May 16 2026, 12–4 pm CT `[INFO p.2]`; the deck budgets "four to five hours" `[CLASS p.6]`.
+- Squeeze framing: "price and volatility are compressed and the Squeeze shows a high probability of an expansion move coming. Think of a pressure cooker." `[CLASS p.21]` [claimed, unquantified]. Pro vs Classic: "the Pro offers more levels of detail on the compression" `[p.22]` — the only difference Sam recognises.
+- Swing Levels Pro: "**Talk about settings and how it's calculated. I use a 100 setting most of the time, but that is traders' choice." `[p.24]`; the per-TF table on `[p.25]` is introduced as "settings I am using on 15min charts. My preference is longer timeframes, your preference may be shorter timeframes with more levels." The calculation was to be spoken; it is not in the deck.
+- Trend vs range, the tradable consequence: "Trending markets tend to offer the best directional moves … Ranging markets tend to offer the best back and forth moves between upper and lower ranges." `[p.32]`
+- "*** TMS will give a qualifier to trend quality" `[p.45]` — the Score is positioned as the quality grade on top of the TM trend label.
+- Traps and divergences both end with "Higher timeframes matter more." `[p.52, p.54]`; `[p.58]`: "*Use the timeframes together to get the best idea of short term and longer term momentum."
+- HiLo in trends: "When combined with trend the thrust signals are stronger." `[p.68]`; "*** HiLo works in trends too, explain how" `[p.69]` (spoken); "* All HiLo featured labels are more valuable in trend moves." `[p.78]`; "Once you have determined the HiLo is the one to follow then use the arrows as part of the information available to make the next decision." `[p.82]`
+- Bubbles: "They are a guide, and a heavily weighted part of the system, but you are still behind the controls." `[p.99]`
+- L.M.T. rationale: "Waiting for L-M-T to confirm a trade will often lead to much higher probability of success as you will have multiple points of alignment in your favor. This requires patience, but the edge is worth it." `[p.105]` [claimed]; "There are many triggers that can be considered, these are just some common ones. Find what works best for you." `[p.108]`; "L.M.T. applies to daytrading." `[p.118]`
+- Fibonacci mechanics: retracements are drawn "using major swing high to low with retracement tool on ToS" `[p.110]`; symmetry "by connecting 3 points or swings" `[p.111–112]`.
+- Scans, procedure: "I primarily scan for stocks using two methods" — the ST Scanner and his own TOS scans `[p.127]`; "you need to have installed the two scan files first for this to work" `[p.129]` ⟨synthesis: the two scan files are `ST_TrueMomentum_Scan` and `ST_HiLoElite_Scan` — `indicators/true-momentum-scan.md`, `indicators/hilo-elite.md` §4 — so the "Max Bull" scan is Squeeze + TM scan booleans + HiLo scan booleans, which is exactly "based on the Squeeze + early momentum signals" `[p.127]`⟩; "There are hundreds of total variables one can set up the shared scan files to do. Any questions on scans please direct them to support@simplertrading.com. If you are interested in anything custom you will have to set it up on your own." `[p.129]` The Bear scan link appears only in the share doc, not in the deck; TOS import: right-click and copy the link ("Do not left click it"), Setup → Open Shared Item → paste → tick "Open shared Items after I press Import" → Preview → Import `[SCAN p.1]`.
+- Macro: "Expansion of the money supply is always read as good for risk, contraction of the money supply is generally not good for risky stocks." `[p.133]`
+- Liquidity: "The indicators work best on highly liquid products." `[p.137]`
+- Reading list `[p.139]`: Carter *Mastering the Trade*; Mark Douglas (psychology); John Murphy (charts & intermarket); Steve Nison (candlesticks); Austrian economics; Alan Watts.
+- FAQ additions: skill level "intermediate to advanced" `[FAQ p.2]`; no prerequisite class; Sam is found in the Mastering the Trade Room `[FAQ p.3]`; time commitment "a few hours during market sessions" for day traders, "quicker daily or weekly chart reviews" for swing traders `[FAQ p.2]`; live-trading upgrade "at any time" `[FAQ p.3]`.
+- Bio: "Been with Simpler Trading for 9 yrs … Focus on options, macro, and account growth" `[CLASS p.7]`.
+
+### B. Weekly Score Sheet — the method, from the xlsm dump `[XLSM Sheet1]`
+
+- Layout (row numbers from the dump): header row 1 (DATE · LONG TERM SCORE · WEEKLY · DAILY · — · SHORT TERM SCORE · 4HR · 1HR · 30M · — · STRENGTH % · SQUEEZES); INDEXES rows 5–18 (14), SECTORS 22–51 (30), MAJOR STOCKS 55–100 (46), BONDS + MISC 104–119 (16), COMMODITIES 123–137 (15) — 121 symbols, with three blank spacer rows between groups and blank columns E and J. Symbol lists as in §7.
+- Inputs: the TMS total-score percentage read off five charts per symbol — C = weekly, D = daily, G = 4-hour, H = 1-hour, I = 30-minute — all seeded 0.
+- Formulas, exact: `B = (C+D)/2` (LONG TERM SCORE) · `F = (G+H+I)/3` (SHORT TERM SCORE) · `K = (C*3 + D*3 + G + H + I)/9` (STRENGTH %). Weights therefore 3 : 3 : 1 : 1 : 1 over W : D : 4H : 1H : 30M; long-term carries 6/9 of the strength number. L (SQUEEZES) is free text; no formula references it.
+- How it is used: "This weekend try and do some of the Weekly Scores in your class folder… concentrate on SPY, QQQ, whatever sector you're trading, VIX, and then your stock. Make sure everything is in harmony" `[CLASS p.125]` under "Index > Sector > Stock" — the sheet is the harmony check, not a ranking tool. Sam's weekend screen layout is nine timeframes (QTR / M / 3D / 2D | W / D | 4hr / 60m / 15m) `[p.103]`; the sheet scores five of them and drops the four he looks at first, so the sheet is the *short-term* half of the weekend review ⟨synthesis⟩.
+- No VBA and no data validation in the dump; the .xlsm extension carries nothing executable here.
+
+### C. New claimed statistics (all [claimed]; none quantified or sourced in the material)
+
+| Claim | Source | Note |
+|---|---|---|
+| "For every example where it doesn't work … there are a hundred examples where it works better than anything else." | `[CLASS p.14]` | rhetorical 100 : 1 |
+| "Most of the time they are moving sideways." / "Most times markets trade in a range." | `[p.18, p.31]` | matches the ATLAS §5 "80/20 chop" row (flag U); "sideways" undefined |
+| Squeeze "shows a high probability of an expansion move" | `[p.21]` | no number |
+| Momo * "coded to be somewhat rare"; Extreme "coded to be rare"; redlining "very rare"; HiLo Extreme "Rare condition" | `[p.46, 47, 48, 79]` | base rates measurable — hypothesis 9 |
+| "Shifts in trend happen most reliably when the shape of the slow line changes." | `[p.60]` | hypothesis 11 |
+| "Confirmed signals carry more weight in the scoring system." / "Unconfirmed pullbacks in trends are likely setups to buy." | `[p.75]` | spec quantifies it: HLP = +20 when thrust agrees with the cycle line, +5 when it does not (`true-momentum-score.md` §3.5) — 4× the weight, 15 score points |
+| Strong thrust "Usually happens on initial breakouts." | `[p.77]` | |
+| Box of bees "Often break against trend similar to high comp sqz." | `[p.81]` | same claim as Shames 2022 ("hi-comp daily squeezes most likely break short", `austin-mentorship-q4-2022.md` §7a) and attendee Bill in Dallas (`scanner-watchlist-building.md` §3) |
+| L.M.T. → "much higher probability of success" | `[p.105]` | |
+| Wyckoff springs/upthrusts "some of the most common patterns we see nowadays" | `[p.53, p.119]` | |
+| "Premium sellers usually win." | `[p.136]` | |
+| "Making money as a bear is so rare they made a whole movie about it." | `[p.137]` | rhetorical |
+| Marketing: "a single, clear, mechanical signal"; "removing bias" | `[FAQ p.1–2]` | contradicted by the deck, see §12 above |
+
+Still no win rate, expectancy, backtest, or live P&L anywhere in the 2026 material; the Rules of the Room `[INFO p.5]` rule 11 (CFTC/NFA — no unsubstantiated or unmarked hypothetical results) is the stated reason.
+
+### D. Contradictions — 2026 deck vs earlier Shames material and vs the specs
+
+1. **Label vocabulary vs shipped code.** Deck: the Momo label shows "*" for fast > 70 or < 30 and "**" for both lines beyond 70/30 `[CLASS p.46–47]`; HiLo labels read "Thrust *", "Strong", "Strong *", "Confirmed / Not Confirmed" `[p.75–78]`. Spec (7/15/26 build): TM label texts are "Neutral" / "Momo" / "Momo Elevated" with a separate "Extreme" label and no asterisks (`true-momentum.md` §4); HiLo texts are "Thrust", "Thrust + SS", "Strong Thrust", "Strong Thrust + SS", "Confirmed" / "Unconfirmed" (`hilo-elite.md` §4). The deck describes a label scheme that is not the one that ships.
+2. **Momo Elevated is broader than "fast beyond 70".** Spec: "Momo Elevated" fires on BullDouble/BearDouble *or* oscillator-only beyond 69/31 *or* an override (gap ≥ 8) with TM beyond 69/31 (`true-momentum.md` §4); deck `[p.46]` gives only the fast-line condition.
+3. **Thresholds 70/30 vs 69/31; override 8 vs 10** — deck `[p.46–49, p.56]` vs `true-momentum.md` §2/§3.3 and `true-momentum-score.md` §3.4 (already in §12; the text conversion changes nothing).
+4. **Divergence label 20 bars** `[p.54]` vs 10 bars in `true-momentum.md` §2. Trap timeout 5/8 `[p.52]` agrees with the spec's *label bars* 5/8 but the spec's separate *max age* 8/10 is not mentioned in the deck.
+5. **Score ceiling.** Deck: "Total Max Score: +/- 100" and Momo = TM 40 + HiLo 20 + MACD 5 `[p.91]`; spec: TO ±45, HLP ±20, MACDv ±5, MA ±35, ATRv ±5 → theoretical ±110, and `Momo%` divides a ±70 numerator by 60 so it can exceed ±100 (`true-momentum-score.md` §3.6, §9). The "Max Bull: N%" text is therefore not a percentage of a 100-point scale.
+6. **Boundary at 95.** `[p.94]` says "> 95 = 10ema" and "Scores 95+ trigger at .33ATR" on the same slide; spec resolves it as ≥ 95 (`MaxBullPullback = total ≥ 95`, `true-momentum-score.md` §4). `[p.96]` sell-side signs are typed as "> -95".
+7. **MACD lengths.** Deck shows one set (55/75/55) `[p.89]`; spec has three by aggregation class (intraday 34/55/55, daily 55/75/55, above-daily 21/55/34) (`true-momentum-score.md` §3.3). The class figure is the daily case only.
+8. **Naming drift inside the deck.** "HiLo Pro" `[p.58, p.122]` and "TrendOsc" `[p.121–122]` are the 2022 study names (`ST_HiLoPro`, `ST_TrendOscillatorPro`, `austin-mentorship-q4-2022.md` §2d); the class indicator list says HiLo Elite and TrueMomentum `[p.12]`. Same lineage, but the 2022 HiLo Pro/TrendOsc thresholds are not documented and cannot be assumed equal to the 2026 specs.
+9. **Moving averages, 2022 vs 2026.** Shames 2022: 21/50/200 EMA, swings "must hold daily 8/21 EMA", intraday the hourly 21 EMA / 15-min 50 SMA (`austin-mentorship-q4-2022.md` §2d). 2026: 10 & 20 EMA + 50 & 200 SMA, the 20 EMA as "price mean" `[CLASS p.12, p.26]`, and the Score's trend block is built on 10/20/50/200 (`true-momentum-score.md` §3.1). A 2022-style 8/21 chart will not reproduce the 2026 bubbles.
+10. **4-hour bars on cash products.** The 2022 Sector-by-Timeframe grid crossed out 8-hr and 4-hr for SPY/QQQ/DIA/IWM/VIX and used 195/130-min bars instead (`austin-mentorship-q4-2022.md` §7b); the 2026 Weekly Score Sheet scores a 4HR column for every symbol including the cash ETFs and VIX `[XLSM Sheet1]`, and `[CLASS p.136]` lists 4hr among the "most powerful timeframes". The TM lookup maps 4h → 3-Day HTF (`true-momentum.md` §2), so on a 6.5-hour RTH session the 4h row is an uneven 2-bar day — the 2022 objection still applies.
+11. **Universe drift (not a contradiction, a change).** 2022 TWIM tracked custom FANG / Inflation / Solar indexes, TNX/TYX, MOVE, EUR/USD, USD/JPY (`austin-mentorship-q4-2022.md` §7a); the 2026 sheet replaces them with MAG7, MTUM, RSP, QQQE, T10Y2Y:FRED, AUD/JPY, /BTC, /ETH and 46 single names `[XLSM Sheet1]`.
+12. **"Best scanner" vs scanner coverage.** `[CLASS p.127]` "The ST Scanner is the best scanner I have found"; the May 2026 scanner sessions say HiLo Pro is "not directly" scannable and left "Will Sam's True Momentum get added?" unanswered (`scanner-watchlist-building.md` addendum §B). Hence the TOS scan files.
+13. **Sizing vs textbook.** "Common sizing is 2-5% of NLV" `[p.124]` vs `docs/REGIME_PLAYBOOK.md` §8 (2% MTTU default; Purdy zero-ruin ≈ 2% at 60%/2R; Chan QT Ch. 6 half-Kelly with a worst-day cap, re-estimated on a trailing window). Sam's "scaled bets … count cards" `[p.124]` is a discretionary Kelly; the deck gives no edge estimate to scale from. Stops: "what got me into this trade … if any of those conditions have changed" `[p.116]` is the signal-reversal exit Chan prescribes for momentum trades (Ch. 7e); it is applied here to the credit-spread/"messy" row of the matrix as well `[p.122]`, where Chan says a stop exits at the worst point — §12 above did not flag this.
+14. **Marketing vs deck** (restated with the 2026 FAQ text): "single … mechanical signal", "removing bias", "without second-guessing" `[FAQ p.1]` vs "you are still behind the controls" `[CLASS p.99]`, "Don't be an arrow monkey" `[p.82]`, "if you need a faster or different read, switch timeframes" `[p.65]`.
+
+### E. Hypotheses added (event-defined; daily OHLCV unless stated)
+
+9. **"Rare" labels have measurable base rates.** Events: `Extreme` (TM ≥ 69 and Sig ≥ 69, or both ≤ 31), `Momo *`-equivalent (TM beyond 69/31 with Sig inside), redlining (Sig crosses 69 or 31), HiLo `Extreme` (SlowD_X > 80 or < 20). Hypothesis: each occurs on < 5% of daily bars across the 121-symbol sheet universe, 2015–2025. Null: ≥ 5% for any label (then "rare" is wrong and the "move up stops" advice fires too often to be selective).
+10. **Confirmed = 4× weight is earned.** Ablation: recompute `total` with HLP_B forced to 0 (unconfirmed weight for all thrusts). Hypothesis: the forward 10-bar return ordering of the ≥ 95 / 75–94 / < 75 buckets is unchanged and the ≥ 95 bucket's mean excess return falls by < 25% — i.e., the "Confirmed" 15 points add weight, not information. Null: the ordering changes or the ≥ 95 bucket loses ≥ 25%.
+11. **Slow-line shape leads crosses.** Event A: 3-bar slope sign change of Sig on the HTF-honest series; Event B: TM/Sig cross. Hypothesis: A precedes a subsequent EMA20/SMA50 cloud flip (`sam-cloud-multi-ma.md`) by more bars than B and with a lower false-flip rate (flip that reverses within 10 bars). Null: no difference in lead or false rate.
+12. **Harmony beats the stock alone.** Event: stock STRENGTH % ≥ 75 with SPY, its sector ETF and (inverted) VIX also ≥ 75 on the same weekend `[CLASS p.125]` vs stock ≥ 75 with any of the three < 45. Hypothesis: the harmonious set has higher 5-day forward return and hit rate; null: equal (≥ 100 events per arm over 52 weeks × 46 stocks).
+13. **The 4HR column is redundant on cash products.** Replace the 4HR TMS reading with a 195-min reading for SPY/QQQ/DIA/IWM and recompute STRENGTH %; hypothesis: the sign of next-week return is predicted no worse (AUC within 0.01) — i.e., the 2022 objection is immaterial; null: the 195-min version is better by > 0.01 AUC.
+14. **Box-of-bees breaks against the cloud.** Event: ≥ 3 alternating HiLo arrows (state flips) within 6 daily bars. Hypothesis: the first 2-ATR move after the event is *against* the EMA20/SMA50 cloud direction in > 50% of cases `[p.81]`; null: ≤ 50%.
+
+### F. Open questions added
+
+- The Swing Levels Pro calculation ("Talk about … how it's calculated" `[p.24]`) — spoken, not in the deck or the spec folder.
+- Contents of the Total Score label slide `[p.84]` (placeholder in the deck).
+- What the "two scan files" are named in the class folder and the exact condition list of the Max Bull / Bear scans (tos.mx links only).
+- Whether the 2022 HiLo Pro / TrendOsc constants equal the 2026 HiLo Elite / TrueMomentum constants (deck reuses both names).
+- The 30-minute / 5-minute L2 transposition between the chart study and the Scan (`true-momentum-scan.md` §2) — the deck's HTF cheat sheet `[p.98]` shows only HTF and bar window, so it cannot arbitrate.
