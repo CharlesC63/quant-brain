@@ -57,11 +57,25 @@ Registration before outcomes; the withdrawals as "untested" rather than quiet ed
 | 1–2 | Template-(o) pass on S2 and S4; row 4a recomputed on spec bands; the gamma family given a trial count and its rules deflated; the discretionary block rewritten around closed bars / HTF-at-close; the card labels changed to contradicted / measurable / unmeasurable |
 | 2–4 | **The dollar benchmark**: weekly SPX put-spread series 2016→2024 — unconditional vs gamma-gated vs full conjunction — strike as the primary arm (ATM / Δ30 / at-the-wall), three fill rungs, hold-to-rule exit. Registered with reward:risk, breakeven win rate and a structural max loss. This decides whether System 1 exists |
 | 3–6 | **The core line**: cross-sectional single-name options anomalies at monthly rebalance on the frozen lake (IV−HV, term slope, idio vol; three or four predictors), ≈ 115 month-clusters, three rungs — the operator's own recommendation |
+| 3–5 | **S5 arm (D) — the inversion test.** Does the gamma effect flip sign intraday? Cheap, and it decides whether the new regime rules are safe on a 78m chart. Runs before the desk switches anything |
 | 4–6 | S4-ext 2007–2015, registered as the gamma family's once-opened holdout, with strikes-implied SPY spot |
+| 5–8 | **S5 arms (A) and (B) — the timeframe ladder.** Operator-run extraction of the index minute bars; ToS bar-grid conformance first (the S1b lesson), then the ladder and the lower-timeframe-trigger arm |
 | 6–8 | If the benchmark passes: the premium-craft study on the ORATS backtester (target / stop / roll arms) as S3 for the new system; the amended §7 gate written into QDP |
 | 8–12 | Read-only ATS brief; label-agreement gate defined and measured forward on SPX; paper rung only for whatever cleared its dollar benchmark; the desk switches its default trade after S4-ext, not before |
 
 Not on the list: any further squeeze registration beyond the one-arm vol question; S6 except as the narrowed last item; new ingestion; the retired indicator ports.
+
+## Addendum — 2026-09-05: the timeframe gap (operator-raised)
+
+The operator asked why every measurement is daily when the desk trades 195m, 78m, 30m and below. The audit's lens C flagged this and the synthesis under-weighted it. Three corrections:
+
+1. **The repo has been over-claiming.** "The squeeze is dead" is true of the **daily** fire only. The 195m/78m fire is a different event on a literally different indicator (`L = 13` intraday vs `L = 21` daily) and is untested. Corrected wherever it appeared.
+2. **S5 was parked on 2026-09-04 for two wrong reasons** — that the minute lake "isn't funded" (it is already mirrored: index 1-minute bars 2023 → 2026-07, verified by listing) and that a zero at the daily rung makes the ladder pointless (it is one point on the curve, and the rungs below it are what the desk trades). Unparked and rewritten around the distinction below.
+3. **The measured regime rules are daily-horizon rules and may invert intraday** — S2's own results say so — which makes applying them to a 78m decision a live risk. A scope warning is now at the head of `REGIME_PLAYBOOK.md` §11, and S5 arm (D) tests the inversion.
+
+**The distinction that reconciles this with the horizon evidence: signal timeframe is not holding period.** The Carver floor `h* = 9c²/(k²σ_d²)` constrains how long a position is *held*. A 78m fire timing entry into a ten-day hold pays one spread and sits entirely outside the five-day objection — and is exactly what the instructors teach (Layup "D + 78m"; Squeeze Intel's 195m rows; the entry-timing rung in `docs/discretionary/MEAN_AND_TIMEFRAME.md`). What the floor forbids is *holding* for 78 minutes. The rewritten S5 separates the two: arm (B) tests lower-timeframe triggers into daily-horizon holds (unconstrained, untested, probably where the value is); arm (A) prices the intraday-hold ladder honestly at three fill rungs.
+
+**Binding data constraint, verified 2026-09-05.** Index 1-minute bars exist in the lake for 2023 → 2026-07 (≈ 141 MB gz/day, ≈ 106 GB total — an operator-run extraction on the Mac, not a sandbox pull). `massive-stocks/by-ticker/` is **daily only**, so there is **no single-name or ETF intraday history**. S5 therefore runs on indices, its results transfer to single names only as a prior, and its 3.5-year intraday sample cannot clear MinBTL at the family's trial count — all stated in the file rather than discovered later.
 
 ## Decisions for the operator
 
