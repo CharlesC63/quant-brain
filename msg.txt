@@ -1,13 +1,17 @@
-S2 part (B) withdrawn (ran on S1b's wrong event) and re-run as (B)-v2 on the taught fire: reversed again
+Program review 2026-09-04: the three plans against the evidence
 
-Run 2 used S1b's fire column (the red->black downgrade). Withdrawn as untested;
-(B)-v2 registered before running (HYPOTHESIS Amendment 2, ledger #4) on the
-S1b-v2 events x SPX_CPLX regime, primary arm = ideal squeeze in the run.
-Result: ideal fires below Zero Gamma reach +1.5 ATR before -1 ATR 0.317 vs
-0.365 above (-4.8 pp, CI [-5.4,+0.5]), wrong sign in 8/9 years; bear ideal
-fires in negative gamma -104 bp raw over 10 days against the short. Hurdle
-not met; claim to CEMETERY. The gamma label (A') is untouched. Squeeze-family
-trial count 19. Playbook s11 and INDEX updated.
+docs/PROGRAM_REVIEW_2026-09-04.md: evidence table (every squeeze claim dead on
+the taught event; gamma regime and four rules alive; 0.35/0.57 base rate on any
+momentum entry); the discretionary system's default trade becomes short
+defined-risk premium in positive gamma with the squeeze as a state filter, and
+four squeeze prohibitions; signal research re-ordered (S4-ext 2007-2016, then
+System 1 as a strategy study, then family D earnings term structure, squeeze
+only as a one-arm vol question, S6 last and narrowed); automated plan retires
+Ideal-Squeeze Momentum and promotes Gamma-Regime Premium to System 1, with the
+QDP s7 step-(3) tension stated (Bailey minimum at Sharpe 0.7 is ~5.5 years) and
+two options put to the operator. Five operator decisions; twelve-week sequence.
+INDEX points to it; QDP s6 marked superseded; QDP s2 "trade only ideal
+squeezes" struck.
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GucWGQZ4x2SANQ8vjjDcbs

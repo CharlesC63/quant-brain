@@ -34,7 +34,7 @@ Each layer only consumes what the layer below has *verified*. The desk uses base
 5. Management — ⅓ at 1.5 ATR, ⅓ at 2.5 ATR or 1.618 extension, rest on momentum warning; 2-minute ATR(9, ×2.9, EMA-modified) trail for intraday; hard invalidation = wall break or Hedge Wall rolling lower; exit before any earnings binary (Squeeze Intel forces F at `er_days ≤ 2`).
 6. 3:40 CT — `/debrief` style journal: plan vs reality per trade, grade plan adherence not P&L, one thing for tomorrow. Append to `journal/YYYY-MM-DD.md`. This journal is Layer 2 data.
 
-**Rules imported from the courses that the evidence supports:** trade only ideal squeezes; don't chase a fire you weren't positioned for (Squeeze Intel removes `squeeze_fired_unfilled` names); size ≤ 2% risk per trade (MTTU) — the 5%/trade in some decks is a contradiction flagged in the Atlas; take partials.
+**Rules imported from the courses that the evidence supports (revised 2026-09-04 — see `PROGRAM_REVIEW_2026-09-04.md` §1):** ~~trade only ideal squeezes~~ — the ideal squeeze has no directional edge (S1b-v2, S2(B)-v2); the desk's default trade is short defined-risk premium in positive gamma, the squeeze state a confirming filter only; don't chase a fire you weren't positioned for (Squeeze Intel removes `squeeze_fired_unfilled` names); size ≤ 2% risk per trade (MTTU) — the 5%/trade in some decks is a contradiction flagged in the Atlas; take partials.
 
 ## 3. Layer 2 — Research engine (weeks 1–6)
 
@@ -97,7 +97,7 @@ The LLM's roles: morning brief (full analysis, zero verdicts), anomaly explanati
 
 **Allocation across systems (autonomous layer):** capital across the system cards is split by **HRP** (tree-cluster the systems' bet-frequency P&L correlation with d = √(½(1 − ρ)), quasi-diagonalize, recursive bisection by inverse cluster variance — no covariance inversion, which needs ≥ ½N(N+1) IID observations we will not have) or by **NCO** (denoise the covariance, ONC-cluster, optimize within clusters then across the near-diagonal reduced covariance); Markowitz/CLA is excluded because its instability is structural when systems are correlated — "precisely the case when we don't need it". The same ONC clustering says how many genuinely different systems the card list holds (likely far fewer than 23), and "at most one position per cluster" replaces the sector/theme heuristics [AFML Ch.16 p.248–272 (221–245) → domains/backtesting-and-validation/books/afml-part2-ch11-22.md; MLAM Ch.4 p.58–70 (52–64), Ch.7 p.98–110 (92–104) → domains/portfolio-and-ml/books/mlam-2020.md]. Within a system, size from the meta-label probability (m = 2Z[z] − 1, averaged over concurrently active bets, discretised) with the 2% rule as the m = 1 cap [AFML p.168–174 (141–147) → domains/backtesting-and-validation/books/afml-part1-ch01-10.md].
 
-## 6. Ninety-day sequence
+## 6. Ninety-day sequence — **superseded 2026-09-04 by `docs/PROGRAM_REVIEW_2026-09-04.md` §5**; kept as the original plan
 
 | Weeks | Deliverable |
 |---|---|
