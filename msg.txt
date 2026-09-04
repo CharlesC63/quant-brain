@@ -1,15 +1,13 @@
-S1b-v2 gate 2b-2 closed: 44/44 code fires match the operator's Squeeze Ultra chart, 0 missed
+S2 part (B) withdrawn (ran on S1b's wrong event) and re-run as (B)-v2 on the taught fire: reversed again
 
-Operator placed the crosshair on every 2025 fire date the code produced for
-SPY/QQQ/NVDA/AAPL/TSLA (44 screenshots). Dot rows were classified by pixel
-colour and indexed in bars from the crosshair on the panel's own calendar:
-a green dot after >=3 in-squeeze dots at 44/44 (38 exact, 2 within one bar,
-4 by eye), and no chart fire the code lacks inside windows covering about 95%
-of the five name-years. The one apparent miss (SPY 04-02) was a reader
-artifact; the full-width panel shows the code's tier sequence bar for bar.
-The code implements the chart. Results de-provisioned in RESULTS, HYPOTHESIS,
-CEMETERY, INDEX, REGIME_PLAYBOOK s11, HORIZON doc. Reader script and method
-in research/S1b-v2-squeeze-fire-taught/gate/.
+Run 2 used S1b's fire column (the red->black downgrade). Withdrawn as untested;
+(B)-v2 registered before running (HYPOTHESIS Amendment 2, ledger #4) on the
+S1b-v2 events x SPX_CPLX regime, primary arm = ideal squeeze in the run.
+Result: ideal fires below Zero Gamma reach +1.5 ATR before -1 ATR 0.317 vs
+0.365 above (-4.8 pp, CI [-5.4,+0.5]), wrong sign in 8/9 years; bear ideal
+fires in negative gamma -104 bp raw over 10 days against the short. Hurdle
+not met; claim to CEMETERY. The gamma label (A') is untouched. Squeeze-family
+trial count 19. Playbook s11 and INDEX updated.
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GucWGQZ4x2SANQ8vjjDcbs

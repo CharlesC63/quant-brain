@@ -25,3 +25,17 @@ regime = sign(spot − ZeroGamma_proxy) (−), distance to nearest wall in ATR (
 ## 8. Holdout
 Proxy validation is inherently forward (no holdout). Part (B): train 2007–2021, validate 2022–2024, final 2025→ once.
 Added 2026-08-27: part (B) folds are purged by date (drop training fires whose 10-bar outcome span overlaps any test fire — all names share the day's index return, so ticker grouping alone does not remove the leak) and embargoed ≥ 10 bars; the positive- vs negative-gamma MFE/hit-rate contrast is computed on detrended returns (or against a same-position-bias random rule), because fires below Zero Gamma cluster in drawdowns and a long-biased comparison across the two buckets otherwise inherits the drift difference [AFML p.131–136 (104–109) → domains/backtesting-and-validation/books/afml-part1-ch01-10.md; Aronson p.39–44 (23–28) → domains/backtesting-and-validation/books/aronson-part1-ch01-04.md]. Part (A)'s forward-only design is a walk-forward by construction — say so in RESULTS.md [AFML p.188–189 (161–162) → afml-part2-ch11-22.md].
+
+---
+
+## Amendment 2 — 2026-09-04 · Part (B) was run on the wrong event; withdrawn and re-registered as (B)-v2 **before any outcome is computed**
+
+**Why.** Run 2 (ledger #2) used "S1b fires (F1, F2)". S1b Amendment 2 (2026-09-04) established that S1b's fire column was the red→black tier *downgrade* (97.3% of its events), not the fire; the operator's ruling and `indicators/squeeze-ultra.md` §3 define the fire as tier → 0 (green dot). The (B) CEMETERY row of 2026-09-03 therefore adjudicated the wrong event and is withdrawn as **untested**. The gamma label (A′) is unaffected — it was built from OI and never touched the fire column.
+
+**(B)-v2 — registered now.** Same claim, same hurdle, correct event:
+- **Event**: S1b-v2 fires (`research/S1b-v2-squeeze-fire-taught/`, events `19f8396a08364b30`, gate 2b-2 passed 44/44), after the S1b-v2 universe/earnings/direction filters and 20-bar lockout. **Primary arm = F3 (`ideal_in_run`)** — the claim as written says "ideal-squeeze fires (Ultra definition)"; F1 (all fires) and F2 (stack agrees) are reported as secondary. Regime = `SPX_CPLX` label on the fire date (−1 below Zero Gamma, +1 above; the 9 zero days dropped).
+- **Outcomes** (as v1): P(+1.5 ATR first) negative vs positive gamma, difference in pp with a day-block bootstrap 95% CI; adjusted 10-day return; MFE in ATR. Bull and bear separately and pooled.
+- **Hurdle** (as v1 §17): difference ≥ +8 pp with the CI excluding 0; holds in ≥ 4 of 6 three-year blocks — with only 8½ years of fires the block test is run per calendar year and requires the sign in ≥ 6 of 9 years.
+- **Blocks**: train 2016-07→2021-12 and valid 2022-01→2024-12 reported separately and pooled, as v1 did. Holdout untouched.
+- **Multiplicity**: charged as one trial on the S2 ledger (#4) and one on the squeeze-fire family (now 19).
+- **Conformance** (template (o)): inherits S1b-v2's three passed gates; the regime label is joined on `trade_date` only — no recomputation.

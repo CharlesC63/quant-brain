@@ -46,3 +46,18 @@ On all 2.2M universe-days, following the TTM-histogram direction earns an adjust
 
 ## Note — 2026-09-03 · part (A) parked
 Operator decision: no further ORATS data until the system proves it works. Part (A) cannot be run inside the data window (the SpotGamma-derived ground truth starts 2026-07-27; the strikes end 2026-06-24) and is parked, not falsified. The proxy's standing rests on (A′) — the internal-validity evidence above — and it is used in S4 as a *measured* label with that caveat written next to it. The Squeeze Intel archive now holds 26 issues (2026-07-27 → 09-02); the part-(A) test is pre-registered and runs unchanged the day post-June strikes exist. Nothing else in S1/S1b/S2/S4 is affected: all of it lies inside the frozen window.
+
+## Run 4 — 2026-09-04 · Part (B)-v2 on the taught fire (S1b-v2 events) · ledger #4 · **NOT MET, sign reversed again**
+Run 2 is void (HYPOTHESIS Amendment 2: it used S1b's fire column, which was the red→black downgrade). Re-run on `s1b2_events` (`19f8396a08364b30`, gate 2b-2 passed) × `SPX_CPLX` regime, 2016-07 → 2024-12, triple barrier +1.5/−1 ATR, primary arm F3 = ideal squeeze in the run:
+
+| arm | side | n neg / pos | P(target first) neg | pos | diff (pp) | 95% CI | years neg > pos | adj. 10-day neg / pos (bp) | raw 10-day neg / pos (bp) |
+|---|---|---|---|---|---|---|---|---|---|
+| **F3 ideal** | bull | 2,582 / 14,834 | 0.372 | 0.374 | −0.2 | [−4.9, +3.1] | 6/9 | −24 / +5 | +31 / +38 |
+| **F3 ideal** | bear | 6,565 / 5,407 | 0.295 | 0.338 | −4.3 | [−5.8, +2.9] | 2/9 | −8 / +11 | **−104** / −21 |
+| **F3 ideal** | all | 9,147 / 20,241 | **0.317** | **0.365** | **−4.8** | [−5.4, +0.5] | 1/9 | −12 / +6 | −64 / +23 |
+| F1 | all | 16,022 / 32,624 | 0.324 | 0.365 | −4.1 | [−5.0, +0.5] | 1/9 | −10 / +3 | −51 / +20 |
+| F2 | all | 14,829 / 28,855 | 0.325 | 0.365 | −4.1 | [−5.4, +0.2] | 1/9 | −11 / +5 | −50 / +27 |
+
+**Hurdle (+8 pp, CI excluding 0, ≥ 6/9 years): NOT MET.** The difference has the wrong sign in every arm and in 8 of 9 years for the pooled ideal fire. Fires below Zero Gamma reach the +1.5 ATR target *less* often (0.32 vs 0.37) and the bear side is the tell: a bear ideal fire in negative gamma returns **−104 bp raw over 10 days in its own direction** — the market rallies through the short. This is the daily-horizon mean reversion of negative gamma measured in the exploratory run, now on the taught event.
+
+**Reading.** Unchanged from Run 2, and now on the right event: the squeeze fire is edgeless in both regimes; the regime decides the *kind* of trade (fade in negative gamma, gentle continuation in positive), not whether the fire is good. The ideal filter does not rescue it in either regime. Claim (B) → CEMETERY.
