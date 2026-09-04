@@ -1,5 +1,7 @@
 # Program review — 2026-09-04: the three plans against the evidence
 
+> **Audited the same day and found wanting — see `docs/PROGRAM_AUDIT_2026-09-04.md`.** §§1–2 largely stand; §3 (System 1 as specified), §5 (the sequence) and the "four measured rules" framing are superseded. Known stale statements here: the squeeze-family count (26, not 19), "VRP inside every IV quintile" (absent in the lowest), "lake covers 2007→ in full" (bars start 2016-07), "chart-conformed 44/44" (a precision check with scoped recall), "0.35/0.57 in every regime" (0.317 in negative gamma).
+
 *Written after the S1b correction, the S1b-v2 and S2(B)-v2 runs, the Tier-2/3 verification pass, and the operator's chart-conformance gate. It reviews the three plans the desk is running — the discretionary system (`docs/REGIME_PLAYBOOK.md`, QDP §2), the signal-research program (`docs/SIGNAL_RESEARCH.md`, `research/`), and the automated-trading plan (QDP §§4–6) — against what has actually been measured, and proposes the re-sequenced program in §5. Every gate value and go-live decision remains the operator's. The knowledge base proposes.*
 
 ## 0. The evidence in one table

@@ -199,7 +199,7 @@ Flags: **U** self-reported/unverifiable · **T** in-sample tool output (reproduc
 | Stats Ultra, SPX daily 10-yr, Mid | count 37, long 27, short 10, avg length 5, avg run 7, longest 17, avg move 2.02%, biggest 11.4% | [SG-notes §A] [indicators/squeeze-stats-ultra.md §7] | T (history-length dependent, unsigned move) |
 | Stats, SPX daily Sep-22 | Low 57/38/5 bars/1.54%; Mid 38/16/6/1.9% | [courses/quick-hits.md §8] | T |
 | Stats, VRT / TSLA | 41 sq, 19L/22S, run 5, 5.35%/26.21%; 32 sq, 19L/13S, 12.53%/57.86% | [courses/small-account-growth.md §8] | T |
-| Ideal scarcity | TSLA 1 in 8 months; MSFT 1/yr | [SG-notes §A] | U, testable |
+| Ideal scarcity | TSLA 1 in 8 months; MSFT 1/yr | [SG-notes §A] | U, testable — S1b-v2 F3 (`ideal_in_run`) gives 19,849 events on ≈ 1,100 liquid names over 5.5 years after a 20-bar lockout ≈ 3 per name-year; the per-name count is readable from `s1b2_events` (2026-09-04) |
 | QP containment SPX weekly (1,084 wks) | Close>H2 9.8%, <L2 7.5%, inside H2/L2 82.7% | [courses/sandbox-strategy.md §8] | T |
 | QP SPX daily (1,299) / monthly (281) / quarterly (87) / yearly (22) | inside H2/L2 81.2% / 89% / 85.1% / 59.1% | [ibid.] | T (windows undated) |
 | "7% chance of being right"; L2 holds 93%, H1 76.3% (AAPL) | 7% / 93% / 76.3% | [courses/weekly-wires.md §8] | T, rhetorical |
@@ -310,6 +310,31 @@ Flags: **U** self-reported/unverifiable · **T** in-sample tool output (reproduc
 | 23 | Top Hat with closed-period channels: 10-day return < 0, MAE > 1 ATR in > 60%; count vs plotted version | OHLCV | exhaustion + leakage size [indicators/top-hat.md §8.1–2] | 3 |
 | 24 | VScore with V() vs unit weights: corr > 0.995 → "V" carries nothing | 5m OHLCV | VScore branding [indicators/vscore-volume-suite.md §L1] | 3 |
 | 25 | 0DTE ATM SPX credit spread exits at 40/50/60/80% of credit with $2 stop, by entry window | SPX intraday + option marks (ORATS EOD insufficient) | profit-target ladder [courses/quick-hits.md §11.3] | 3 |
+
+### 8a. Status against the results — appended 2026-09-04 (audit lens D; the table above is unchanged)
+
+Evidence files: `research/S1-surface-compression/RESULTS.md` (S1), `research/S1b-v2-squeeze-fire-taught/RESULTS.md` (S1b-v2), `research/S2-gex-proxy-regime/RESULTS.md` (S2), `research/S4-regime-classifier/RESULTS.md` (S4). "Void" = the port or system the hypothesis was a build item for has been retired (`docs/PROGRAM_REVIEW_2026-09-04.md` §5); the question can still be registered on its own merits.
+
+| # | Status | Evidence |
+|---|---|---|
+| 1 | **Answered — no** (daily bars, directional) | S1b-v2: ideal arm F3 P(+1.5 ATR first) 0.357 / 0.335 vs F1 0.352 / 0.350 vs control 0.352 / 0.349; adjusted 10-day +2.0 / −2.3 bp. MFE by arm (outcome d) was computed but not tabulated — publishable from `s1b2_events` at zero trials |
+| 2 | **Answered — no tier-depth effect** | S1b-v2 §3 priors by tightest tier reached: black-only −0.2 bp (P 0.355), red −6.1 bp (0.349), orange +5.3 bp (0.351); `tier_from` ρ −0.001, `tier_max` ρ +0.003 |
+| 3 | Open | bars-to-inflection not measured in any S-file; only the Stats-tool numbers in §5 |
+| 4 | Mostly answered — no edge on the universe; index-ETF slice not reported on the correct event | S1b-v2 F1 = control in both blocks; S1b's ETF slice (507 fires, P(target) 0.34) was on the downgrade bar — re-cut from `s1b2_events`, zero trials |
+| 5, 6, 7 | Open; **void as build items** (Big 3 port retired) | — |
+| 8, 9 | Open; archive n = 26 issues (< the n ≥ 60 threshold in PROGRAM_REVIEW §2 family C) | `sources/INVENTORY.md` |
+| 10, 11 | Open; adjacent evidence: S4 row 6 (positive gamma, flat stack, ADX < 20, VIX < 20) IC/PREMIUM +0.02 n.s., LONG −0.32 — the quiet-range IC edge is nil at the index level | S4 RESULTS row 6 |
+| 12 | **Void** — Rotation port retired | — |
+| 13 | Partially answered — same-day breadth of fires adds nothing (S1b-v2 `breadth` ρ −0.003; S1b "index-squeeze days" +2 vs +4 bp); the sector-ETF conjunction itself is untested | S1b-v2 §3; S1b RESULTS |
+| 14, 21, 25 | Open; intraday — run only inside the narrowed S6, last, against the horizon verdict | `docs/HORIZON_AND_FEASIBILITY.md` §5a |
+| 15 | Open | — |
+| 16, 17 | **Void as build items** (HiLo / True Momentum ports retired); open as questions | — |
+| 18 | Partially answered — IV percentile has no *directional* effect on the fire (`iv_pctile_1y` ρ −0.023); the realized/implied version is PROGRAM_REVIEW §2 queue item 5 (the fire as a vol event), one arm | S1b-v2 §3 |
+| 19, 20 | Open | — |
+| 22 | Partially answered — momentum-following +6.4 bp / −7.3 bp adjusted 10-day by gamma regime (9/9 years), not the Momo bar itself | S2 exploratory (ledger #3) |
+| 23, 24 | Open, low priority | — |
+
+Count: 2 answered, 1 mostly, 4 partially, 6 void as build items (5, 6, 7, 12, 16, 17), the rest open. The same numbering is used by `docs/QUANT_DESK_PROGRAM.md` §3 (H1, H3, H4, H6, H8, H9, H12).
 
 ---
 

@@ -41,14 +41,14 @@ On all 2.2M universe-days, following the TTM-histogram direction earns an adjust
 
 ## Disposition
 - (A): deferred, operator action needed (strikes for 2026-07-27 → 08-25).
-- (B) as registered: **falsified** → CEMETERY.
+- ~~(B) as registered: **falsified** → CEMETERY.~~ **Withdrawn 2026-09-04 (HYPOTHESIS Amendment 2): run 2 used S1b's fire column, which was the red→black downgrade — untested, not falsified; re-run as (B)-v2, Run 4 below.**
 - (A′) and the exploratory continuation finding: recorded as measured evidence in `docs/REGIME_PLAYBOOK.md` §9 and §11 inputs; S4 pre-registration to test the continuation-by-regime rule properly (walk-forward, detrended, per-system).
 
 ## Note — 2026-09-03 · part (A) parked
 Operator decision: no further ORATS data until the system proves it works. Part (A) cannot be run inside the data window (the SpotGamma-derived ground truth starts 2026-07-27; the strikes end 2026-06-24) and is parked, not falsified. The proxy's standing rests on (A′) — the internal-validity evidence above — and it is used in S4 as a *measured* label with that caveat written next to it. The Squeeze Intel archive now holds 26 issues (2026-07-27 → 09-02); the part-(A) test is pre-registered and runs unchanged the day post-June strikes exist. Nothing else in S1/S1b/S2/S4 is affected: all of it lies inside the frozen window.
 
 ## Run 4 — 2026-09-04 · Part (B)-v2 on the taught fire (S1b-v2 events) · ledger #4 · **NOT MET, sign reversed again**
-Run 2 is void (HYPOTHESIS Amendment 2: it used S1b's fire column, which was the red→black downgrade). Re-run on `s1b2_events` (`19f8396a08364b30`, gate 2b-2 passed) × `SPX_CPLX` regime, 2016-07 → 2024-12, triple barrier +1.5/−1 ATR, primary arm F3 = ideal squeeze in the run:
+Run 2 is void (HYPOTHESIS Amendment 2: it used S1b's fire column, which was the red→black downgrade). Re-run on `s1b2_events` (`19f8396a08364b30`, gate 2b-2 passed as a precision check with scope) × `SPX_CPLX` regime, 2016-07 → 2024-12, triple barrier +1.5/−1 ATR, primary arm F3 = ideal squeeze in the run. Reconciliation: F1 n = 48,646 here vs 49,894 F1 events in S1b-v2 (train + valid) — 1,248 events dropped, of which only the 9 zero-regime days are disclosed above — the remainder (presumably fire dates with no `SPX_CPLX` label) is **unreconciled** and should be counted from the two parquet files, with the dropped cohort's outcome distribution beside it (audit lens D, 2026-09-04):
 
 | arm | side | n neg / pos | P(target first) neg | pos | diff (pp) | 95% CI | years neg > pos | adj. 10-day neg / pos (bp) | raw 10-day neg / pos (bp) |
 |---|---|---|---|---|---|---|---|---|---|

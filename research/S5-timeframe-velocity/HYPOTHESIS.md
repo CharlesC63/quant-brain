@@ -1,5 +1,5 @@
 # S5 — Timeframe × velocity: which timeframe carries the directional edge, and where the mean sits
-Status: PRE-REGISTERED · Registered: 2026-08-27 · Owner: operator · Trial budget: the TF × velocity grid is ONE trial
+Status: PRE-REGISTERED — **parked 2026-09-04:** needs the minute lake the data freeze does not fund (QDP §7); the daily/weekly arm's entry (ideal-squeeze fires) has no measured directional edge (S1b-v2), so claim (A) would compare zeros; `iv30d/orFcst20d` in §3 is not in the lake · Registered: 2026-08-27 · Owner: operator · Trial budget: the TF × velocity grid is ONE trial
 
 ## 1. Claim
 (A) For ideal-squeeze fires, expectancy per trade (in ATR of the fire timeframe) rises monotonically with timeframe (30m < 195m < daily < weekly) after costs. (B) In "power-trend" days (10 straight daily lows above the 21 EMA), pullbacks end at the 8/10 EMA (median depth ≤ 1 ATR-14) and lower-timeframe fires in trend direction have a higher hit rate than in normal-trend days. (C) Bars-to-target (1.5 ATR) on the fire timeframe has a median in [5, 10] bars regardless of timeframe.

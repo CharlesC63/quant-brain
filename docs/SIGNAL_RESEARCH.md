@@ -75,8 +75,12 @@ Fill rules (2026-08-27): a close-based signal is filled at the next bar's open, 
 
 ## 6. Pre-registered experiments (files in `research/`)
 
-- **S1 — Surface-state compression** (`research/S1-surface-compression/HYPOTHESIS.md`): realized coil × cheap forecast-vs-implied predicts forward realized-vol expansion and directional continuation; the ORATS-native squeeze.
-- **S2 — Dealer-regime proxy** (`research/S2-gex-proxy-regime/HYPOTHESIS.md`): rebuild net gamma from ORATS OI, validate against SpotGamma's export forward, then test the momentum/mean-reversion split on ideal-squeeze fires.
-- **S3 — Exit-ladder surface** (`research/S3-exit-ladder/HYPOTHESIS.md`): on a fixed entry (ideal Ultra fire), map the ATR-target × trailing-multiplier × time-stop surface; test the taught 1.5/2.5 partials and the 2.9× trail against it.
+- **S1 — Surface-state compression** (`research/S1-surface-compression/HYPOTHESIS.md`): realized coil × cheap forecast-vs-implied predicts forward realized-vol expansion (direction not claimed); the ORATS-native squeeze. **Status 2026-09-02: hurdle not met on train and valid → CEMETERY** (VRP dominates; tighter coil → slightly less expansion).
+- **S2 — Dealer-regime proxy** (`research/S2-gex-proxy-regime/HYPOTHESIS.md`): rebuild net gamma from ORATS OI, validate against SpotGamma's export forward, then test the momentum/mean-reversion split on ideal-squeeze fires. **Status: (A′) internal validity strong, 2007→2026 — the one measured asset; (A) parked by the data freeze; (B) run 2 withdrawn (wrong event); (B)-v2 falsified, sign reversed (2026-09-04).**
+- **S3 — Exit-ladder surface** (`research/S3-exit-ladder/HYPOTHESIS.md`): on a fixed entry (ideal Ultra fire), map the ATR-target × trailing-multiplier × time-stop surface; test the taught 1.5/2.5 partials and the 2.9× trail against it. **Status: pre-registered, redirected 2026-09-04 — with no squeeze premium to harvest the exit question moves into System 1 (`docs/PROGRAM_REVIEW_2026-09-04.md` §2 item 3).**
+- **S1b / S1b-v2 — the squeeze fire** (`research/S1b-squeeze-fire/`, `research/S1b-v2-squeeze-fire-taught/`): S1b (2026-09-03) withdrawn as untested — its code fired on the red→black downgrade; S1b-v2 (2026-09-04) tests the taught green-dot fire: **no directional edge over the momentum-direction control, ideal arm no better → CEMETERY**. Family trial count 26 (arm × block).
+- **S4 — Regime classifier** (`research/S4-regime-classifier/`): run 1 (2026-09-03) — the v0 router and Regime Detector v10.2 do not beat "sell premium every day"; four CI-supported rules survive (`docs/REGIME_PLAYBOOK.md` §11). Run 2 = 2007–2016 extension (registered 2026-09-04).
+- **S5 — Timeframe × velocity** (`research/S5-timeframe-velocity/`): pre-registered; parked — needs the minute lake the freeze does not fund.
+- **S6 — 0DTE** (`research/S6-zero-dte/`): pre-registered; narrowed to credit-side arms + counter-arm (d) per `docs/HORIZON_AND_FEASIBILITY.md` §5a; runs last, against an external "closed" verdict.
 
 Trial budgets and hurdles are written in each file as placeholders for the operator.

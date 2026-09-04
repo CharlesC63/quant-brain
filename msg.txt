@@ -1,17 +1,28 @@
-Program review 2026-09-04: the three plans against the evidence
+Program audit 2026-09-04: four adversarial lenses over the whole plan; 37 consistency corrections applied
 
-docs/PROGRAM_REVIEW_2026-09-04.md: evidence table (every squeeze claim dead on
-the taught event; gamma regime and four rules alive; 0.35/0.57 base rate on any
-momentum entry); the discretionary system's default trade becomes short
-defined-risk premium in positive gamma with the squeeze as a state filter, and
-four squeeze prohibitions; signal research re-ordered (S4-ext 2007-2016, then
-System 1 as a strategy study, then family D earnings term structure, squeeze
-only as a one-arm vol question, S6 last and narrowed); automated plan retires
-Ideal-Squeeze Momentum and promotes Gamma-Regime Premium to System 1, with the
-QDP s7 step-(3) tension stated (Bailey minimum at Sharpe 0.7 is ~5.5 years) and
-two options put to the operator. Five operator decisions; twelve-week sequence.
-INDEX points to it; QDP s6 marked superseded; QDP s2 "trade only ideal
-squeezes" struck.
+docs/PROGRAM_AUDIT_2026-09-04.md (+ published page) synthesizes
+sources/AUDIT_2026-09-04_{A_methodology,B_direction,C_discretionary,D_consistency}.md.
+Verdict: destination right (squeeze retired on clean evidence; regime over
+trigger; five-day floor), vehicle and order wrong. The four regime rules
+System 1 rests on are post-hoc, single-test, undeflated, whole-sample (holdout
+spent), row 4a on non-spec bands; PREMIUM is a vol ratio not a trade and the
+lift falls to +0.084 under the entry conjunction (Volmageddon passes every
+filter); the regime-flip exit contradicts a 3-4 day median regime; the
+Put-Wall PCS is the structure Otto priced at R:R 0.111; the proof gate needs
+10-39 years at the target Sharpe (F09 repeated); the operator's own core --
+single-name cross-sectional options anomalies, monthly -- is absent; the
+squeeze prohibitions miss the flicker cause (closed bars / HTF at close).
+Corrected direction: dollar benchmark first (strike as primary arm, three
+rungs, hold-to-rule), the cross-sectional line in parallel, S4-ext 2007-2015
+as the gamma family's once-opened holdout, desk switch after it.
+
+Consistency (lens D, applied): trial convention arm x block -> squeeze family
+26 everywhere; chart gate rewritten to what ran (precision check of 44 code
+dates, scoped recall, registered +/-15% operator count not performed);
+INVENTORY/S1b RESULTS/S2/S4/S3/S5/S6 status lines, QDP s2-s4/s7, PLAYBOOK
+s8/s9/s11, HORIZON s5/s7, ZERO_DTE s0, SIGNAL_RESEARCH s6, DOCTRINE s6.4,
+ATLAS s8a status table, template (b)/(i)/(k), INDEX. PROGRAM_REVIEW marked
+superseded in s3/s5 with its stale statements listed.
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GucWGQZ4x2SANQ8vjjDcbs
