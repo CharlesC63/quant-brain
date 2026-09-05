@@ -4,6 +4,8 @@ Purpose: persistent, curated knowledge base + skills so Claude carries the same 
 
 | Path | Read when… |
 |---|---|
+| `CLAUDE.md` | **Read by every Claude Code session automatically.** The hard rules (sources of intelligence = this repo + OptionsRR only; the standing constraints; the research discipline), the dated state of the program, the data bootstrap, and how to work with the operator |
+| `scripts/bootstrap_lake.sh` | Rebuilds the local research lake (`lake/`, gitignored) from the 703 mirror + the deterministic rebuilds in `research/*/code`; needs the `optionsrr` AWS profile |
 | `docs/PLATFORM_MAP.md` | you need to know what ORATS / SpotGamma / Simpler / TrendSpider / ToS each do and how they connect to the user's three goals |
 | `skills/orats/` | any ORATS field, endpoint, CLI, or methodology question (corrected 1.2.0 bundle) |
 | `skills/spotgamma/` | any GEX / dealer-positioning / walls / HIRO / TRACE / regime question |

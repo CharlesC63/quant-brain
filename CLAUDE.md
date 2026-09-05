@@ -1,0 +1,37 @@
+# quant-brain — instructions for Claude Code sessions
+
+This repository is the persistent knowledge base and research ledger for Charles's options desk (thinkorswim + Simpler Trading squeeze systems + SpotGamma + ORATS) and the program that is trying to turn it into a measured, then automated, system. **Read `INDEX.md` first, then `docs/PROGRAM_AUDIT_2026-09-04.md`, then `templates/HYPOTHESIS_TEMPLATE.md`.** Everything below is binding.
+
+## 1. Sources of intelligence — HARD RULE (operator, 2026-09-05)
+**Use only what is ingested in this repository or in the OptionsRR project as a source of knowledge.** No web search, no outside literature, no new papers, no vendor documentation fetched fresh, no "general knowledge" presented as evidence — **unless the operator explicitly says to go look elsewhere.** The library is done: 35 verified textbook notes (`domains/*/books/`), 25 Simpler course distillations and 31 indicator specs (`domains/technical-systems/simpler/`), the ORATS skill and University notes (`skills/orats/`, `sources/orats/`), the operator's own horizon research (`docs/HORIZON_AND_FEASIBILITY.md`), and every measured result in `research/`. If a claim cannot be cited to one of those, say so rather than reaching outside. OptionsRR's lake, locks and audit are cited through `sources/data-lake/LAKE_ACCESS.md` and `docs/HORIZON_AND_FEASIBILITY.md` §4.
+
+## 2. Standing constraints (never relax)
+- **Never store Simpler `.ts` source** in the repo — clean-room functional specs only (`domains/technical-systems/simpler/indicators/`).
+- **Never write under OptionsRR's LOCK-012 sole-writer S3 prefixes.** This repo's prefixes are `quant-brain/lake/`, `quant-brain/exports/`, `quant-brain/athena-results/`, `quant-brain/symlinks/`, `quant-brain/manifests/`.
+- **Research never calls a vendor API** (LOCK-048 am-001). Vendor data enters only via the operator-run 703 mirror (`s3://optionsrr-703-research-569016464204`) and Athena database `quant_brain`. **Data freeze (QDP §7): no purchases; the lake edge is 2026-06-24 for strikes/IV, 2026-07-03 for bars, index 1-minute bars 2023 → 2026-07.**
+- **Never read, print, or store the ORATS token, AWS keys, or any credential.** The `optionsrr` AWS profile is used by name only.
+- Perlego raw text stays transient; never enters the repo.
+- The holdout of every study is opened **once**, by the operator, after variants are frozen, and only with a ledger row.
+
+## 3. Research discipline (the template is the law)
+- **Register before outcomes.** A `HYPOTHESIS.md` per `templates/HYPOTHESIS_TEMPLATE.md` (items (a)–(o)) is written and committed before any return, hit rate or contrast is computed. Amendments that change the event go *above* the outcomes, dated, and say "before any outcome was computed" only if that is true.
+- **Append-only:** `RESULTS.md`, `TRIAL_LEDGER.md`, `research/CEMETERY.md`. Corrections are new dated entries or withdrawal rows, never edits of old numbers.
+- **Trial accounting is arm × block** (template (b)); name the family and its running count in §5. Squeeze-fire family: 26 (+ S5 pending). Index-premium family: 6. Cross-sectional family: 0.
+- **Item (o) — spec conformance before any outcome:** cite the spec file the event implements, ship a `test-spec` command with at least one negative case, report the event rate, and where a chart exists, check against it. S1b (2026-09-03) coded a different event from its spec and adjudicated a trade nobody takes — twice in two projects; this rule exists because of that.
+- **Every result at three fill rungs** (mid / 50% of quoted spread / touch; headline = 50%) and **three clustering units side by side** (entry-date, ISO-week, month; never iid alone). A series positive only at mid is not a strategy.
+- **Everything measured so far is DAILY-HORIZON.** The desk trades 195m/78m/30m; nothing on those timeframes has been measured (`REGIME_PLAYBOOK.md` §11 scope warning; `research/S5-timeframe-velocity/`). Do not let a daily null or a daily rule be quoted as if it covered intraday.
+- The knowledge base **proposes**; every gate value, sizing number and go-live decision is the operator's.
+
+## 4. State of the program (2026-09-05 — update this block when it changes)
+Dead, on measured evidence: the daily squeeze *state* (S1), the daily squeeze *fire* as taught (S1b-v2, chart-conformed), the fire by gamma regime (S2(B)-v2), the 13-row router and Regime Detector v10.2 (S4), playbook rule (ii) (row 4a did not survive the spec recompute), and **gamma-gated index premium selling (S7: gating on positive gamma cost −0.044/unit of risk per trade in 2016–2021 and did nothing in 2022–2024; unconditional index premium ≈ 0 at realistic fills after 2021).** The desk currently has **no measured default trade**; the gamma label is a real *realized-volatility* regime (S2 A′) and no trade conditioned on it has made money.
+Alive: the S2 regime label, now reproducible (`research/S2-gex-proxy-regime/` Amendment 3; v2 producer agrees with the frozen v1 on 95.1% of days; on ≈ 18% of days spot is within 0.5% of Zero Gamma and the sign is not well determined); three S4 rules re-scoped as realized-vol statements; the 0.35/0.57 base rate for any momentum-direction entry with a +1.5/−1 ATR barrier.
+**Next in the queue, in order:** `research/S8-cross-sectional-options/` (registered; code unwritten; blocking gate = replication of the Goyal–Saretto IV−HV sort using the priors already in `docs/HORIZON_AND_FEASIBILITY.md` — no new literature); `research/S5-timeframe-velocity/` arm (D) (does the gamma effect invert intraday — needs an operator-run extraction of index 1-minute bars, see §5); S4-ext 2007–2015 as the gamma family's holdout; S6 last and narrowed. Not on the list: any further squeeze registration beyond the one-arm vol question; new ingestion.
+
+## 5. Data — where it is and how to get it
+The research lake is **not** in git. Rebuild it with `bash scripts/bootstrap_lake.sh` (needs the `optionsrr` AWS profile; ~1.2 GB of reads from the 703 mirror, then deterministic rebuilds from `research/*/code`). Layout and schemas: `sources/data-lake/LAKE_ACCESS.md`. Athena: database `quant_brain`, workgroup `primary`, output `s3://…/quant-brain/athena-results/<study>/`; index option chains with bid/ask are `quant_brain.strikes_idx_slp` (`option_type` is `'P'`/`'C'`). Heavy scans run in Athena (CTAS into `quant-brain/lake/<name>/`), never by pulling raw partitions. Every study's inputs are hashed in its `.meta.json`; if a rebuilt file's hash differs, say so in the next RESULTS entry rather than silently using it.
+
+## 6. Repo mechanics
+Plain `git` works on the Mac. Commit messages: what was measured and what changed, numbers included; the ledger row is written *before* the run, the RESULTS entry after. `docs/REPO_OPS.md` describes the cloud-session workaround (irrelevant locally). Python 3.11, pandas/pyarrow/numpy/scipy; no other runtime is assumed.
+
+## 7. How to work with the operator
+Charles is the trader. He rules on what the chart means (the tier ruling of 2026-09-04 is an example: the black low-compression dot **is** in squeeze), on every gate value, and on what to run next. When a result contradicts something he has been told before, say so plainly and put the correction in the file that carried the error — the repo's record of its own mistakes is part of the product. Prose over bullets in conversation; numbers with their cluster unit and fill rung; never "the squeeze is dead" without the word *daily*.

@@ -1,31 +1,17 @@
-S7 run: gamma-gated index premium selling fails with the wrong sign; "sell premium in positive gamma" withdrawn
+CLAUDE.md for Claude Code sessions; lake bootstrap script; gitignore; small study inputs into the repo
 
-research/S7-index-premium-benchmark/ -- the dollar benchmark, run on SPY put
-spreads (Amendment 1: SPY carries a full weekly ladder; SPX lost its weeklies
-to SPXW in 2021), liquid-expiry rule (Amendment 2), gate = SPX-complex v2
-regime, three strike arms, three fill rungs, three cluster units, hold-to-rule
-through regime flips. 696 training / 354 validation trades.
-
-Training 2016-2021: gating on positive gamma SUBTRACTS money in every arm at
-every rung -- ATM spread gated-uncond = -0.044 per unit of risk per trade, CI
-[-0.073,-0.016] under day/week/month; D30 -0.031; at-the-wall -0.026. The
-credit was harvested on the negative-gamma weeks the gate excludes (+0.196 vs
-+0.047), and four of the five worst 2018 trades were positive-gamma entries
-because the label flips after the move -- exactly what the audit's decisive
-finding 2 predicted from the vol ratio. The plan's full entry (conj) was the
-worst series (-0.033/trade, Sharpe -0.49).
-Validation 2022-2024: the gate does nothing (contrasts within +-0.02, CIs
-+-0.1) and unconditional index premium itself is ~0 at realistic fills (ATM
-Sharpe -0.09 at the 50% rung; 2022 -0.17/trade; 23 full losses in 124).
-
-Hurdle not met; holdout 2007-2015 unopened; claim to CEMETERY; index-premium
-family 6 trials. System 1 as gamma-regime premium does not exist. Playbook:
-the 2026-09-04 default trade is withdrawn and rule (i) re-scoped to the
-realized-vol statement S4 measured; the desk has no measured default trade.
-Next candidate is S8 (cross-sectional single-name), already registered.
-Also this commit: S7 code with test-spec (10 checks, 4 negative), the Athena
-export recipe, the S2 producer reconstruction from the previous commit is
-what S7 conditioned on.
+CLAUDE.md: hard rule (operator 2026-09-05) that the only sources of
+intelligence are this repository and OptionsRR unless the operator says to
+look elsewhere; the standing constraints; the research discipline (register
+before outcomes, append-only, arm x block, item (o), three rungs, three
+cluster units, daily-horizon scope); the dated state of the program after S7;
+the queue (S8 -> S5 arm D -> S4-ext -> S6); data locations; how to work with
+the operator.
+scripts/bootstrap_lake.sh rebuilds lake/ (gitignored) from the 703 mirror and
+the deterministic rebuilds in research/*/code (panel, gex_strikes, v1 grid,
+v2 grid + label, S1b-v2 events, S7 puts export). research/S4/data and
+research/S7/data carry the small derived inputs (cboe_wide, s4_daily,
+s7_trades_spy).
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GucWGQZ4x2SANQ8vjjDcbs

@@ -1,5 +1,8 @@
-.DS_Store
+lake/
 __pycache__/
 *.pyc
+.DS_Store
 _to_delete/
 _to_delete_*.zip
+msg.txt
+*.log
