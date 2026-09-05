@@ -49,7 +49,7 @@ Sources of intelligence = this repo + OptionsRR only. Register before outcomes; 
 | ID | Task | Why | Depends on | Owner | Done when | Status |
 |---|---|---|---|---|---|---|
 | **T0** | Confirm this masterplan and the withdrawal of the premium default | Everything below assumes it | — | Operator | Says so | open |
-| **T1** | Rebuild the research lake on the Mac (`bash scripts/bootstrap_lake.sh`) | The data lived only in the cloud sandbox | AWS profile `optionsrr` | Claude Code | Panel hash reported; v1 label reproduces 33,461/33,464; `lake/` populated | open |
+| **T1** | Rebuild the research lake on the Mac (`bash scripts/bootstrap_lake.sh`) | The data lived only in the cloud sandbox | AWS profile `optionsrr` | Claude Code | Panel hash reported; v1 label reproduces 33,461/33,464; `lake/` populated | **done 2026-09-05** — panel 4,528,291 rows / 1,975 tickers (local byte hash 5093886e8c141c09 vs cloud c6cc09a0330afd5a, writer-dependent; content fingerprint d9d6485ebeaea1e7 on both machines via `scripts/content_fingerprint.py`); v1 label 33,461/33,464; v2 label identical on 33,463 rows; S1b-v2 fires 119,749 reproduced; single-part inputs verbatim at their recorded hashes — `sources/data-lake/LAKE_ACCESS.md` "Local rebuild" |
 | **T2** | **S8 gate**: implement the IV−HV sort and replicate the Goyal–Saretto sign and magnitude on train at mid, using only the priors already in `HORIZON_AND_FEASIBILITY.md` | The blocking conformance gate of the last candidate; no new literature | T1 | Claude Code | Q5−Q1 inside the registered band [+3%, +30%]/mo, or a halt | open |
 | **T3** | S8 train, then validation, unchanged | The core line | T2 passes | Claude Code | RESULTS written; CEMETERY or a Layer-3 candidate | open |
 | **T4** | S5 arm (D) — does the gamma effect invert intraday? Extract `I:SPX` from the index 1-minute mirror (2023→2026-06), aggregate to 15m/30m/78m, measure continuation by regime at intraday vs daily horizons | A safety question for the desk's intraday decisions; cheap; a sign test, no MinBTL problem | T1; operator-run extraction (≈ 106 GB of daily CSVs read on the Mac, `I:SPX` rows kept) | Operator runs the pull; Claude Code the rest | Sign at intraday vs daily with CIs; playbook §11 scope note updated | open |
@@ -61,7 +61,7 @@ Sources of intelligence = this repo + OptionsRR only. Register before outcomes; 
 | **T10** | S6 (0DTE), narrowed to credit-side defined-risk arms + counter-arm (d), run last | Runs against an external "closed" verdict; a null is confirmation | T3–T5 done | Claude Code | — | last |
 | **T11** | Layer 4 read-only brief, then paper rung | Only once a system exists | A study passing T3 or T5 | Claude Code; operator's risk numbers | Reconciliation clean for a quarter | **not started, by design** |
 
-**The critical path is T1 → T2 → T3.** If S8 fails its gate or its hurdle, the program has no candidate from the ingested library, and the next decision is the operator's (§6, DG-4).
+**The critical path is T1 → T2 → T3; T1 is done (2026-09-05), so T2 is next.** If S8 fails its gate or its hurdle, the program has no candidate from the ingested library, and the next decision is the operator's (§6, DG-4).
 
 ## 6. Decision gates outstanding — the operator's, not the repo's
 
@@ -79,3 +79,4 @@ S8 passing (Layer 3 gets a candidate; T11 wakes up). S5 arm (D) showing the intr
 
 ## 8. Change log
 - **2026-09-05** — created after S7. Supersedes QDP §6, REVIEW §5, AUDIT "Corrected direction". Layer 3 empty; critical path T1 → T2 → T3.
+- **2026-09-05 (later)** — **T1 done.** Lake rebuilt on the Mac by `scripts/bootstrap_lake.sh` (two passes, exit 0; `python3` there is 3.14.1 / pandas 2.3.3 / pyarrow 23.0.0, not the 3.11 assumed — every rebuild reproduced regardless). Panel: 4,528,291 rows, 1,975 tickers, 2016-07-05 → 2026-07-09; byte hash 5093886e8c141c09 (cloud c6cc09a0330afd5a — writer-dependent, not a data difference: the library-independent content fingerprint `scripts/content_fingerprint.py` is d9d6485ebeaea1e7 on the Mac and in the cloud copy the S-files used). v1 regime label reproduces 33,461/33,464; rebuilt v2 label identical to the frozen copy on all 33,463 rows; S1b-v2 events reproduce fires_total 119,749 exactly; gex_strikes / gamma_profile / s7 puts verbatim at 3b1e8a6141721086 / 7def87e48e2a9a0d / 5516dedae8c97d44. Script defect fixed the same day: it had re-written single-part downloads through pandas, breaking the recorded input-hash chain. Full table: `sources/data-lake/LAKE_ACCESS.md` "Local rebuild". **Next: T2**, the S8 Goyal–Saretto replication gate.
