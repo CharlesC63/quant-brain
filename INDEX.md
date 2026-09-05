@@ -4,6 +4,7 @@ Purpose: persistent, curated knowledge base + skills so Claude carries the same 
 
 | Path | Read when… |
 |---|---|
+| `docs/MASTERPLAN.md` | **THE PLAN. Single source of truth (2026-09-05).** Goal, the four layers as they stand (Layer 3 empty after S1b-v2 and S7; Layer 4 dormant), the evidence ledger (dead / alive / unmeasured), the ordered task table T0–T11 with owners and done-criteria, the critical path T1 → T2 → T3 (bootstrap lake → S8 gate → S8 train/valid), the operator's open decision gates DG-1–DG-6, and a change log. Supersedes QDP §6, REVIEW §5, AUDIT "Corrected direction" for sequencing |
 | `CLAUDE.md` | **Read by every Claude Code session automatically.** The hard rules (sources of intelligence = this repo + OptionsRR only; the standing constraints; the research discipline), the dated state of the program, the data bootstrap, and how to work with the operator |
 | `scripts/bootstrap_lake.sh` | Rebuilds the local research lake (`lake/`, gitignored) from the 703 mirror + the deterministic rebuilds in `research/*/code`; needs the `optionsrr` AWS profile |
 | `docs/PLATFORM_MAP.md` | you need to know what ORATS / SpotGamma / Simpler / TrendSpider / ToS each do and how they connect to the user's three goals |
