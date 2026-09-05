@@ -102,7 +102,7 @@ aws s3 sync "$B/quant-brain/lake/s8_straddle_quotes/" "$L/s8/parts/" --profile "
 assemble "$L/s8/parts" "$L/s8/s8_straddle_quotes.parquet" 0a00434fcf73cbd2
 [ -f "$L/s8/s8_a5_panel.parquet" ] || "$PY" research/S8-cross-sectional-options/code/s8_panel.py build --quotes "$L/s8/s8_straddle_quotes.parquet" --panel "$L/s1_panel_v1/panel.parquet" --out "$L/s8/s8_a5_panel.parquet"
 echo "   $(tr -d '\n ' < "$L/s8/s8_a5_panel.parquet.meta.json")"
-echo "   recorded 2026-09-05: rows 155760, months 116, in_universe 131210, dropped no_target_chain 2351 / no_settle_quote 4713; a5 sha256 9e54288fbe8e411b (deterministic across runs)"
+echo "   recorded 2026-09-05 (Amendment 2 build): rows 155760, months 116, in_universe 131210, dropped no_target_chain 2351 / no_settle_quote 4713, guarded_returns 1156, p1_first_month 2017-07-21; a5 sha256 44bd13bdfdc55296 (trial-1 build without hv_252d/gs_logHVIV was 9e54288fbe8e411b)"
 
 echo "== 6/6 S4 daily table is small and lives in the repo (research/S4-regime-classifier/data/)."
 echo "Done. Local lake:"; du -sh "$L"/*

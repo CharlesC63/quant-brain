@@ -27,6 +27,7 @@ UNIV_TOP = 1500; MIN_CLOSE = 10.0; MIN_DVOL = 10_000_000.0; W_DVOL = 21         
 CAL_START, CAL_END = "2016-07-01", "2026-06-30"                                     # formation span (lake edge 2026-06-24)
 DTE_LO, DTE_HI = 26, 37                                                              # window that always contains the next monthly
 DELTA_LO, DELTA_HI = 0.20, 0.80                                                      # |delta| band pulled at formation (ATM pair always inside)
+HV_WIN, HV_MIN, SPLIT_GUARD = 252, 250, float(np.log(1.5))                              # Amendment 2: 12-month HV, >= 250 valid returns, |r| > ln 1.5 = corporate action
 COLS = ["ticker", "trade_date", "expir_date", "dte", "strike", "option_type", "bid", "ask", "mid_iv", "delta", "gamma", "vega", "open_interest", "volume"]
 
 
@@ -52,6 +53,16 @@ def monthly_expirations(trading_days: pd.DatetimeIndex, start: str = CAL_START, 
     out["dte"] = (out["target_expiry"] - out["formation"]).dt.days
     out = out[(out["formation"] >= start) & (out["formation"] <= end)].reset_index(drop=True)
     return out
+
+def hv252(pn: pd.DataFrame) -> tuple[pd.Series, int]:
+    """Amendment 2: annualized std (ddof 1) of the trailing 252 close-to-close log returns per ticker from UNADJUSTED closes;
+    a |log return| > ln 1.5 is a split/reverse split and is excluded; NaN unless >= 250 valid returns in the window.
+    pn must be sorted by (ticker, trade_date). Returns (hv_252d aligned to pn.index, number of guarded returns)."""
+    lr = np.log(pn["close"] / pn.groupby("ticker")["close"].shift(1))
+    guard = lr.abs() > SPLIT_GUARD
+    lr = lr.mask(guard)
+    hv = lr.groupby(pn["ticker"]).transform(lambda x: x.rolling(HV_WIN, min_periods=HV_MIN).std(ddof=1)) * np.sqrt(252.0)
+    return hv, int(guard.sum())
 
 def panel_trading_days(panel: Path) -> pd.DatetimeIndex:
     td = pd.read_parquet(panel, columns=["trade_date"])["trade_date"].unique()
@@ -143,6 +154,8 @@ def build(quotes: Path, panel: Path, out: Path, cal_days: Path | None = None) ->
     pn["trade_date"] = pd.to_datetime(pn["trade_date"]); pn = pn[pn["ticker"].isin(tick)].sort_values(["ticker", "trade_date"])
     pn["dvol21"] = (pn["close"] * pn["volume"]).groupby(pn["ticker"]).transform(lambda s: s.rolling(W_DVOL, min_periods=W_DVOL).mean())
     pn["in_universe"] = (pn["close"] >= MIN_CLOSE) & (pn["dvol21"] >= MIN_DVOL)
+    pn["hv_252d"], n_guarded = hv252(pn)
+    pn["gs_logHVIV"] = np.log(pn["hv_252d"] / pn["atm_iv_30d"]).where((pn["hv_252d"] > 0) & (pn["atm_iv_30d"] > 0))   # Amendment 2 P1
     close_x = pn[["ticker", "trade_date", "close"]].rename(columns={"trade_date": "target_expiry", "close": "close_x"})   # unadjusted bar close on the expiry date (fallback mark)
     pn = pn[pn["trade_date"].isin(cal["formation"])]
     form = {d: g for d, g in q[q["dte"] > 0].groupby("trade_date")}
@@ -163,13 +176,14 @@ def build(quotes: Path, panel: Path, out: Path, cal_days: Path | None = None) ->
             st = settle_pair(bxt.get(r.ticker, pd.DataFrame(columns=q.columns)), pair["strike"]) if r.ticker in bxt else None
             if st is None: miss["no_settle_quote"] += 1; st = dict(xc_bid=np.nan, xc_ask=np.nan, xp_bid=np.nan, xp_ask=np.nan)
             rows.append(dict(ticker=r.ticker, formation=f, target_expiry=x, dte=int((x - f).days), in_universe=bool(r.in_universe), close=r.close, dvol21=r.dvol21,
-                             iv_rv_gap_30d=r.iv_rv_gap_30d, term_slope_30_90=r.term_slope_30_90, idio_vol_21d=r.idio_vol_21d, atm_iv_30d=r.atm_iv_30d, hv_20d=r.hv_20d,
+                             iv_rv_gap_30d=r.iv_rv_gap_30d, term_slope_30_90=r.term_slope_30_90, idio_vol_21d=r.idio_vol_21d, atm_iv_30d=r.atm_iv_30d, hv_20d=r.hv_20d, hv_252d=r.hv_252d, gs_logHVIV=r.gs_logHVIV,
                              event_kink_days=r.event_kink_days, implied_event_move=r.implied_event_move, **pair, **st))
     df = pd.DataFrame(rows).merge(close_x, on=["ticker", "target_expiry"], how="left")
     df["spot_pcp"] = df["strike"] + (df["c_bid"] + df["c_ask"]) / 2 - (df["p_bid"] + df["p_ask"]) / 2     # put–call parity spot (r = q = 0)
     df.to_parquet(out, index=False)
     meta = dict(quotes_sha256=_sha(quotes), panel_sha256=_sha(panel), rank_sha256=_sha(RANK), code_sha256=_sha(Path(__file__)), rows=int(len(df)),
-                months=int(df["formation"].nunique()), in_universe_rows=int(df["in_universe"].sum()), dropped=miss, built=str(date.today()))
+                months=int(df["formation"].nunique()), in_universe_rows=int(df["in_universe"].sum()), dropped=miss, guarded_returns=n_guarded,
+                p1_rows=int(df["gs_logHVIV"].notna().sum()), p1_first_month=str(df.loc[df["gs_logHVIV"].notna(), "formation"].min().date()), built=str(date.today()))
     Path(str(out) + ".meta.json").write_text(json.dumps(meta, indent=1)); print(json.dumps(meta, indent=1))
 
 
@@ -196,7 +210,18 @@ def test_spec() -> None:
     # settlement: expiring pair at the selected strike; missing leg -> None
     x = mk([(T, 105.0, "C", 2.10, 2.20, .5, 1.0), (T, 105.0, "P", 0.00, 0.01, .5, 0.0)])
     assert settle_pair(x, 105.0)["xc_bid"] == 2.10 and settle_pair(x, 100.0) is None
-    print("test-spec OK: 11 checks (4 negative)")
+    # Amendment 2 — HV_252 construction: constant-vol closes -> sigma*sqrt(252); a split day is guarded; NaN before 250 valid returns
+    rng = np.random.default_rng(11); n = 600; sig = 0.02
+    lr = rng.normal(0, sig, n); px = 100 * np.exp(np.cumsum(lr)); dates = pd.bdate_range("2015-01-01", periods=n)
+    pnA = pd.DataFrame(dict(ticker="A", trade_date=dates, close=px)); pnB = pnA.assign(ticker="B", close=np.where(np.arange(n) >= 400, px / 4.0, px))   # B: 4:1 split at row 400
+    pn = pd.concat([pnA, pnB], ignore_index=True).sort_values(["ticker", "trade_date"]).reset_index(drop=True)
+    hv, ng = hv252(pn)
+    a = hv[pn["ticker"] == "A"].reset_index(drop=True); bb = hv[pn["ticker"] == "B"].reset_index(drop=True)
+    assert a.iloc[:250].isna().all() and a.iloc[252:].notna().all() and abs(a.iloc[-1] / (sig * np.sqrt(252)) - 1) < 0.15
+    assert ng == 1 and abs(bb.iloc[-1] / a.iloc[-1] - 1) < 0.02, (ng, a.iloc[-1], bb.iloc[-1])     # the split day is excluded: B's HV equals A's up to the one dropped return
+    pnC = pnB.copy(); pnC["close"] = np.where(np.arange(n) >= 400, px / 4.0, px) ; hv_unguarded = np.log(pnC["close"] / pnC["close"].shift(1)).rolling(252, min_periods=250).std(ddof=1).iloc[-1] * np.sqrt(252)
+    assert hv_unguarded > 2 * a.iloc[-1]                                                         # NEGATIVE: without the guard the split inflates HV_252 several-fold
+    print("test-spec OK: 15 checks (5 negative)")
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@ import numpy as np, pandas as pd
 BLOCKS = {"train": ("2016-07-01", "2021-12-31"), "valid": ("2022-01-01", "2024-12-31"), "holdout": ("2025-01-01", "2026-06-30")}
 RUNGS = ("mid", "half", "touch")
 COMMISSION = 1.0                       # $ per contract per side
-PREDICTORS = {"P1": ("iv_rv_gap_30d", -1.0), "P2": ("term_slope_30_90", +1.0), "P3": ("idio_vol_21d", -1.0)}   # HYPOTHESIS §3
+PREDICTORS = {"P1": ("gs_logHVIV", +1.0), "P1_v1": ("iv_rv_gap_30d", -1.0), "P2": ("term_slope_30_90", +1.0), "P3": ("idio_vol_21d", -1.0)}   # HYPOTHESIS §3; P1 per Amendment 2 (P1_v1 = the halted original, kept for the record)
 NQ, ND = 5, 10
 MIN_NAMES, MIN_PER_Q, MAX_ZERO_BID = 100, 20, 0.01                                                            # HYPOTHESIS §2
 GATE_BAND = (0.03, 0.30)                                                                                       # HYPOTHESIS §9 (3)
@@ -135,10 +135,10 @@ def gate(a5_path: Path, block: str, outdir: Path) -> None:
     out, series = run_sort(a5, block, "P1")
     m = out["spread_mid_gross_ew"]["mean"]; lo, hi = GATE_BAND
     out["gate"] = dict(band=GATE_BAND, value=m, verdict="PASS" if lo <= m <= hi else "HALT")
-    series["mid_gross_ew"].to_csv(outdir / f"a5_gate_{block}.csv", index=False)
-    (outdir / f"a5_gate_{block}.json").write_text(json.dumps(out, indent=1, default=float))
+    series["mid_gross_ew"].to_csv(outdir / f"a5_gate_{block}_{out['predictor']}.csv", index=False)
+    (outdir / f"a5_gate_{block}_{out['predictor']}.json").write_text(json.dumps(out, indent=1, default=float))
     print(json.dumps(out, indent=1, default=float))
-    print(f"\n== A5 gate ({block}, P1 sort, un-hedged straddle, EW, mid, gross): Q5−Q1 = {m:+.4f}/mo  band [{lo:+.2f}, {hi:+.2f}]  → {out['gate']['verdict']}")
+    print(f"\n== A5 gate ({block}, P1 = {out['predictor']} sign {out['sign']:+.0f}, un-hedged straddle, EW, mid, gross): Q5−Q1 = {m:+.4f}/mo  band [{lo:+.2f}, {hi:+.2f}]  → {out['gate']['verdict']}")
 
 
 def conformance(a5_path: Path, block: str) -> None:
@@ -160,7 +160,7 @@ def conformance(a5_path: Path, block: str) -> None:
         xm = 0.5 * (el["xc_bid"] + el["xc_ask"]) + 0.5 * (el["xp_bid"] + el["xp_ask"]); intr = (el["close_x"] - el["strike"]).abs()
         print("settlement mark vs intrinsic-from-bar-close (per share): median |diff| %.3f, p90 %.3f (snapshot-time gap, not a return)" % tuple((xm - intr).abs().quantile([.5, .9])))
         print("   the same gap ÷ spot_pcp: median %.4f, p90 %.4f | ÷ entry premium: median %.3f, p90 %.3f" % (*((xm - intr).abs() / el["spot_pcp"]).quantile([.5, .9]), *((xm - intr).abs() / em).quantile([.5, .9])))
-    print("predictor P1 (iv_rv_gap_30d) cross-sectional: median %.3f, IQR %.3f..%.3f" % (el[pred].median(), el[pred].quantile(.25), el[pred].quantile(.75)))
+    print("predictor P1 (%s, sign %+.0f) cross-sectional: median %.3f, IQR %.3f..%.3f" % (pred, sign, el[pred].median(), el[pred].quantile(.25), el[pred].quantile(.75)))
 
 
 def truncate_test(quotes: Path, panel: Path, a5_path: Path, days: int = 60) -> None:
@@ -188,7 +188,7 @@ def test_spec() -> None:
         # entry: straddle quotes 10.00 mid with 0.20 spread on each leg; exit value falls with the gap (cheap names pay off)
         exit_val = 12.0 - 10.0 * gap if settle_mult is None else settle_mult
         return pd.DataFrame(dict(ticker=[f"T{i}" for i in range(n)], formation=pd.Timestamp(f), target_expiry=pd.Timestamp(f) + pd.Timedelta(days=28), dte=28, in_universe=True,
-                                 close=100.0, dvol21=1e8, iv_rv_gap_30d=gap, term_slope_30_90=0.0, idio_vol_21d=0.3, event_kink_days=np.nan, implied_event_move=np.nan,
+                                 close=100.0, dvol21=1e8, iv_rv_gap_30d=gap, gs_logHVIV=-np.asarray(gap), hv_252d=0.3, term_slope_30_90=0.0, idio_vol_21d=0.3, event_kink_days=np.nan, implied_event_move=np.nan,
                                  strike=100.0, c_bid=4.9, c_ask=5.1, p_bid=4.9, p_ask=5.1, c_delta=0.5, p_delta=-0.5, c_iv=.3, p_iv=.3, zero_bid=False, n_strikes=30,
                                  xc_bid=exit_val - 0.05, xc_ask=exit_val + 0.05, xp_bid=0.0, xp_ask=0.01, spot_pcp=100.0, close_x=100.0 + exit_val))
     a = pd.concat([month("2018-01-19"), month("2018-02-16")], ignore_index=True)
@@ -196,6 +196,9 @@ def test_spec() -> None:
     el, counts, _ = eligible(a, "iv_rv_gap_30d"); b = assign_buckets(el, "iv_rv_gap_30d", -1.0)
     assert b.loc[b["iv_rv_gap_30d"].idxmin(), "q"] == NQ and b.loc[b["iv_rv_gap_30d"].idxmax(), "q"] == 1
     assert (b.groupby(["formation", "q"]).size() == 24).all()                                             # equal buckets, no ties lost
+    bp = assign_buckets(eligible(a, "gs_logHVIV")[0], "gs_logHVIV", +1.0)
+    assert bp.loc[bp["gs_logHVIV"].idxmax(), "q"] == NQ and bp.loc[bp["gs_logHVIV"].idxmin(), "q"] == 1        # Amendment 2: sign + puts the highest HV/IV in Q5 (the long end)
+    assert (bp.sort_values("ticker")["q"].values == b.sort_values("ticker")["q"].values).all()                   # and reproduces the same buckets as the old sign-minus gap on this synthetic panel
     # 2. ties: identical predictor values still fill equal buckets deterministically (rank method='first')
     t = month("2018-03-16", gap=np.repeat(0.05, 120)); bt = assign_buckets(eligible(t, "iv_rv_gap_30d")[0], "iv_rv_gap_30d", -1.0); assert (bt["q"].value_counts() == 24).all()
     # 3. rung arithmetic on a long: touch < half < mid; gross mid > mid with commission; short = −long at mid gross
@@ -220,7 +223,7 @@ def test_spec() -> None:
     h = month("2018-07-20"); h.loc[:2, "zero_bid"] = True; h["formation"] = pd.Timestamp("2018-07-20")
     try: run_sort(h, "train"); raise AssertionError("halt did not fire")
     except SystemExit as e: assert "HALT" in str(e)
-    print("test-spec OK: 8 groups, 16 assertions (4 negative)")
+    print("test-spec OK: 8 groups, 19 assertions (4 negative)")
 
 
 if __name__ == "__main__":
