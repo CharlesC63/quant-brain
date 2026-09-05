@@ -1,4 +1,7 @@
-"""S2 — dealer-gamma proxy from ORATS open interest (lake rebuild), regime labels, checks.
+"""RETIRED PRODUCER (2026-09-05): the `build` path below implements the static cumulative-strike crossing, which RESULTS Run 1
+retired ("puts Zero Gamma above spot 85% of the time"); it agrees with the operative label on 17.1% of days. Do NOT use it
+for a regime label. The label producer is code/s2_profile_v2.py + code/s2_regime_from_profile.py (HYPOTHESIS Amendment 3).
+S2 — dealer-gamma proxy from ORATS open interest (lake rebuild), regime labels, checks.
 
 Input: gex_strikes.parquet = Athena export of per-(ticker, date, strike) gamma×OI sums for
 SPX, SPXW, SPY, QQQ, NDX, IWM, XSP (2007-01 → 2026-06) plus the delta-0.5 forward brackets.

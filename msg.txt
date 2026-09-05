@@ -1,52 +1,22 @@
-Audit implemented: S7 and S8 registered, proof gate amended, playbook surgery, template-(o) pass on S2/S4
+S2 regime-label producer reconstructed: step 2 exact, step 1 lost -> v2 producer (95.1% agreement); S7 unblocked
 
-Operator accepted the audit. Applied:
+Closes CONFORMANCE A1. code/s2_regime_from_profile.py rebuilds the operative
+s2_gamma_regime.parquet from the surviving re-pricing grid and reproduces
+33,461/33,464 rows exactly; the 3 misses are NaN defects in the operative
+table itself. Two rules of the lost script recovered from the data: regime =
+sign(net gamma at spot), and SPX_CPLX = SPX + SPXW (not XSP).
 
-CONFORMANCE PASS (research/CONFORMANCE_2026-09-05_S2_S4.md) -- two findings
-that change the audit's own conclusions:
-* Row 4a does not survive the spec recompute. The S4 squeeze flag was a
-  different object, not an approximation (in-squeeze 9.6% -> 35.7%, Jaccard
-  0.270). PREMIUM +0.22 [+0.11,+0.31] n=63 -> +0.14 [-0.02,+0.27] n=105;
-  row 1 untouched at +0.110, so the increment rule (ii) claimed is +0.03 SD
-  with a CI many times its width. Rule (ii) demoted. The desk's four measured
-  rules are now three. Rows 3/6/7/14/15 moved membership and are provisional;
-  their outcomes deliberately not re-read (spent holdout).
-* S2's regime label has no reproducible producer -- the inline profile script
-  that built s2_gamma_regime.parquet is not in the repo, the artifact carries
-  no hashes, and the shipped build path agrees with it on 17.1% of days.
-  Item (o)(1) cannot be evaluated for the input System 1 conditions on. The
-  |x|>1e6 overflow filter is absent everywhere in S2 (611/33,754 rows
-  contaminated in the shipped artifact, 386 losing Zero Gamma). Mitigating:
-  the overflow never reached the operative label, so no published number is
-  wrong -- the defect is latent. Reconstruction is now a blocking
-  prerequisite for S7.
+Step 1 (strikes -> grid) could not be reproduced by any single-sigma BS
+construction (rel RMSE 4-17%) and is recorded as lost; the v1 artifact is
+frozen with a .meta.json. code/s2_profile_v2.py is a new, documented,
+spec-tested producer (per-strike vendor-implied w, descending-branch root,
+overflow filter first, j=0 invariant as a unit test): SPX-complex regime
+agreement with v1 95.1% of 4,792 days, ZG within 2.3% median. Disagreement
+sits on the knife-edge (median 0.22% from Zero Gamma), and 18% of all days
+are within 0.5% of ZG under either construction -- a property of the label:
+one day in five the sign is not well determined. S7 conditions on v2 and
+registers an ambiguous-day exclusion as a sensitivity. S4/S2(B)-v2 stand on
+v1 and are not re-read. s2_gex.py build path marked retired.
 
-NEW REGISTRATIONS
-* S7 index-premium benchmark -- the study that decides whether System 1
-  exists. Traded put-spread P&L, gated vs unconditional, three fill rungs,
-  strike as the primary arm (ATM / D30 / at-the-wall), hold-to-rule exit
-  through regime flips, structural max loss as the cap. Holdout is
-  deliberately 2007-2015: the only span that did not inform the gamma label
-  and the only one containing 2008 and 2011. Powered (MinBTL 2.0y vs 5.5y
-  train). Registered expecting to fail.
-* S8 cross-sectional single-name options anomalies -- the core the operator's
-  own research recommends. IV-HV gap, term slope, idio vol; 102 inference
-  months; new family at zero trials; blocking gate is a Goyal-Saretto
-  replication before any new claim.
-
-QDP s7 PROOF GATE AMENDED -- the old step (3) needed 10-39 years at the
-target Sharpe (the OptionsRR F09 defect: an unreachable pass branch).
-Now: refutation-only holdout, DSR with T in bets not daily marks, promotion
-to small-live on four structural gates (reconciliation, fill slippage, >=95%
-label agreement, no structural-max-loss breach), Bailey minimum moved to
-scaling. Pardo's 15 bands become a diagnostic, not a gate, at n~8 trades.
-
-PLAYBOOK -- s11.0 prohibitions rewritten with rule 0 = closed bars only /
-HTF labels at HTF close (the documented cause of the flicker); all 23 system
-cards relabelled CONTRADICTED (8) / MEASURABLE NOW (8) / UNMEASURABLE IN
-FREEZE (7) with the killing result cited; s8a sizing for premium systems
-(width - credit hard cap, Kelly on the full loss distribution with the 40-50%
-haircut, ruin-with-N, CPPI D); daily-scope made inline throughout s9/s11.
-
-Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GucWGQZ4x2SANQ8vjjDcbs

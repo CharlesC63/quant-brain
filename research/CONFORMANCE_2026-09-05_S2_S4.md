@@ -222,3 +222,8 @@ an increment of **+0.03 SD** with a confidence interval many times its own width
 3. **S2 §2:** record the index-vs-Equity-Hub sign-convention split as a stated assumption, so part (A)'s single-name comparison cannot be run against the wrong signs.
 4. **S4:** correct playbook §11 rule (ii) to "no measured increment over rule (i)" and carry the n = 105 / +0.14 / CI-spans-zero line beside it; mark rows 6, 7 and 15 provisional pending a registered re-read.
 5. **Program:** the corrected row 4a does not change the audit's direction. It removes one of the four rules the audit already called post-hoc and undeflated, which strengthens rather than weakens decisive finding 1.
+
+---
+
+## Status update — 2026-09-05 (later the same day)
+A1 (S2 producer) **closed** by `research/S2-gex-proxy-regime/HYPOTHESIS.md` Amendment 3: step 2 reconstructed and verified to 33,461/33,464 rows (the 3 misses are operative-table NaN defects); step 1 recorded as lost; v2 producer written, spec-tested, hashed, and adopted — 95.1% SPX-complex regime agreement with the frozen v1, disagreement confined to the knife-edge (median 0.22% from Zero Gamma). A4 overflow filter: applied in v2. `s2_gex.py build` marked retired. S7 prerequisite 1 satisfied.

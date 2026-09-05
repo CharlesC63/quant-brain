@@ -1,0 +1,8 @@
+{
+ "artifact": "s2_gamma_regime.parquet (v1, operative 2026-09-03)",
+ "sha256": "3afc3c1dd9dfa69c",
+ "profile_sha256": "7def87e48e2a9a0d",
+ "step2_code": "code/s2_regime_from_profile.py (reproduces 33,461/33,464 rows; 3 v1 rows defective)",
+ "step1_code": "LOST (inline script, 2026-09-03); not reproducible by any single-sigma BS construction",
+ "frozen": "2026-09-05"
+}

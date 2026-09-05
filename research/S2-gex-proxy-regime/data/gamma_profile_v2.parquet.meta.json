@@ -1,0 +1,8 @@
+{
+ "strikes_sha256": "3b1e8a6141721086",
+ "code_sha256": "35b5b0aa48194fe1",
+ "days": 28671,
+ "rows": 602091,
+ "built": "2026-09-05",
+ "construction": "v2 per-strike vendor-implied w, descending-branch root (w >= peak of gamma(w)) else largest, r=q=0"
+}
