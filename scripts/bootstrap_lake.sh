@@ -12,6 +12,7 @@
 #     (cloud build c6cc09a0330afd5a; Mac / pyarrow 23.0.0 build 5093886e8c141c09). Its CONTENT is what is
 #     checked: rows / tickers / date range, a library-independent content fingerprint via scripts/content_fingerprint.py (d9d6485ebeaea1e7 on both the Mac and the cloud copy, 2026-09-05),
 #     and the S1b-v2 rebuild reproducing fires_total 119,749. Cite the local byte hash in any new RESULTS entry.
+#   * S8: s8_straddle_quotes (1 part, verbatim, 0a00434fcf73cbd2) and the A5 panel rebuilt from it (9e54288fbe8e411b).
 #   * Derived files (gamma_profile_v2, s2_gamma_regime_v2, s1b2_events) are rebuilt by the study code and also
 #     differ byte-wise from the cloud copies; their content is checked against the frozen copies in research/.
 set -euo pipefail
@@ -19,8 +20,10 @@ B=s3://optionsrr-703-research-569016464204
 P=${AWS_PROFILE:-optionsrr}
 L=${LAKE_DIR:-lake}
 export LAKE_DIR="$L"
-mkdir -p "$L"/s1_panel_v1 "$L"/s2 "$L"/s4 "$L"/s7
-py() { python3 - "$@"; }
+# Runtime: the 3.11 venv when present (the Mac's bare python3 = 3.14 + numpy 1.26.4 corrupts datetime pivots; CLAUDE.md §6).
+PY=${PYTHON:-$HOME/.venvs/quant-brain-py311/bin/python}; [ -x "$PY" ] || PY=python3
+mkdir -p "$L"/s1_panel_v1 "$L"/s2 "$L"/s4 "$L"/s7 "$L"/s8
+py() { "$PY" - "$@"; }
 sha() { shasum -a 256 "$1" | cut -c1-16; }
 # assemble <parts_dir> <out.parquet> <recorded_sha|->  — one part: verbatim copy; several: concatenate.
 assemble() {
@@ -38,7 +41,7 @@ PY
   local h; h=$(sha "$out"); echo "   sha256 $out = $h (recorded $exp)"
   if [ "$exp" != "-" ] && [ "$h" != "$exp" ]; then echo "   !! differs from the recorded input hash — record the new value in the next RESULTS entry"; fi
 }
-echo "python3 = $(python3 -c 'import sys,pandas,pyarrow,numpy,scipy; print(sys.version.split()[0], "pandas", pandas.__version__, "pyarrow", pyarrow.__version__, "numpy", numpy.__version__, "scipy", scipy.__version__)')"
+echo "python = $("$PY" -c 'import sys,pandas,pyarrow,numpy,scipy; print(sys.version.split()[0], "pandas", pandas.__version__, "pyarrow", pyarrow.__version__, "numpy", numpy.__version__, "scipy", scipy.__version__)')"
 
 echo "== 1/5 S1 panel (Athena export, 5 parts, ~742 MB) -> $L/s1_panel_v1/panel.parquet"
 aws s3 sync "$B/quant-brain/exports/s1_panel_v1/" "$L/s1_panel_v1/parts/" --profile "$P"
@@ -56,7 +59,7 @@ df=pd.read_parquet(f, columns=["ticker","trade_date"])
 print("panel content: rows", len(df), "(expect 4528291) | tickers", df.ticker.nunique(), "(expect 1975) |", df.trade_date.min(), "->", df.trade_date.max(), "(expect 2016-07-05 -> 2026-07-09)")
 PY
 echo "   library-independent content fingerprint (expect d9d6485ebeaea1e7 = the cloud copy every S-file used; pd.util.hash_pandas_object is NOT stable across pandas versions, do not substitute it):"
-python3 scripts/content_fingerprint.py "$L/s1_panel_v1/panel.parquet"
+"$PY" scripts/content_fingerprint.py "$L/s1_panel_v1/panel.parquet"
 
 echo "== 2/5 S2 inputs: gex_strikes (~218 MB) and the frozen v1 re-pricing grid (~20 MB)"
 aws s3 sync "$B/quant-brain/lake/s2_gex_strikes/" "$L/s2/gex_strikes_parts/" --profile "$P"
@@ -64,12 +67,12 @@ aws s3 sync "$B/quant-brain/lake/s2_gamma_profile/" "$L/s2/gamma_profile_parts/"
 assemble "$L/s2/gex_strikes_parts" "$L/s2/gex_strikes.parquet" 3b1e8a6141721086
 assemble "$L/s2/gamma_profile_parts" "$L/s2/gamma_profile.parquet" 7def87e48e2a9a0d
 echo "   rebuilding the v2 re-pricing grid and the v2 regime label (research/S2 Amendment 3; numpy RuntimeWarnings on zero-variance strikes are expected) ..."
-python3 research/S2-gex-proxy-regime/code/s2_profile_v2.py test-spec
-[ -f "$L/s2/gamma_profile_v2.parquet" ] || python3 research/S2-gex-proxy-regime/code/s2_profile_v2.py build --strikes "$L/s2/gex_strikes.parquet" --out "$L/s2/gamma_profile_v2.parquet"
-python3 research/S2-gex-proxy-regime/code/s2_regime_from_profile.py test-spec
-[ -f "$L/s2/s2_gamma_regime_v2.parquet" ] || python3 research/S2-gex-proxy-regime/code/s2_regime_from_profile.py build --profile "$L/s2/gamma_profile_v2.parquet" --out "$L/s2/s2_gamma_regime_v2.parquet"
+"$PY" research/S2-gex-proxy-regime/code/s2_profile_v2.py test-spec
+[ -f "$L/s2/gamma_profile_v2.parquet" ] || "$PY" research/S2-gex-proxy-regime/code/s2_profile_v2.py build --strikes "$L/s2/gex_strikes.parquet" --out "$L/s2/gamma_profile_v2.parquet"
+"$PY" research/S2-gex-proxy-regime/code/s2_regime_from_profile.py test-spec
+[ -f "$L/s2/s2_gamma_regime_v2.parquet" ] || "$PY" research/S2-gex-proxy-regime/code/s2_regime_from_profile.py build --profile "$L/s2/gamma_profile_v2.parquet" --out "$L/s2/s2_gamma_regime_v2.parquet"
 echo "   verify the frozen v1 label reproduces from the v1 grid (expect 33,461/33,464 — regime agreement 99.991%; the 3 misses are the known-defective operative rows):"
-python3 research/S2-gex-proxy-regime/code/s2_regime_from_profile.py verify --profile "$L/s2/gamma_profile.parquet" --operative research/S2-gex-proxy-regime/data/s2_gamma_regime.parquet
+"$PY" research/S2-gex-proxy-regime/code/s2_regime_from_profile.py verify --profile "$L/s2/gamma_profile.parquet" --operative research/S2-gex-proxy-regime/data/s2_gamma_regime.parquet
 echo "   verify the rebuilt v2 label against the frozen copy in research/ (expect 33,463 rows, regime identical):"
 py <<'PY'
 import pandas as pd, numpy as np, os
@@ -80,7 +83,7 @@ print("   rows", len(a), "/", len(b), "| matched", int((m._merge=="both").sum())
 PY
 
 echo "== 3/5 S1b-v2 events (the taught squeeze fire; ~2–5 min)"
-[ -f "$L/s1_panel_v1/s1b2_events.parquet" ] || python3 research/S1b-v2-squeeze-fire-taught/code/s1b2_fire.py build --panel "$L/s1_panel_v1/panel.parquet" --rank research/S1-surface-compression/code/strikes_rank_2016_2026.parquet --out "$L/s1_panel_v1/s1b2_events.parquet"
+[ -f "$L/s1_panel_v1/s1b2_events.parquet" ] || "$PY" research/S1b-v2-squeeze-fire-taught/code/s1b2_fire.py build --panel "$L/s1_panel_v1/panel.parquet" --rank research/S1-surface-compression/code/strikes_rank_2016_2026.parquet --out "$L/s1_panel_v1/s1b2_events.parquet"
 echo "   $(tr -d '\n ' < "$L/s1_panel_v1/s1b2_events.parquet.meta.json")"
 echo "   recorded 2026-09-04: rows 4528291, fires_total 119749, code_sha256 19f8396a08364b30"
 
@@ -94,6 +97,13 @@ p=pd.read_parquet(f"{L}/s1_panel_v1/panel.parquet", columns=["ticker","trade_dat
 p[p.ticker=="SPY"].drop(columns="ticker").to_parquet(f"{L}/s7/feats_spy.parquet", index=False); print("   feats_spy rows", int((p.ticker=="SPY").sum()), "(expect 2513)")
 PY
 
-echo "== 5/5 S4 daily table is small and lives in the repo (research/S4-regime-classifier/data/)."
+echo "== 5/6 S8 straddle quotes (1,500 names x 120 monthly-expiration dates, DTE 26-37 and 0; ~182 MB, 16,256,553 rows) + the A5 formation panel"
+aws s3 sync "$B/quant-brain/lake/s8_straddle_quotes/" "$L/s8/parts/" --profile "$P"
+assemble "$L/s8/parts" "$L/s8/s8_straddle_quotes.parquet" 0a00434fcf73cbd2
+[ -f "$L/s8/s8_a5_panel.parquet" ] || "$PY" research/S8-cross-sectional-options/code/s8_panel.py build --quotes "$L/s8/s8_straddle_quotes.parquet" --panel "$L/s1_panel_v1/panel.parquet" --out "$L/s8/s8_a5_panel.parquet"
+echo "   $(tr -d '\n ' < "$L/s8/s8_a5_panel.parquet.meta.json")"
+echo "   recorded 2026-09-05: rows 155760, months 116, in_universe 131210, dropped no_target_chain 2351 / no_settle_quote 4713; a5 sha256 9e54288fbe8e411b (deterministic across runs)"
+
+echo "== 6/6 S4 daily table is small and lives in the repo (research/S4-regime-classifier/data/)."
 echo "Done. Local lake:"; du -sh "$L"/*
 echo "Re-running a study: see the docstring at the top of each research/*/code/*.py. Never open a holdout without a ledger row."
