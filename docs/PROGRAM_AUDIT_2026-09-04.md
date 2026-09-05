@@ -97,7 +97,7 @@ The operator asked why every measurement is daily when the desk trades 195m, 78m
 | Audit finding | What was done |
 |---|---|
 | 1 · post-hoc rules, spent holdout | Template-(o) pass run on S2 and S4 (`research/CONFORMANCE_2026-09-05_S2_S4.md`). Row 4a recomputed on spec bands and **demoted** — increment over row 1 is +0.03 SD. S2's missing producer script found and made a blocking prerequisite. The four measured rules are now three |
-| 2 · vol ratio, not a trade | **`research/S7-index-premium-benchmark/` registered** — the dollar benchmark, gated vs unconditional put-spread P&L at three fill rungs. Registered expecting to fail |
+| 2 · vol ratio, not a trade | **`research/S7-index-premium-benchmark/` registered and RUN** — the dollar benchmark. **It failed, and with the wrong sign**: gating on positive gamma cost −0.044 per unit of risk per trade on the ATM spread in 2016–2021 (CI excluding zero under all three cluster units) and did nothing in 2022–2024; the edge sat on the negative-gamma weeks the gate excludes; the full `conj` entry was the worst series (Sharpe −0.49). Unconditional index premium ≈ 0 at realistic fills in 2022–2024. **System 1 as gamma-regime premium does not exist.** The playbook's default trade is withdrawn; rule (i) re-scoped to a realized-vol statement |
 | 3 · exit contradicts the regime | S7 exits **hold-to-rule through flips** (50% of credit / 7 DTE / structural max loss), typed mean-reversion, no price stop |
 | 4 · the structure is the losing one | Strike is S7's **primary arm**: ATM (Weekly Wires, the one taught structure) / Δ30 / at-the-wall. Iron condor dropped until k ≥ 0.40. Reward:risk and breakeven win rate registered per arm |
 | 5 · unreachable proof gate | **QDP §7 amended**: refutation-only holdout, DSR with T in bets, promotion to small-live on four structural gates (reconciliation, fill slippage, ≥ 95% label agreement, no breach of structural max loss), Bailey minimum moved to *scaling*. Pardo's bands become a diagnostic, not a gate |
@@ -108,7 +108,7 @@ The operator asked why every measurement is daily when the desk trades 195m, 78m
 | Material · system cards | All 23 relabelled **CONTRADICTED** (8) / **MEASURABLE NOW** (8) / **UNMEASURABLE IN FREEZE** (7), each contradicted card citing the result that killed it |
 | Timeframe addendum | S5 unparked and rewritten around signal-vs-hold; daily-scope warning at the head of playbook §11 |
 
-Not yet done, and deliberately: the S2 producer reconstruction (blocks S7); the operator's own one-name-year chart count; the risk multipliers, account size and SPX-vs-SPY, which remain the operator's.
+Done since: the S2 producer reconstruction (S2 Amendment 3) and S7 itself. Not yet done, and deliberately: the operator's own one-name-year chart count; the risk multipliers, account size and SPX-vs-SPY, which remain the operator's.
 
 ## Decisions for the operator
 

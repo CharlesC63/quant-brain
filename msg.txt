@@ -1,22 +1,31 @@
-S2 regime-label producer reconstructed: step 2 exact, step 1 lost -> v2 producer (95.1% agreement); S7 unblocked
+S7 run: gamma-gated index premium selling fails with the wrong sign; "sell premium in positive gamma" withdrawn
 
-Closes CONFORMANCE A1. code/s2_regime_from_profile.py rebuilds the operative
-s2_gamma_regime.parquet from the surviving re-pricing grid and reproduces
-33,461/33,464 rows exactly; the 3 misses are NaN defects in the operative
-table itself. Two rules of the lost script recovered from the data: regime =
-sign(net gamma at spot), and SPX_CPLX = SPX + SPXW (not XSP).
+research/S7-index-premium-benchmark/ -- the dollar benchmark, run on SPY put
+spreads (Amendment 1: SPY carries a full weekly ladder; SPX lost its weeklies
+to SPXW in 2021), liquid-expiry rule (Amendment 2), gate = SPX-complex v2
+regime, three strike arms, three fill rungs, three cluster units, hold-to-rule
+through regime flips. 696 training / 354 validation trades.
 
-Step 1 (strikes -> grid) could not be reproduced by any single-sigma BS
-construction (rel RMSE 4-17%) and is recorded as lost; the v1 artifact is
-frozen with a .meta.json. code/s2_profile_v2.py is a new, documented,
-spec-tested producer (per-strike vendor-implied w, descending-branch root,
-overflow filter first, j=0 invariant as a unit test): SPX-complex regime
-agreement with v1 95.1% of 4,792 days, ZG within 2.3% median. Disagreement
-sits on the knife-edge (median 0.22% from Zero Gamma), and 18% of all days
-are within 0.5% of ZG under either construction -- a property of the label:
-one day in five the sign is not well determined. S7 conditions on v2 and
-registers an ambiguous-day exclusion as a sensitivity. S4/S2(B)-v2 stand on
-v1 and are not re-read. s2_gex.py build path marked retired.
+Training 2016-2021: gating on positive gamma SUBTRACTS money in every arm at
+every rung -- ATM spread gated-uncond = -0.044 per unit of risk per trade, CI
+[-0.073,-0.016] under day/week/month; D30 -0.031; at-the-wall -0.026. The
+credit was harvested on the negative-gamma weeks the gate excludes (+0.196 vs
++0.047), and four of the five worst 2018 trades were positive-gamma entries
+because the label flips after the move -- exactly what the audit's decisive
+finding 2 predicted from the vol ratio. The plan's full entry (conj) was the
+worst series (-0.033/trade, Sharpe -0.49).
+Validation 2022-2024: the gate does nothing (contrasts within +-0.02, CIs
++-0.1) and unconditional index premium itself is ~0 at realistic fills (ATM
+Sharpe -0.09 at the 50% rung; 2022 -0.17/trade; 23 full losses in 124).
+
+Hurdle not met; holdout 2007-2015 unopened; claim to CEMETERY; index-premium
+family 6 trials. System 1 as gamma-regime premium does not exist. Playbook:
+the 2026-09-04 default trade is withdrawn and rule (i) re-scoped to the
+realized-vol statement S4 measured; the desk has no measured default trade.
+Next candidate is S8 (cross-sectional single-name), already registered.
+Also this commit: S7 code with test-spec (10 checks, 4 negative), the Athena
+export recipe, the S2 producer reconstruction from the previous commit is
+what S7 conditioned on.
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GucWGQZ4x2SANQ8vjjDcbs

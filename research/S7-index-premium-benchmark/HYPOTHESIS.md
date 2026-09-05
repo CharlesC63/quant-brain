@@ -1,5 +1,5 @@
 # S7 — The dollar benchmark: does the dealer-gamma regime add money to index put-spread selling?
-Status: **PRE-REGISTERED — 2026-09-05, before any outcome was computed** · Owner: operator · Trial budget: 6 (3 strike arms × 2 blocks) · **New family — index premium — starts at 0 trials; it is not deflated against the squeeze family's 26** · Blocking prerequisites in §0.
+Status: **RUN 2026-09-05 — hurdle not met; the gate runs the wrong way (train) and does nothing (valid); claim to CEMETERY; see RESULTS.md** · Owner: operator · Trial budget: 6 (3 strike arms × 2 blocks) · **New family — index premium — starts at 0 trials; it is not deflated against the squeeze family's 26** · Blocking prerequisites in §0.
 
 ## 0. Why this file exists, and what must be true before it runs
 
@@ -49,3 +49,18 @@ The gated−unconditional difference indistinguishable from zero at the 50% rung
 
 ## 8. Validation
 Overlapping positions share days, so trade-level bootstrap overstates evidence: the primary inference unit is the **month**, with entry-date and ISO-week reported beside it. No fitted model, so no CV is owed; the study is a fixed rule with **zero free parameters** beyond the pre-registered structure — the audit's prescription for a system this data-poor (a fixed ≤ 5-parameter rule owes no walk-forward; DSR with T counted in *bets*, not daily marks). DSR is computed at the family's N with T = trade count. Costs at three rungs throughout. Holdout opened once; a re-cut after opening it is a new trial on the ledger.
+
+---
+
+## Amendment 1 — 2026-09-05, before any outcome was computed · underlying and expiry ladder
+
+The export (`quant_brain.s7_spx_puts`, SPX and SPY puts, DTE ≤ 60, delta ∈ [−0.70, 0], 8.95M rows, 2007-01-03 → 2026-06-24) shows the expiry ladder the registration assumed is not uniformly available: **SPX** carries weeklies inside the `SPX` ticker only 2013 → 2021-02 (after which ORATS books them as `SPXW`, not in the export), so on 2022–2026 only 50% of Mondays have an expiry inside [21, 35] days; **SPY** carries weeklies 2013 → 2026 without a gap (100% of Mondays in every year of both blocks). Under §2's "operator chooses SPX or SPY; the other is a reported robustness check", **the primary underlying is SPY**, the gate remains the `SPX_CPLX` v2 regime at the prior close, and SPY's own spot and Put Wall (max put γ·OI strike from `gex_strikes`) are used for strike selection. Width = 1% of spot on SPY's $1 grid (≈ $6). SPX runs as the robustness check once `SPXW` is merged into the export. In the **holdout (2007–2015)**, 2007–2012 has monthlies only, so only ≈ 58% of Mondays produce a trade there; the rule is not widened for it — fewer holdout trades is the honest consequence, and it is stated here rather than discovered. The `conj` series' features (`term_slope_30_90`, `atm_iv_30d / hv_20d`) come from the S1 panel's SPY rows — no new data.
+
+## Amendment 2 — 2026-09-05, before any outcome was computed · two mechanical rules pinned down by the dry build
+
+A first trade table was built (2,200 trades, never analysed) to check mechanics. Two defects, both fixed before any return was read:
+
+1. **Expiry choice landed on thin Wednesday weeklies.** SPY lists Monday/Wednesday/Friday expiries; "closest to 30 days" picked Wednesdays with as few as 6–7 quoted strikes, and the `≥ 10 strikes` guard then *skipped the week* (2017: 22 of 52 Mondays traded). Rule now: the expiry closest to 30 days inside [21, 35] **among those with ≥ 20 quoted strikes**, ties to the Friday. "Listed" is read as "tradeable", which is what the registration meant.
+2. **The export truncated deep-in-the-money quotes** (`delta ≥ −0.70`), so a short put that went deep ITM lost its quotes and could not be closed by the 95%-of-width rule; 274 trades were instead settled at expiry intrinsic (median return −1.0 — the full-loss trades, correctly valued but not exited as registered). The export is rebuilt with the full put delta range and `SPXW` added (for the SPX robustness run 2021→).
+
+No outcome, hit rate or contrast was computed on the discarded table.

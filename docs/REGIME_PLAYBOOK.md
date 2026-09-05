@@ -882,6 +882,12 @@ Two scope rules on every label. **(1) Daily horizon.** A CONTRADICTED card is co
 
 ## 11. Regime classifier v0 + system router ⟨synthesis⟩
 
+>## ⛔ 2026-09-05 — the "sell premium in positive gamma" default is WITHDRAWN (S7, measured in dollars)
+>
+> `research/S7-index-premium-benchmark/` priced the desk's proposed default trade as a traded SPY put spread at three fill rungs, 2016 → 2024. **Gating on positive gamma subtracted money in every arm at every rung in 2016–2021** (ATM spread: −0.044 per unit of risk per trade, CI [−0.073, −0.016] under day/week/month clustering) **and did nothing in 2022–2024**; the credit was harvested on the *negative*-gamma weeks the gate excludes (+0.196 vs +0.047 per trade), and four of the five worst 2018 trades were entered in positive gamma because the label flips after the move. The full entry this document proposed on 2026-09-04 (positive gamma ∧ contango ∧ IV/RV > 1.1 ∧ not OPEX) was the worst series measured (−0.033/trade, Sharpe −0.49). Unconditional index premium itself was ≈ 0 at realistic fills in 2022–2024.
+>
+> **Rule (i) below — "positive gamma → short premium" — is therefore re-scoped to what S4 actually measured: a realized-vol statement (realized/implied is lower in positive gamma), not an entry rule.** Rule (ii) was already demoted (row 4a, conformance pass). The desk has **no measured default trade**; the honest state is: the gamma label is a *realized-volatility* regime with content (S2 A′), and no trade conditioned on it has yet been shown to make money. `docs/PROGRAM_AUDIT_2026-09-04.md` §Implementation and `research/S8-cross-sectional-options/` carry the program from here.
+
 > ## ⚠ SCOPE — 2026-09-05: every measured rule in this section is a **DAILY-HORIZON** rule
 >
 > S1, S1b-v2, S2 and S4 were all measured on **daily bars with 5/10/20-day outcomes**. Nothing in this repository has measured a 195m, 78m, 30m or 15m decision. Two consequences the desk must carry:
