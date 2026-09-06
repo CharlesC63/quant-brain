@@ -46,3 +46,6 @@ Per timeframe: expectancy and hit rate to +1.5 / −1.0 ATR of that timeframe; *
 
 ## 8. Validation
 Purged by date on the stacked event table (multi-timeframe fires on the same index in the same session are near-duplicates, not independent); embargo ≥ 1 label horizon per timeframe; three clustering units throughout; the ordering in (A) and the contrast in (B) scored on **detrended** returns, because every long-biased fire on a drifting index inherits drift that scales with the holding period and would manufacture the claimed ordering by itself [Aronson p.39–44 (23–28); AFML p.131–136 (104–109)]. Chan's non-overlapping (look-back, hold) correlation grid per timeframe is the cheap pre-test for (A) [Chan 2013 p.152–155 (134–137)].
+
+## Note — 2026-09-06 · operator statement: "I do trade on daily"
+Amendment 1's premise that "the desk does not primarily trade daily fires" is corrected: the desk trades the daily chart as well as 195m/78m. The daily null (S1b-v2) is therefore a direct measurement of part of the desk's trading, not one point on a curve the desk never uses. This study's questions (A), (B) and (D) stand unchanged for the intraday part; its motivation no longer includes the claim that the daily result is irrelevant to the desk.

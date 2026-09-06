@@ -6,6 +6,62 @@
 
 Charles trades options discretionarily on thinkorswim with Simpler Trading's squeeze systems, SpotGamma and ORATS. The program has three tracks that share one evidence base: **(A) a discretionary desk** that trades only what has been measured or is explicitly labelled unmeasured; **(B) a signal-research engine** that pre-registers claims, measures them on the frozen 703 lake, and buries what fails; and **(C) an automated system**, which exists only once (B) has produced a rule that clears its registered hurdle, survives a refutation holdout, reconciles on paper, and runs small-live under the amended proof gate (`QUANT_DESK_PROGRAM.md` §7, 2026-09-05). **Done** for the program means: one such system trading small and live, with the desk's discretionary rules restricted to what the same evidence supports. Nothing is bought, promoted or scaled on a vendor's claim, an instructor's claim, or an in-sample table.
 
+## 1a. Plain names for the codes (added 2026-09-06 at the operator's request)
+The codes stay as folder names, ledger keys and hash anchors; in prose and on the dashboard the plain name leads and the code follows in parentheses. When a new study or gate is created it gets both at registration.
+
+**Studies (`research/`)**
+
+| Code | Plain name | What it asks | State |
+|---|---|---|---|
+| S1 | **Coil and cheap vol** | Does a compressed range plus cheap implied vol predict a volatility expansion? | dead — the cheap-vol leg did the work |
+| S1b | **Fire study, first attempt** | (mis-coded: tested the red → black downgrade, not the fire) | withdrawn as untested |
+| S1b-v2 | **The daily squeeze fire** | Does the fire as taught, in the histogram direction, have an edge? | dead — equals the any-day control |
+| S2 | **The dealer-gamma regime** | Can a gamma label be built from open interest, and does it change the fire? | label alive as a realized-vol regime; the fire effect reversed |
+| S3 | **The exit ladder** | Which exit rule fits the squeeze trade? | redirected — no entry to exit from |
+| S4 | **The regime router** | Does the morning regime label pick the best trade family for the day? | dead — worse than "sell premium every day" |
+| S5 | **The timeframe ladder** | Does the edge grow on lower timeframes, and do the daily regime rules invert intraday? | registered; needs the minute bars |
+| S6 | **Zero-DTE base rates** | Do the taught 0DTE day-type rules have a base rate? | registered, runs last |
+| S7 | **Gamma-gated index premium** | Does gating SPX put-spread selling on positive gamma add money? | dead — the gate ran the wrong way |
+| S8 | **Cross-sectional straddles** | Do single-name straddle sorts on IV−HV, term slope or idio vol earn a spread that survives costs? | dead — costs; family closed at 6 |
+| S9 | **What the indicators know at the fire** | Does any Simpler indicator cluster carry direction or expansion information at the daily fire? | in flight (train arms) |
+| S10 | **Are the squeeze settings right** | Is the taught (21, 2.0, 2.0) cell on the plateau of the vol-expansion surface? | registered, code built |
+| S11 | **The pre-earnings straddle** | Does a long straddle bought days before an announcement and closed before it survive the spread? | to be registered next |
+
+**Decision gates (§6)**
+
+| Code | Plain name | Ruled |
+|---|---|---|
+| DG-1 | **Accept that premium-selling has no measured default** | yes (delegated) |
+| DG-2 | **Equal-weight or dollar-weight for the straddle sorts** | equal-weight primary (delegated) |
+| DG-3 | **The zero-bid convention** | adopted repo-wide (delegated) |
+| DG-4 | **What next after the straddle line** | the pre-earnings straddle (delegated) |
+| DG-5 | **Risk numbers** | unset — no system exists |
+| DG-6 | **Buying data** | not before the proof gate — the operator's |
+| DG-7 | **Re-run the gate with the paper's own variable** | approved and run (operator) |
+| DG-8 | **Run the hedged arms or stop** | run them (delegated); all four dead |
+| DG-9 | **How the Simpler track runs** | sequencing, learner, family, re-encoding, chart gate (delegated; learner by the operator) |
+
+**Tasks (§5)**
+
+| Code | Plain name |
+|---|---|
+| T1 | **Rebuild the lake** (done) |
+| T2 | **The replication gate** (halted twice) |
+| T3 | **The hedged arms** (done; all dead) |
+| T4 | **The intraday inversion test** (S5 arm D) |
+| T5 | **The timeframe ladder** (S5 arms A and B) |
+| T6 | **The gamma family's 2007–2015 holdout** |
+| T7 | **The desk journal** (not started — see the 2026-09-06 audit) |
+| T8 | **The operator's own chart count** |
+| T9 | **SPX robustness with SPXW** (deferred) |
+| T10 | **Zero-DTE, narrowed** (last) |
+| T11 | **The automation brief** (dormant) |
+| T12 | **Indicator importance at the fire** (S9) |
+| T13 | **The squeeze settings surface** (S10) |
+| T14 | **TrendSpider conformance and intraday exploration** (operator) |
+
+**Trial families:** the **squeeze family** (squeeze-fire, 26 + in-flight), the **index-premium family** (6, closed), the **straddle family** (cross-sectional, 6, closed). **Arms** inside a study keep A1, A2 … as registered; each RESULTS entry names what the arm is in words.
+
 ## 2. System design — the four layers, as they stand today
 
 ```
@@ -82,7 +138,7 @@ Sources of intelligence = this repo + OptionsRR only. Register before outcomes; 
 | DG-6 | Buying data (lifting the freeze) | Only at the amended §7 step (3); not now |
 | DG-7 | *(resolved 2026-09-05)* S8 Amendment 2 — re-register P1 as log(HV_252/IV_30) and re-run the gate as trial 2 | Approved by the operator and run: +2.28%/mo, HALT (RESULTS Run 2) |
 | DG-8 | *(ruled 2026-09-06, delegated)* **S8 after two halted gates** — (i) stop, (ii) run the hedged arms, (iii) extend into 2015 bars | **(ii), in the registered order and with the block rule the record already uses.** Grounds: the gate's stated purpose (S8 §9(3)) is an external ground truth *for the construction*, and the construction passed — straddle return vs realized/implied 0.86 at month level, the vol outcome ordered as Goyal–Saretto predict, the decile spread inside the band. The band itself was calibrated to the **un-hedged** straddle's 22.5%/mo gross, a structure whose published edge is cost-fragile (7.5% at the full spread, `HORIZON` §2); the registered core is the **delta-hedged** structure whose published spreads are 1.6–5.0%/mo with 9 of 10 surviving the full spread (Cao, Han, Tong & Zhan, `HORIZON` §2) — priors the observed +2.3–4.0% un-hedged spread does not contradict. The doctrine that decides it: "never backtest until your model has been fully specified" (it is: A1–A4 are registered arms), "the counter of trials cannot be turned back" (the 8 trials are counted, not hidden), and Fama's joint-hypothesis reading (`TEXTBOOK_DOCTRINE` §6.2e) that a benchmark calibrated to another structure cannot refute this one. Kills #2 and #3 stand for the un-hedged A5 and are re-evaluated per hedged arm at the 50% rung, which is exactly what the hedged arms exist to answer. **Order:** A1 (P1), A2 (P2), A3 (P3), A4 (C) on train, one ledger row each; validation only for arms that survive train (the practice S1b-v2 and S7 used); nothing re-cut, nothing re-registered. (iii) is not taken: it would spend a third gate trial on a variable already reproduced in sign. |
-| DG-9 | *(ruled 2026-09-06; (ii) by the operator, the rest delegated)* **The Simpler track.** | **(i) Sequencing: T3 first (S8 A1–A4 on train), then S9 A1/A2, then S10; S5 (D) after them** — the operator's own words ("without Simpler first") and `HORIZON` §2's ranking of strategy classes by what survives retail costs, where the cross-sectional core sits above any price-only signal. **(ii) scikit-learn 1.9.0** (operator). **(iii) S10 is charged to the squeeze-fire family (26+), not squeeze-state** — S1b-v2 §5's own rule: "not counting them is how a family gets over-tested one 'corrected' study at a time"; the event is the fire, and the conservative count is the doctrine's [A2 p.232: every backtest reported with all the trials involved]. **(iv) `implied_event_move` NaN → 0 with `c8_has_event` stands** — `LAKE_ACCESS.md` defines non-null as "event inside 30d", S1b-v2's own exclusion uses `fillna(0)`, and ORATS defines the implied earnings move only when an event exists (`sources/orats/UNIVERSITY_100_200.md` §implied move). **(v) S9's per-indicator chart-conformance gate (§3 item (o)(3)) runs as PENDING with results marked provisional**, the precedent S1b-v2 §2b(2) set for the operator's count; the ports were adversarially verified against the written specs (two lenses each), the residual risk is spec-vs-platform, the `conformance_sample.csv` is on disk for the operator, and an indicator that later fails is excluded and its arms re-run as new trials. | (i) behind T3, as the operator said "without Simpler first"; (ii) scikit-learn, logged before the run; (iii) squeeze-state as registered — the outcome is S1's, not the fire's direction |
+| DG-9 | *(ruled 2026-09-06; (ii) by the operator, the rest delegated)* **The Simpler track.** | **(i) Sequencing — corrected 2026-09-06 on the operator's question ("we are testing without the Simpler indicators right now, right?"): the textbook line stays first.** T3 (done) → **S11, the pre-earnings straddle (DG-4), registered and run next** → S10 → S5 (D). S9's two train arms were already in flight and charged when the correction was made; they finish and are read, but nothing further on the Simpler track runs ahead of S11. Grounds unchanged: the operator's own words ("without Simpler first") and `HORIZON` §2's ranking of strategy classes by what survives retail costs. **(ii) scikit-learn 1.9.0** (operator). **(iii) S10 is charged to the squeeze-fire family (26+), not squeeze-state** — S1b-v2 §5's own rule: "not counting them is how a family gets over-tested one 'corrected' study at a time"; the event is the fire, and the conservative count is the doctrine's [A2 p.232: every backtest reported with all the trials involved]. **(iv) `implied_event_move` NaN → 0 with `c8_has_event` stands** — `LAKE_ACCESS.md` defines non-null as "event inside 30d", S1b-v2's own exclusion uses `fillna(0)`, and ORATS defines the implied earnings move only when an event exists (`sources/orats/UNIVERSITY_100_200.md` §implied move). **(v) S9's per-indicator chart-conformance gate (§3 item (o)(3)) runs as PENDING with results marked provisional**, the precedent S1b-v2 §2b(2) set for the operator's count; the ports were adversarially verified against the written specs (two lenses each), the residual risk is spec-vs-platform, the `conformance_sample.csv` is on disk for the operator, and an indicator that later fails is excluded and its arms re-run as new trials. | (i) behind T3, as the operator said "without Simpler first"; (ii) scikit-learn, logged before the run; (iii) squeeze-state as registered — the outcome is S1's, not the fire's direction |
 
 ## 7. What would change this plan
 S8 passing (Layer 3 gets a candidate; T11 wakes up). S9 clearing H1 (a Simpler indicator cluster carries information at the fire — the Simpler track gets its first measured object) and H2 (the Simpler track gets a candidate). S10 finding a plateau away from the taught settings (a fitted parameter with a shelf life; a new registration with a walk-forward cadence). S5 arm (D) showing the intraday inversion (the desk's negative-gamma rules flip on intraday charts). S5 arm (B) showing that a 78m trigger adds to a daily hold (the squeeze returns, as a timing tool, on the timeframe the desk uses). The operator lifting the sources rule (new families become possible). Nothing else on the horizon should change it, and a plan that changes for other reasons should say why here.
@@ -98,3 +154,6 @@ S8 passing (Layer 3 gets a candidate; T11 wakes up). S9 clearing H1 (a Simpler i
 - **2026-09-06 (DG-9 ii)** — Operator ruled scikit-learn into the 3.11 venv (1.9.0). `research/S9-fire-feature-importance/code/s9_importance.py` written: purged, embargoed 5-fold CV by date with uniqueness weights; bagged depth-4 balanced trees (500); clustered MDA (20 shuffles per fold); within-date permutation null with the max-cluster statistic (500 draws at 100 trees, recorded); BHY q = 0.10 over 8 clusters; H1 = share_pos ≥ 0.8 ∧ BHY-rejected; meta-label with the F1-max threshold on train OOF, frozen for valid; three declared stock-leg cost rungs; `run`/`meta` refuse without a ledger row, valid without frozen variants, holdout unconditionally. test-spec on synthetic data with planted signals and negative cases; no lake file opened. Nothing run.
 - **2026-09-06 (delegation)** — The operator delegated the open gates to Claude Code with the constraint that every ruling rests on the ingested library. Rulings recorded in §6: DG-1 yes, DG-2 equal-weight primary, DG-3 yes, **DG-8 (ii)** — run S8's delta-hedged arms A1–A4 on train in the registered order, validation for train survivors (grounds: the gate validated the construction; the band was calibrated to the un-hedged, cost-fragile structure; the hedged structure's published priors are 1.6–5%/mo with 9 of 10 surviving the full spread), **DG-9 (i)** T3 → S9 → S10 → S5(D), **(iii)** S10 charged to the squeeze-fire family, **(iv)** the NaN → 0 re-encoding stands, **(v)** S9's chart-conformance gate PENDING with provisional results (S1b-v2 precedent). T3 is unblocked: the hedged arms need a new Athena pull (the daily path of each selected pair over its hold — the A5 pull holds only formation and settlement rows) and the hedged-straddle code with its GBM unit test (S8 Amendment 1), both to be written before any ledger row.
 - **2026-09-06 (T3)** — **S8 hedged arms A1–A4 run on train and dead on every arm.** Daily path pulled (Athena 37.82 GB, 409 s, 5.6M rows), hedged table built (median hedge cost ≈ 1% of premium; 270 split-guard and 84 sparse exclusions), one ledger row per arm (rows 3–6), family closes at 6. Headline (EW, 50% of spread, net): −22.8 / −24.4 / −25.0 / −20.4%/mo, t −14 to −21; mid gross +1.0 / −1.7 / +2.9 / +2.5%/mo, t ≤ 1.6; touch −41 to −50%. The hedge halves P1's un-hedged spread (kill #5); the cost of the structure is ≈ 20–25% of premium per monthly round trip in this universe — the floor every future single-name options registration states its reachability against. Validation not opened (block rule); A6 not run. CEMETERY row written. **DG-4 ruled (delegated): register the pre-earnings straddle (4–10 DTE) as S11 after S9/S10; index premium deferred; the sources rule stays the operator's.**
+- **2026-09-06 (sequencing corrected)** — On the operator's question the Simpler track was found to be running ahead of the textbook line's next candidate; DG-9 (i) corrected: S11 (pre-earnings straddle) is registered and run before S10; S9's in-flight train arms finish and are read. 
+- **2026-09-06 (operator statement)** — *"I do trade on daily."* The record (S5 Amendment 1, `REGIME_PLAYBOOK.md` §11, CLAUDE.md §3) had framed the desk as primarily intraday and every daily result as an analogy to the desk's trades. Corrected: the daily-horizon results are direct measurements of the desk's daily trades. In particular, the daily Squeeze Ultra fire taken as a directional entry has the any-day base rate (P(+1.5 ATR first) 0.35 vs control 0.35; S1b-v2), and no daily trade conditioned on the gamma label has made money (S7). The intraday gap (S5) remains for the intraday part of the desk's trading; it no longer softens the daily findings.
+- **2026-09-06 (names)** — §1a added: a plain name for every study, gate, task and family, at the operator's request; codes stay as folder names and ledger keys; prose and the dashboard lead with the name.
