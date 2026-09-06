@@ -1,0 +1,42 @@
+{
+ "block": "train",
+ "window": [
+  "2016-07-01",
+  "2021-12-31"
+ ],
+ "batch_mean_a": -0.008877201108048245,
+ "batch_sd_a": 0.005158248654273734,
+ "surface_exists": false,
+ "cells_positive": 0,
+ "spikes": [],
+ "max_smoothed_cell": [
+  13,
+  2.0,
+  1.5
+ ],
+ "max_smoothed": -0.004056411535659797,
+ "taught_smoothed": -0.006443848735439142,
+ "taught_raw": -0.005217527099091457,
+ "taught_ge_0.9_max": false,
+ "contrast_max_minus_taught_ci": {
+  "day": [
+   -0.00489895634452558,
+   0.009219097282946917
+  ],
+  "week": [
+   -0.006314545239423094,
+   0.01105678628156478
+  ],
+  "month": [
+   -0.008633606944583202,
+   0.011480985542381859
+  ]
+ },
+ "contrast_ci_includes_zero_all_units": true,
+ "reading": "(i) surface does not exist",
+ "panel_sha256": "5093886e8c141c09",
+ "s10_code_sha256": "698154dda0c10031",
+ "s1b2_code_sha256": "7824af378755e1b0",
+ "run": "2026-09-06",
+ "secs": 1392
+}
