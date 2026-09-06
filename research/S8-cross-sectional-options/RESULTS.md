@@ -66,3 +66,7 @@ Entry-date, ISO-week and month clusters coincide (one formation per month). DSR 
 4. **The number the program keeps.** Every options structure registered on this lake must now clear a measured cost floor: ≈ 22–25% of straddle premium per monthly round trip equal-weight at 50% of the quoted spread, ≈ 1% of premium for a daily delta hedge. The registration of any future single-name options candidate states its reachability against this floor before an outcome is read.
 
 **Disposition.** Claim §1 **falsified on training for P1, P2, P3 and C** (four arms, rows 3–6). Validation is **not opened** — the block rule (DG-8: validation only for train survivors), so trials 7–10 are not charged. A6 (rollover sensitivity on C) is moot with C dead and is not run or charged. The cross-sectional family closes at **6 trials**. → `research/CEMETERY.md`. T3 done; the operator's delegated DG-4 ruling is in `docs/MASTERPLAN.md` §6.
+
+
+## Caveat — 2026-09-06 · universe survivorship (audit finding; no number changed)
+The study's universe is the top-1,500 chains ranked by strikes row count over the whole 2016–2026 span (`strikes_rank_2016_2026.parquet`), then filtered per date by price and dollar volume. The span-wide rank is a look-ahead that favours names which stayed active, and it biases *long-biased raw* returns upward. The numbers above are detrended, market-adjusted or long–short, so no verdict changes; the caveat is recorded here because the results section is where a reader looks. New registrations rank per date (template (g), 2026-09-06).

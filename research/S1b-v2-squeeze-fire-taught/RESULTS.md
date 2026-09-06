@@ -41,3 +41,7 @@ Expected-move units (raw directional 10-day return ÷ IV·√(10/252)): F1 −0.
 - Family trial count: **26** under the arm × block convention (S1b 12 + S2(B) v1 1 + S1b-v2 12 + S2(B)-v2 1; ruling 2026-09-04, see HYPOTHESIS §5). Any further squeeze-fire registration deflates against 26. *(Superseded wording, kept for the record: "18 (S1b 12 + S1b-v2 6)".)*
 - Holdout 2025-01→2026-06 outcomes untouched; 44 holdout-block fire dates were inspected on the chart for gate 2b-2 (conformance only — no outcome computed).
 - Not tested (new registrations only): intraday fires; the fire as a vol event (forward RV/IV after the green dot); weekly/daily multi-timeframe confluence.
+
+
+## Caveat — 2026-09-06 · universe survivorship (audit finding; no number changed)
+The study's universe is the top-1,500 chains ranked by strikes row count over the whole 2016–2026 span (`strikes_rank_2016_2026.parquet`), then filtered per date by price and dollar volume. The span-wide rank is a look-ahead that favours names which stayed active, and it biases *long-biased raw* returns upward. The numbers above are detrended, market-adjusted or long–short, so no verdict changes; the caveat is recorded here because the results section is where a reader looks. New registrations rank per date (template (g), 2026-09-06).

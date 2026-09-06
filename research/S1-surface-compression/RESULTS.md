@@ -40,3 +40,7 @@ Same ordering, same magnitude (+7–8% over coil-only, +3% over cheap-only, +6�
 - Claim §1 as pre-registered (≥ 10% over both controls): **falsified on the training block, confirmed falsified on validation.** → `research/CEMETERY.md`.
 - Surviving, unregistered observation for the desk (a base rate, not a signal): "cheap + coiled" is the least-overpriced quintile of implied vol, still overpriced; recorded in `docs/REGIME_PLAYBOOK.md` §9 measured-evidence line.
 - Follow-ups to register separately (each a new hypothesis file, not an amendment): (i) horizon 20/40 days; (ii) squeeze *fire* event with directional outcome scored on detrended returns; (iii) K1 against a forecast that excludes the last 5 days (to remove the mechanical overlap between hv_5d in the coil and hv_10d in the forecast).
+
+
+## Caveat — 2026-09-06 · universe survivorship (audit finding; no number changed)
+The study's universe is the top-1,500 chains ranked by strikes row count over the whole 2016–2026 span (`strikes_rank_2016_2026.parquet`), then filtered per date by price and dollar volume. The span-wide rank is a look-ahead that favours names which stayed active, and it biases *long-biased raw* returns upward. The numbers above are detrended, market-adjusted or long–short, so no verdict changes; the caveat is recorded here because the results section is where a reader looks. New registrations rank per date (template (g), 2026-09-06).
