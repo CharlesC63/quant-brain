@@ -40,3 +40,6 @@ Median at 10 days indistinguishable from the universe control after detrending; 
 
 ## 8. Validation
 Per template §8 and checklist (a), (b), (d), (g), (i), (k), (l), (m), (n): momentum-family exit (stop or signal reversal) so the triple barrier applies; day-, week- and month-cluster bootstraps; purged ticker-grouped folds for any fitted feature model (none planned); each arm a ledger trial; holdout closed.
+
+## Code note — 2026-09-06 · `code/s1b2_fire.py` hash changed by a two-line edit for S10; behaviour identical
+`s1b2_fire.py` sha256[:16] **19f8396a08364b30 → 7824af378755e1b0**. The edit exposes the Bollinger multiplier as a module constant `BB_N = 2.0` (default unchanged) so that `research/S10-squeeze-settings-plateau/code/s10_surface.py` can vary it while *importing* this classifier rather than re-deriving it (S10 §6). No behaviour changes at the default: the module's own `test-spec` passes unchanged, and the taught cell reproduces **119,749 fires** on the panel (S10 event-rate gate, 2026-09-06). `s1b2_events.parquet.meta.json` keeps the build-time hash 19f8396a08364b30, which is the code that built the events table; the two hashes are reconciled here rather than by editing the meta file. This is the same convention the conformance pass used when a `test-spec` command was appended to S2's code (`research/CONFORMANCE_2026-09-05_S2_S4.md`).

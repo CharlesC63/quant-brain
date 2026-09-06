@@ -104,6 +104,12 @@ assemble "$L/s8/parts" "$L/s8/s8_straddle_quotes.parquet" 0a00434fcf73cbd2
 echo "   $(tr -d '\n ' < "$L/s8/s8_a5_panel.parquet.meta.json")"
 echo "   recorded 2026-09-05 (Amendment 2 build): rows 155760, months 116, in_universe 131210, dropped no_target_chain 2351 / no_settle_quote 4713, guarded_returns 1156, p1_first_month 2017-07-21; a5 sha256 44bd13bdfdc55296 (trial-1 build without hv_252d/gs_logHVIV was 9e54288fbe8e411b)"
 
-echo "== 6/6 S4 daily table is small and lives in the repo (research/S4-regime-classifier/data/)."
+echo "== 6/7 S9 feature table at the fire (7 spec ports + s9_features.py; ~2 min; no outcome column is read)"
+mkdir -p "$L/s9"
+[ -f "$L/s9/s9_features.parquet" ] || "$PY" research/S9-fire-feature-importance/code/s9_features.py build --panel "$L/s1_panel_v1/panel.parquet" --events "$L/s1_panel_v1/s1b2_events.parquet" --regime "$L/s2/s2_gamma_regime_v2.parquet" --out "$L/s9/s9_features.parquet"
+echo "   $(tr -d '\n ' < "$L/s9/s9_features.parquet.meta.json" | cut -c1-400)"
+echo "   recorded 2026-09-06: rows 70472, n_columns 109, features sha256 504cebe92d46e207, code 103b7b14a95b8f51 (S9 HYPOTHESIS Amendment 1)"
+
+echo "== 7/7 S4 daily table is small and lives in the repo (research/S4-regime-classifier/data/)."
 echo "Done. Local lake:"; du -sh "$L"/*
 echo "Re-running a study: see the docstring at the top of each research/*/code/*.py. Never open a holdout without a ledger row."

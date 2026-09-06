@@ -26,6 +26,7 @@ LOCKOUT = 20
 MIN_SQZ = 3
 L = 21               # Squeeze Ultra daily length (spec s2: 13 intraday, 21 daily+)
 KC_K = (1.0, 1.5, 2.0)
+BB_N = 2.0           # Bollinger multiplier (spec s3: 2.0); exposed as a constant 2026-09-06 for S10, default unchanged
 UNIV_TOP, MIN_CLOSE, MIN_DVOL, W_DVOL = 1500, 10.0, 10_000_000.0, 21
 BLOCKS = {"train": ("2016-07-01", "2021-12-31"), "valid": ("2022-01-01", "2024-12-31"), "holdout": ("2025-01-01", "2026-06-30")}
 TB_UP, TB_DN, TB_H = 1.5, 1.0, 10   # triple barrier in ATR-14 from the entry open
@@ -56,7 +57,7 @@ def per_ticker(g: pd.DataFrame) -> pd.DataFrame:
     g["atr14"] = tr.rolling(14, min_periods=14).mean()
     # ---- Squeeze Ultra bands, spec s3 verbatim (EMA-basis Bollinger; SMA-basis Keltner, EMA-smoothed TR) ----
     ema = c.ewm(span=L, adjust=False).mean()
-    bb_up = ema + 2.0 * c.rolling(L).std(ddof=0)          # population sigma: logged choice (HYPOTHESIS s2)
+    bb_up = ema + BB_N * c.rolling(L).std(ddof=0)         # population sigma: logged choice (HYPOTHESIS s2)
     shift = tr.ewm(span=L, adjust=False).mean()
     sma = c.rolling(L).mean()
     d10, d15, d20 = (bb_up - (sma + k * shift) for k in KC_K)
