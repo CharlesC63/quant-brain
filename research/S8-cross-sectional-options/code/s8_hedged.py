@@ -113,15 +113,21 @@ def build(path: Path, a5: Path, panel: Path, out: Path, hedge_bp: float = HEDGE_
     px = pd.read_parquet(panel, columns=["ticker", "trade_date", "close"]); _OPENED.append(str(panel)); px["trade_date"] = pd.to_datetime(px["trade_date"])
     q["trade_date"] = pd.to_datetime(q["trade_date"]); q["formation"] = pd.to_datetime(q["formation"])
     piv = q.pivot_table(index=["ticker", "formation", "strike", "trade_date"], columns="option_type", values="delta").reset_index().rename(columns={"C": "dc", "P": "dp"})
-    px_idx = px.set_index(["ticker", "trade_date"])["close"]
+    piv["skey"] = (piv["strike"] * 1e4).round().astype(np.int64)
+    groups = {k: g[["trade_date", "dc", "dp"]] for k, g in piv.groupby(["ticker", "formation", "skey"])}
+    px = px.sort_values(["ticker", "trade_date"]); pxg = {t: (g["trade_date"].values, g["close"].values.astype(float)) for t, g in px.groupby("ticker")}
     rows = []; counts = dict(pairs=0, no_path=0, sparse=0, split=0)
     for r in a.itertuples(index=False):
         counts["pairs"] += 1
-        g = piv[(piv["ticker"] == r.ticker) & (piv["formation"] == r.formation) & (np.abs(piv["strike"] - r.strike) < 1e-6)]
-        cal = px.loc[(px["ticker"] == r.ticker) & (px["trade_date"] >= r.formation) & (px["trade_date"] <= r.target_expiry), ["trade_date", "close"]].sort_values("trade_date")
-        if len(cal) < 2 or len(g) == 0:
+        g = groups.get((r.ticker, r.formation, int(round(r.strike * 1e4))))
+        tc = pxg.get(r.ticker)
+        if g is None or tc is None:
             counts["no_path"] += 1; rows.append(dict(ticker=r.ticker, formation=r.formation, excluded="no_path")); continue
-        m = cal.merge(g[["trade_date", "dc", "dp"]], on="trade_date", how="left")
+        dts, cls = tc; i0 = int(np.searchsorted(dts, np.datetime64(r.formation), side="left")); i1 = int(np.searchsorted(dts, np.datetime64(r.target_expiry), side="right"))
+        if i1 - i0 < 2:
+            counts["no_path"] += 1; rows.append(dict(ticker=r.ticker, formation=r.formation, excluded="no_path")); continue
+        cal = pd.DataFrame({"trade_date": dts[i0:i1], "close": cls[i0:i1]})
+        m = cal.merge(g, on="trade_date", how="left")
         hp = hedged_pair(np.arange(len(m)), m["close"].values.astype(float), m["dc"].values.astype(float), m["dp"].values.astype(float), hedge_bp)
         if hp["split"]:
             counts["split"] += 1; rows.append(dict(ticker=r.ticker, formation=r.formation, excluded="split_in_hold")); continue
