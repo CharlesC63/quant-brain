@@ -52,8 +52,10 @@ def per_ticker(g: pd.DataFrame) -> pd.DataFrame:
     inc = g.trade_date >= "2022-01-01"                                               # VWAPMax anchor (S9 Amendment 1)
     out["vw"] = ((hlc3 * v).where(inc, 0.0).cumsum() / v.where(inc, 0.0).cumsum()).where(inc)
     yr = g.trade_date.dt.year; out["vwy"] = (hlc3 * v).groupby(yr).cumsum() / v.groupby(yr).cumsum()   # calendar-year anchor (chart convention)
-    for col in ("atm_iv_30d", "atm_iv_60d", "atm_iv_90d", "hv_20d", "hv_60d", "iv_pctile_1y", "term_slope_30_90", "skew_30d", "rr25_30d", "implied_event_move", "event_kink_days", "net_gamma_oi", "vol_of_vol_30d", "borrow_30d", "iv_rv_gap_30d"):
+    for col in ("atm_iv_30d", "atm_iv_60d", "atm_iv_90d", "hv_20d", "hv_60d", "hv_20d_yz", "hv_60d_yz", "idio_vol_21d", "correl_spy_252d", "dollar_vol_pctile_21d", "iv_pctile_1y", "term_slope_30_90", "skew_30d", "rr25_30d", "smile_curv_30d", "iv_rv_gap_30d", "vol_of_vol_30d", "vol_spread_30d", "implied_event_move", "event_kink_days", "net_gamma_oi", "d_oi_net_1d", "borrow_30d", "n_expiries_used_30d", "atm_support_30d"):
         if col in g: out[col] = g[col].values
+    for col in ("net_gamma_oi", "d_oi_net_1d"):   # LAKE_ACCESS schema note: overflow garbage (e.g. -1.29e36) — filter |x| > 1e6 before use
+        if col in out: out.loc[out[col].abs() > 1e6, col] = np.nan
     return out
 
 def ports_frame(adj: pd.DataFrame) -> pd.DataFrame:

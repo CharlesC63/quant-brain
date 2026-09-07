@@ -22,6 +22,8 @@ MAP = {  # json key: (frame, column, decimals)
     "va": ("i", "va50", 0), "vadj": ("i", "vadj", 0), "vw": ("i", "vw", 2), "vwy": ("i", "vwy", 2),
     "iv30": ("i", "atm_iv_30d", 4), "hv20": ("i", "hv_20d", 4), "hv60": ("i", "hv_60d", 4), "ivp": ("i", "iv_pctile_1y", 3), "ts": ("i", "term_slope_30_90", 4), "sk": ("i", "skew_30d", 4),
     "iem": ("i", "implied_event_move", 4), "ekd": ("i", "event_kink_days", 0), "ng": ("i", "net_gamma_oi", 0),
+    "iv60": ("i", "atm_iv_60d", 4), "iv90": ("i", "atm_iv_90d", 4), "rr": ("i", "rr25_30d", 4), "smc": ("i", "smile_curv_30d", 4), "ivrv": ("i", "iv_rv_gap_30d", 4), "vov": ("i", "vol_of_vol_30d", 4), "vsp": ("i", "vol_spread_30d", 4),
+    "hv20yz": ("i", "hv_20d_yz", 4), "hv60yz": ("i", "hv_60d_yz", 4), "idio": ("i", "idio_vol_21d", 4), "cor": ("i", "correl_spy_252d", 3), "dvp": ("i", "dollar_vol_pctile_21d", 3), "doi": ("i", "d_oi_net_1d", 0), "brw": ("i", "borrow_30d", 4), "nexp": ("i", "n_expiries_used_30d", 0), "atms": ("i", "atm_support_30d", 3),
     "mrb": ("p", "c7_mr_buy", 0), "mrs": ("p", "c7_mr_sell", 0), "rv": ("p", "c7_relvol50", 2), "th": ("p", "c6_top_hat_d", 0), "bh": ("p", "c6_bottom_hat_d", 0), "thm": ("p", "c6_top_hat", 0), "bhm": ("p", "c6_bottom_hat", 0),
     "rf": ("p", "c4_raf_fisher", 3), "rs": ("p", "c4_raf_stage", 0), "rfi": ("p", "c4_raf_fire", 0), "rx": ("p", "c4_raf_extreme", 0), "tm": ("p", "c4_tm_level", 2), "tsg": ("p", "c4_tm_sig", 2), "tmd": ("p", "c4_tm_trend_dir", 0),
     "hd": ("p", "c4_hilo_slowd", 2), "ht": ("p", "c4_hilo_thrust", 0), "b3b": ("p", "c3_b3_bull", 0), "b3r": ("p", "c3_b3_bear", 0), "b3s": ("p", "c3_b3_score", 0), "b3t": ("p", "c3_b3_trend_lbl", 0), "b3st": ("p", "c3_b3_structure_lbl", 0), "b3m": ("p", "c3_b3_momentum_lbl", 0),
