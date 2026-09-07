@@ -16,14 +16,15 @@ GAP_SIGMA = 0.5; HOLD = 21; BORROW = {"b05": 0.005, "b3": 0.03, "b10": 0.10}; HE
 EVENTS = ROOT / "lake/s11/s11_events.parquet"
 
 def load_events(path: Path = EVENTS) -> pd.DataFrame:
-    ev = pd.read_parquet(path, columns=["ticker", "E"]); ev["E"] = pd.to_datetime(ev.E); return ev
+    ev = pd.read_parquet(path, columns=["ticker", "dstar"]); ev["dstar"] = pd.to_datetime(ev.dstar); return ev   # dstar = the recovered announcement day (S11 s2); E in that table is the option EXPIRY, not the announcement
 
 def entries(f: pd.DataFrame, block: str, events: pd.DataFrame, lockout: int | None = None) -> pd.DataFrame:
-    """Fill bar = the first trading bar on/after the announcement date E; the signal is that bar's open against the prior close
+    """Fill bar = the first trading bar strictly AFTER the recovered announcement day dstar (announced after its close or before the next open,
+    S11 s2) - the bar whose open carries the earnings gap; the signal is that bar's open against the prior close
     (co = log(open / prior close)); entry when co <= -GAP_SIGMA * sd90co, short at that open. Universe and ATR at the fill bar; gap_excl
     (split artefacts) excluded; the earnings exclusion is NOT applied (the event is the announcement). 20-bar lockout per name."""
     lo, hi = X.BLOCKS[block]
-    cal = np.array(sorted(f.trade_date.unique()), dtype="datetime64[ns]"); pos = np.searchsorted(cal, events.E.values.astype("datetime64[ns]")); pos = np.clip(pos, 0, len(cal) - 1)
+    cal = np.array(sorted(f.trade_date.unique()), dtype="datetime64[ns]"); pos = np.searchsorted(cal, events.dstar.values.astype("datetime64[ns]"), side="right"); pos = np.clip(pos, 0, len(cal) - 1)
     key = set(zip(events.ticker, cal[pos])); m = pd.Series([k in key for k in zip(f.ticker, f.trade_date)], index=f.index)
     ok = f.in_universe & f.atr14.notna() & ~f.gap_excl & m & f.sd90co.notna() & (f.co <= -GAP_SIGMA * f.sd90co)
     rows = f[ok]; out = pd.DataFrame({"ticker": rows.ticker.values, "trade_date": rows.trade_date.values, "side": -1.0, "px": rows.open.values, "i": rows.index.values,
@@ -97,7 +98,7 @@ def run(features: Path, block: str, out_dir: Path, rung: float) -> dict:
 
 def rates(features: Path, block: str = "train") -> None:
     f = prep(features); ev = load_events(); b = entries(f, block, ev); lo, hi = X.BLOCKS[block]
-    cal = np.array(sorted(f.trade_date.unique()), dtype="datetime64[ns]"); pos = np.clip(np.searchsorted(cal, ev.E.values.astype("datetime64[ns]")), 0, len(cal) - 1); ev["pbar"] = cal[pos]
+    cal = np.array(sorted(f.trade_date.unique()), dtype="datetime64[ns]"); pos = np.clip(np.searchsorted(cal, ev.dstar.values.astype("datetime64[ns]"), side="right"), 0, len(cal) - 1); ev["pbar"] = cal[pos]
     evb = ev[(ev.pbar >= pd.Timestamp(lo)) & (ev.pbar <= pd.Timestamp(hi))]; u = f[f.in_universe & (f.trade_date >= lo) & (f.trade_date <= hi)]
     ann = u.merge(evb, left_on=["ticker", "trade_date"], right_on=["ticker", "pbar"], how="inner"); ny = u.groupby("ticker").trade_date.nunique().sum() / 252
     print(f"{block}: in-universe announcement bars {len(ann):,} ({len(ann)/ny:.2f} per name-year); entries (down-gap >= {GAP_SIGMA} sigma) {len(b):,} = {len(b)/max(len(ann),1):.1%} of announcements, {len(b)/ny:.2f} per name-year, all short")
@@ -120,7 +121,7 @@ def test_spec() -> None:
         c = base.copy(); fr = frame("T", c); fr["open"] = np.r_[c[0], c[:-1]]   # every bar opens at the prior close (no gap) except the tested bar
         fr.loc[day, "open"] = c[day - 1] * np.exp(gap_mult * 0.003); fr["low"] = np.minimum(fr.open, fr.close) - 0.1; fr["high"] = np.maximum(fr.open, fr.close) + 0.1
         f = T.prep(pd.concat([fr, frame("U", base + 5)], ignore_index=True)); f["sd90co"] = 0.003; f["dv21"] = 1.0; f["dv_pct"] = 0.5; return f
-    ev = pd.DataFrame({"ticker": ["T"], "E": [d[i]]})
+    ev = pd.DataFrame({"ticker": ["T"], "dstar": [d[i - 1]]})   # announced after the close of d[i-1]: the gap bar is d[i]
     # 1. a 2-sigma down gap on the announcement bar -> one short entry at that open
     f = build(-2.0); e = entries(f, "train", ev, lockout=0); assert len(e) == 1 and e.trade_date[0] == d[i] and e.side[0] == -1 and abs(e.px[0] - f[(f.ticker == "T") & (f.trade_date == d[i])].open.iloc[0]) < 1e-12, e; chk += 1
     # 2. NEGATIVE: a 2-sigma UP gap on the announcement bar -> nothing (short-only)
@@ -129,9 +130,11 @@ def test_spec() -> None:
     f = build(-0.2); assert len(entries(f, "train", ev, lockout=0)) == 0, "NEGATIVE: small gap must not enter"; chk += 1
     # 4. NEGATIVE: a 2-sigma down gap on a non-announcement bar -> nothing
     f = build(-2.0, day=150); assert len(entries(f, "train", ev, lockout=0)) == 0, "NEGATIVE: non-announcement gap must not enter"; chk += 1
-    # 5. an announcement dated on a weekend maps to the next trading bar (searchsorted), and the gap test is applied there
-    f = build(-2.0); sat = d[i] - pd.Timedelta(days=(d[i].weekday() + 2) % 7 or 7); ev2 = pd.DataFrame({"ticker": ["T"], "E": [d[i] - pd.Timedelta(days=1)]})   # a weekday before -> maps to d[i-1]: no gap there -> nothing
-    assert len(entries(f, "train", ev2, lockout=0)) == 0 and d[i] - pd.Timedelta(days=1) in set(d), "date mapping"; chk += 1
+    # 5. NEGATIVE (the S14/S15 Run-1 error): an event whose announcement day is the gap bar itself (dstar = d[i]) must NOT enter on d[i] - its gap bar is d[i+1], which has no gap
+    f = build(-2.0); ev2 = pd.DataFrame({"ticker": ["T"], "dstar": [d[i]]}); assert len(entries(f, "train", ev2, lockout=0)) == 0, "NEGATIVE: the announcement day's own open is before the announcement"; chk += 1
+    # 5b. a dstar on a non-trading day (weekend) maps to the first trading bar after it
+    f = build(-2.0); wk = d[i] - pd.Timedelta(days=d[i].weekday() + 1)   # the Sunday before d[i] if d[i] is a Monday; otherwise a weekday -> maps past d[i]
+    if d[i].weekday() == 0: assert len(entries(f, "train", pd.DataFrame({"ticker": ["T"], "dstar": [wk]}), lockout=0)) == 1; chk += 1
     # 6. the universe / split-artefact gates
     f = build(-2.0); f.loc[(f.ticker == "T") & (f.trade_date == d[i]), "gap_excl"] = True; assert len(entries(f, "train", ev, lockout=0)) == 0, "NEGATIVE: gap_excl bar must not enter"; chk += 1
     # 7. E21 exit = the close 21 bars after the fill; the short's return = -log(exit/fill); borrow at 3 % over 30 calendar days = 24.66 bp
@@ -139,7 +142,7 @@ def test_spec() -> None:
     assert abs(t.ret[0] - (-np.log(ft.close[i + 21] / ft.open[i]))) < 1e-12 and t.exit_k[0] == 21; chk += 1
     tb = with_borrow(t, 0.03); days = (pd.Timestamp(t.exit_date[0]) - d[i]).days; assert abs(tb.adj_5[0] - (t.adj_5[0] - 0.03 * days / 365)) < 1e-12 and 27 <= days <= 32, days; chk += 1
     assert abs(0.03 * 30 / 365 - 0.002466) < 1e-5; chk += 1
-    print(f"test-spec OK: {chk} assertions (4 negative)")
+    print(f"test-spec OK: {chk} assertions (5 negative)")
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True); sub.add_parser("test-spec")
