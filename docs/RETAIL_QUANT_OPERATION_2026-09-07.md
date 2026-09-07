@@ -76,6 +76,8 @@ So the operation is not "find the indicator". It is: harvest the slow premia wit
 | S19 | **Overnight index option selling** — sell SPX premium at the close, cover at the open, delta-hedged or defined-risk | Muravyev–Ni 2020, Bhat 2024; Heston 2023 as the null | ≈ 1% of option value per night gross on the paper's sample; the null says zero in 2006–2020 | SPX chain (in the lake), index spreads | 2 |
 | S20 | **Intraday index momentum with Rosa's threshold** — first half-hour → last half-hour on SPY, VIX futures if data | Gao 2018, Huang 2022, Rosa 2022 | positive only above a signal threshold; zero unconditionally out of sample | needs the minute-bar pull | 2 |
 
+**Note of 2026-09-07 (late):** the S15 row's "+151 bp per bet on train" was S14's T5 short side, which coded the S11 expiry field as the announcement; the announcement gap itself (S15 Run 2) is +84 bp at 5 bp + 3 % borrow, t 2.2, relative to the universe (raw −10 bp). S15 and S16 were run the same night: both fail their registered train hurdles (S15 on the t ≥ 3 floor alone; S16 on SPY's Sharpe against buy-and-hold and the vol-managed interval) — `research/S15-post-earnings-short/RESULTS.md`, `research/S16-overnight-index-hold/RESULTS.md`; DG-11 in MASTERPLAN §6.
+
 Each is registered with its HYPOTHESIS, counted on the directional or premium family it belongs to, run on train, frozen, and confirmed once on validation; survivors go to Layer 3 at the haircut. Nothing else is registered until these are read. **Expected outcome, stated now:** one or two survivors at most, of the slow kind (S16, S18), with the short-horizon ones (S15, S17, S19) more likely to die on the spread than to live.
 
 ## 6. Kill criteria for the operation itself
