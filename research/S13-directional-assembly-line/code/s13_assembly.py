@@ -107,15 +107,16 @@ def run(features: Path, block: str, out_dir: Path, rung: float, draws: int, froz
             st["h1_single"] = bool(st["excl0_all"] and st["mean"] > 0 and st["years_pos_share"] >= 0.7 and (r == "R2" or (st["long_mean"] > 0 and st["short_mean"] > 0)))
             out["exits"][e] = st; series[(r, e)] = t; all_stats.append((r, e, st)); print(r, e, st["n"], f"{st['mean']*1e4:+.1f} bp", [round(v * 1e4, 1) for v in st["ci_month"]], "years", st["years_pos"], "L/S", round(st["long_mean"] * 1e4, 1), round(st["short_mean"] * 1e4, 1), flush=True)
         res["rules"][r] = out
+    out_dir.mkdir(parents=True, exist_ok=True); stem = f"s13_{'A1' if frozen is None else 'A2'}_{block}"
+    rows = [{"rule": r, "plain": PLAIN[r], "exit": e, **{k: v for k, v in s.items() if not isinstance(v, (list, dict))}} for r, e, s in all_stats]; pd.DataFrame(rows).to_csv(out_dir / f"{stem}_pairs.csv", index=False)
     if frozen is None and all_stats:
         pv = np.array([s["p_max"] if s["mean"] > 0 else 1.0 for _, _, s in all_stats]); passed = X.bhy(pv, 0.05); res["bhy_pass"] = [f"{r}|{e}" for (r, e, _), ok in zip(all_stats, passed) if ok]
         res["h1_pairs"] = [f"{r}|{e}" for r, e, s in all_stats if s["h1_single"] and s["p_month"] <= 0.05]
         res["null"] = X.max_of_grid_null({k: v for k, v in series.items()}, rung, draws); res["null"]["best"] = "|".join(max(series, key=lambda k: series[k][f"adj_{int(rung)}"].mean()))
-        srs = np.array([s["sr_per_bet"] for _, _, s in all_stats]); best = max(all_stats, key=lambda x: x[2]["sr_per_bet"]); res["dsr"] = {"best_pair": f"{best[0]}|{best[1]}", **dsr(best[2]["sr_per_bet"], best[2]["n"], np.array([max(s["sr_per_bet"] for _, _, s in all_stats if _ == r) for r in {r for r, _, _ in all_stats}]), best[2]["skew"], best[2]["kurt"])}
+        srs = np.array([s["sr_per_bet"] for _, _, s in all_stats]); best = max(all_stats, key=lambda x: x[2]["sr_per_bet"]); res["dsr"] = {"best_pair": f"{best[0]}|{best[1]}", **dsr(best[2]["sr_per_bet"], best[2]["n"], np.array([max(st["sr_per_bet"] for rr, _, st in all_stats if rr == r) for r in sorted({rr for rr, _, _ in all_stats})]), best[2]["skew"], best[2]["kurt"])}
         res["survivors"] = [p for p in res["h1_pairs"] if p in res["bhy_pass"]] if res["null"]["p_best"] <= 0.05 and res["dsr"]["dsr"] >= 0.95 else []
         res["verdict"] = "survivors: " + ", ".join(res["survivors"]) if res["survivors"] else "no rule passes H1 with the batch deflation"
-    out_dir.mkdir(parents=True, exist_ok=True); stem = f"s13_{'A1' if frozen is None else 'A2'}_{block}"; (out_dir / f"{stem}.json").write_text(json.dumps(res, indent=1, default=float))
-    rows = [{"rule": r, "plain": PLAIN[r], "exit": e, **{k: v for k, v in s.items() if not isinstance(v, (list, dict))}} for r, e, s in all_stats]; pd.DataFrame(rows).to_csv(out_dir / f"{stem}_pairs.csv", index=False)
+    (out_dir / f"{stem}.json").write_text(json.dumps(res, indent=1, default=float))
     return res
 
 def rates(features: Path, block: str = "train") -> None:

@@ -16,7 +16,7 @@ STOPS = (1.5, 2.0, 2.5); PROFITS = ("none", "T1.5", "T2.5", "T3.5", "INFL", "LAD
 RUNGS = (0.0, 5.0, 10.0); HEADLINE = 5.0; TICK = 0.01
 BLOCKS = {"train": ("2016-07-01", "2021-12-31"), "valid": ("2022-01-01", "2024-12-31")}
 CELLS = [(s, p, n) for s in STOPS for p in PROFITS for n in TIMES]
-cell_name = lambda c: f"S{c[0]}|{c[1]}|N{c[2]}"
+cell_name = lambda c: f"S{c[0]}|{c[1]}|N{c[2]}" if len(c) == 3 else "|".join(map(str, c))
 
 # ---------------------------------------------------------------------------------------------------------------- paths
 def build_paths(bars: pd.DataFrame, bets: pd.DataFrame, nmax: int = NMAX) -> dict:
