@@ -125,6 +125,8 @@ main{max-width:1320px;margin:0 auto;padding:16px 18px 40px;display:grid;grid-tem
     <label><input type="checkbox" data-ov="vwy"> VWAP year-anchored</label>
     <label><input type="checkbox" data-ov="tenx"> 10x bar colours + conviction</label>
     <label><input type="checkbox" data-ov="walls" checked> Call / Put Wall · Zero Gamma</label>
+    <label><input type="checkbox" data-ov="gp" checked> gamma profile by strike (TRACE-style, at the cursor bar)</label>
+    <label><input type="checkbox" data-ov="vp"> volume profile (visible window)</label>
   </span>
   <span class="grp"><span class="eyebrow">Lower panes</span>
     <label><input type="checkbox" data-pane="adx" checked> ADX / DMI (14)</label>
@@ -146,7 +148,7 @@ main{max-width:1320px;margin:0 auto;padding:16px 18px 40px;display:grid;grid-tem
 <main>
   <div class="panel strip" id="review" style="border-left:4px solid var(--accent);background:var(--accent-soft)">
     <div class="eyebrow" style="color:var(--accent)">Visual check build · 2026-09-06 · toggle anything on and compare it with your chart on the same date</div>
-    <p class="prose" style="margin:4px 0 0;max-width:none;color:var(--ink)"><b>What is here.</b> Every Simpler indicator the library specifies and S9 ported clean-room (7 spec-tested port modules), plus the standard studies the courses put on the chart: ADX/DMI(14) with the 10x bar colouring, MACD 12/26/9, the Big 3 momentum histogram, Bollinger ±2σ/±3σ, the ATR trailing stop 9×2.9, the 21-bar channel with the reversal arrows, Top/Bottom Hat, anchored VWAP, Sam Cloud. Dealer levels: Call Wall, Put Wall and Zero Gamma from the gamma study's tables (SPY and QQQ only — the lake holds strike-level gamma for index products, not single names). ORATS: 30-day ATM IV against 20- and 60-day realized, the one-year IV percentile, term slope, skew, implied earnings move, net gamma OI (through 2026-06-24, the strikes edge).
+    <p class="prose" style="margin:4px 0 0;max-width:none;color:var(--ink)"><b>What is here.</b> Every Simpler indicator the library specifies and S9 ported clean-room (7 spec-tested port modules), plus the standard studies the courses put on the chart: ADX/DMI(14) with the 10x bar colouring, MACD 12/26/9, the Big 3 momentum histogram, Bollinger ±2σ/±3σ, the ATR trailing stop 9×2.9, the 21-bar channel with the reversal arrows, Top/Bottom Hat, anchored VWAP, Sam Cloud. Dealer levels: Call Wall, Put Wall and Zero Gamma, and the TRACE-style gamma-by-strike profile at the cursor bar (the 12 largest call and 12 largest put gamma×OI strikes within ±12% of spot), from the gamma study's tables (SPY and QQQ only — the lake holds strike-level gamma for index products, not single names). ORATS: 30-day ATM IV against 20- and 60-day realized, the one-year IV percentile, term slope, skew, implied earnings move, net gamma OI (through 2026-06-24, the strikes edge).
     <br><b>What is not here, and why.</b> Voodoo Lines (hand-chosen anchors, not portable), Early In-N-Out Pro (internals undisclosed in the archive), session VWAP and Cumulative Tick (need intraday data), single-name walls (no strike table in the lake — an Athena pull would add them).
     <br><b>Entries.</b> Your rule: three dots or more, any tier, then a resting order at the 21 EMA on the histogram's side, filled when the next bar trades through it. Filled circles are fills; hollow triangles are resting orders. No exits, no tallies — the exit is being registered.</p>
   </div>
@@ -226,6 +228,14 @@ main{max-width:1320px;margin:0 auto;padding:16px 18px 40px;display:grid;grid-tem
     if (ov('atr')) { vis.forEach((b, k) => { if (b.at == null) return; el('rect', { x: x(k) - bw / 2, y: y(b.at) - 1, width: bw, height: 2, fill: b.ats > 0 ? 'var(--accent)' : 'var(--crit)' }, bandsG); }); }
     path('ema', 'var(--band-bb)', 1.3, '3 3');
     if (ov('walls') && D().has_walls) { path('cw', 'var(--good)', 1.3, '7 3', 0.9); path('pw', 'var(--crit)', 1.3, '7 3', 0.9); path('zg', 'var(--warn)', 1.3, '1 3', 0.9); const lb = vis[vis.length - 1]; [['cw', 'Call Wall', 'var(--good)'], ['pw', 'Put Wall', 'var(--crit)'], ['zg', 'Zero Γ', 'var(--warn)']].forEach(([k, s, c]) => { if (lb[k] != null && lb[k] > lo && lb[k] < hi) txt(svg, W - m.r - 2, y(lb[k]) - 3, s + ' ' + fmt(lb[k], 0), { 'text-anchor': 'end', fill: c, 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace' }); }); }
+    // gamma profile by strike at the current (last visible) bar — TRACE-style side bars on the right edge
+    if (ov('gp') && D().has_walls) { const lb = vis[vis.length - 1]; if (lb.gp) { const gmax = Math.max(1e-9, ...lb.gp.map(r => Math.max(r[1], r[2]))); const wmax = 110, x1 = W - m.r - 2;
+      lb.gp.forEach(r => { const yy = y(r[0]); if (yy < m.t || yy > split) return; const hc = Math.max(1.5, (split - m.t) / 60); el('rect', { x: x1 - wmax * r[1] / gmax, y: yy - hc / 2, width: wmax * r[1] / gmax, height: hc, fill: 'var(--good)', opacity: 0.35 }, bandsG); el('rect', { x: x1 - wmax * r[2] / gmax, y: yy + hc / 2, width: wmax * r[2] / gmax, height: hc * 0.6, fill: 'var(--crit)', opacity: 0.35 }, bandsG); });
+      txt(svg, x1, m.t + 22, 'gamma × OI by strike on ' + lb.d + ' (call above / put below)', { 'text-anchor': 'end', class: 'pane-label' }); } }
+    // volume profile of the visible window — each bar's volume spread evenly over its high–low range
+    if (ov('vp')) { const NB = 48; const bins = new Array(NB).fill(0); const bh = (hi - lo) / NB; vis.forEach(b => { const v = b.vadj || 0; if (!v || b.h == null || b.l == null) return; const b0 = Math.max(0, Math.floor((b.l - lo) / bh)), b1 = Math.min(NB - 1, Math.floor((b.h - lo) / bh)); const per = v / (b1 - b0 + 1); for (let q = b0; q <= b1; q++) bins[q] += per; });
+      const vmax = Math.max(1e-9, ...bins); const wmax = 90; bins.forEach((v, q) => { if (!v) return; const y1 = y(lo + (q + 1) * bh), y2 = y(lo + q * bh); el('rect', { x: m.l, y: y1, width: wmax * v / vmax, height: Math.max(1, y2 - y1 - 0.5), fill: 'var(--ink-2)', opacity: 0.18 }, bandsG); });
+      const poc = bins.indexOf(vmax); el('line', { x1: m.l, x2: m.l + wmax, y1: y(lo + (poc + 0.5) * bh), y2: y(lo + (poc + 0.5) * bh), stroke: 'var(--warn)', 'stroke-width': 1.5 }, bandsG); txt(svg, m.l + 4, m.t + 22, 'volume profile · ' + n + ' bars · POC ' + fmt(lo + (poc + 0.5) * bh, 0), { class: 'pane-label' }); }
     // candles
     vis.forEach((b, k) => {
       const up = b.c >= b.o; let fill = up ? 'var(--up)' : 'var(--down)';
@@ -279,6 +289,7 @@ main{max-width:1320px;margin:0 auto;padding:16px 18px 40px;display:grid;grid-tem
     if (ov('kc')) items.push(['Keltner 1.5', 'var(--band-k1)', 'line'], ['Keltner 2.5', 'var(--band-k2)', 'line']); if (ov('kcA')) items.push(['Keltner 1.5 on ATR14', 'var(--warn)', 'line']);
     if (ov('stop')) items.push(['stop band ∓2 ATR', 'var(--crit)', 'line']); if (ov('jc')) items.push(['EMA 34 / 55 / 89', 'var(--warn)', 'line']); if (ov('sma')) items.push(['SMA 50 / 200', 'var(--ink-2)', 'line']);
     if (ov('walls') && D().has_walls) items.push(['Call Wall', 'var(--good)', 'line'], ['Put Wall', 'var(--crit)', 'line'], ['Zero Gamma', 'var(--warn)', 'line']);
+    if (ov('gp') && D().has_walls) items.push(['call gamma × OI by strike', 'var(--good)'], ['put gamma × OI by strike', 'var(--crit)']); if (ov('vp')) items.push(['volume profile · POC', 'var(--warn)', 'line']);
     if (ov('vw') || ov('vwy')) items.push(['anchored VWAP', '#8E44AD', 'line']); if (ov('tenx')) items.push(['10x green / yellow / red bar', 'var(--warn)'], ['conviction dot', 'var(--h-cyan)', 'circ']);
     items.push(['tier 3', 'var(--dot-3)', 'circ'], ['tier 2', 'var(--dot-2)', 'circ'], ['tier 1', 'var(--dot-1)', 'circ'], ['tier 0 · fired', 'var(--dot-0)', 'circ'], ['fill at the 21 EMA', 'var(--accent)', 'circ']);
     $('#legend').innerHTML = items.map(([s, c, t]) => '<span><i class="' + (t || '') + '" style="background:' + c + '"></i>' + s + '</span>').join('');

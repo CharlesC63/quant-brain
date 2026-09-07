@@ -76,3 +76,20 @@ def walls(names: list[str]) -> pd.DataFrame:
     rg = pd.read_parquet(ROOT / "lake/s2/s2_gamma_regime_v2.parquet", columns=["ticker", "trade_date", "zero_gamma", "regime", "dist_zg_pct"])
     rg["trade_date"] = pd.to_datetime(rg.trade_date); rg = rg[rg.ticker.isin(names)]
     return w.merge(rg, on=["ticker", "trade_date"], how="outer").rename(columns={"zero_gamma": "zg", "regime": "gr"})
+
+
+def gamma_profile(names: list[str], top: int = 12, band: float = 0.12) -> dict:
+    """Per (ticker, date): the strikes with the largest call gamma x OI and the largest put gamma x OI within +/- band of spot,
+    as [strike, call_goi, put_goi] rows (gamma x OI in thousands). The TRACE-like side profile drawn on the replay at the current bar.
+    Source: lake/s2/gex_strikes.parquet (S2 v2 producer); spot = that day's close from the S2 regime table, else the panel close."""
+    import pyarrow.parquet as pq
+    gx = pq.read_table(str(ROOT / "lake/s2/gex_strikes.parquet"), columns=["ticker", "trade_date", "strike", "call_goi", "put_goi"], filters=[("ticker", "in", names)]).to_pandas()
+    gx["trade_date"] = pd.to_datetime(gx.trade_date)
+    rg = pd.read_parquet(ROOT / "lake/s2/s2_gamma_regime_v2.parquet", columns=["ticker", "trade_date", "spot"]); rg["trade_date"] = pd.to_datetime(rg.trade_date)
+    gx = gx.merge(rg, on=["ticker", "trade_date"], how="left")
+    gx = gx[gx.spot.notna() & (gx.strike >= gx.spot * (1 - band)) & (gx.strike <= gx.spot * (1 + band))]
+    out = {}
+    for (tk, d), g in gx.groupby(["ticker", "trade_date"]):
+        keep = pd.concat([g.nlargest(top, "call_goi"), g.nlargest(top, "put_goi")]).drop_duplicates("strike").sort_values("strike")
+        out[(tk, d)] = [[round(float(r.strike), 2), round(float(r.call_goi) / 1000, 1), round(float(r.put_goi) / 1000, 1)] for r in keep.itertuples()]
+    return out

@@ -12,7 +12,7 @@ ev = pd.read_parquet(ROOT / "lake/s12/s12_entries.parquet"); ev = ev[ev.ticker.i
 panel = pq.read_table(str(ROOT / "lake/s1_panel_v1/panel.parquet"), filters=[("ticker", "in", NAMES)]).to_pandas(); panel["trade_date"] = pd.to_datetime(panel.trade_date)
 adj = pd.concat([split_adjust(g.sort_values("trade_date")) for _, g in panel.groupby("ticker")], ignore_index=True)
 ind = pd.concat([RI.per_ticker(g) for _, g in adj.groupby("ticker")], ignore_index=True)
-pf = RI.ports_frame(adj); wl = RI.walls(WALL_NAMES)
+pf = RI.ports_frame(adj); wl = RI.walls(WALL_NAMES); gp = RI.gamma_profile(WALL_NAMES)
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()[:16]
 R = lambda v, d=2: None if pd.isna(v) else round(float(v), d)
 MAP = {  # json key: (frame, column, decimals)
@@ -52,6 +52,7 @@ for tk in NAMES:
             if fr == "i": row[k] = R(i_.at[i, col], dec)
             elif fr == "p": row[k] = R(p_.at[i, col], dec)
             elif w_ is not None and d in w_.index: row[k] = R(w_.at[d, col], dec)
+        if tk in WALL_NAMES and (tk, d) in gp: row["gp"] = gp[(tk, d)]
         bars.append({k: v for k, v in row.items() if v is not None or k in ("tier", "hist", "ema")})
     fills = []
     for i in idx[g.fill.values[idx]]:
