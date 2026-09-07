@@ -6,3 +6,6 @@ _to_delete/
 _to_delete_*.zip
 msg.txt
 *.log
+
+# per-bet tables and cell matrices of the exit-surface runs are rebuilt by the study code (deterministic, hashes in RESULTS); the JSON/CSV summaries are tracked
+research/S12-early-squeeze-entry/out/*.parquet
