@@ -116,6 +116,17 @@ mkdir -p "$L/s11"
 [ -f "$L/s11/s11_survey_quotes.parquet" ] || "$PY" research/S11-pre-earnings-straddle/code/s11_reach.py download --out "$L/s11/s11_survey_quotes.parquet"
 echo "   recorded 2026-09-06: events 61735 (cffe87c9eae1b470), survey quotes 310296 rows (b9746e2d714c4bdb)"
 
-echo "== 8/8 S4 daily table is small and lives in the repo (research/S4-regime-classifier/data/)."
+echo "== 8/9 S12 early-entry table (operator rule, split-adjusted; no outcome column)"
+mkdir -p "$L/s12"
+[ -f "$L/s12/s12_entries.parquet" ] || "$PY" research/S12-early-squeeze-entry/code/s12_entry.py build --panel "$L/s1_panel_v1/panel.parquet" --rank research/S1-surface-compression/code/strikes_rank_2016_2026.parquet --out "$L/s12/s12_entries.parquet"
+echo "   recorded 2026-09-06: fills_total 77756, fires_total 120013, split_bars_adjusted 489, gap_bars_excluded 264; entries sha256 f82e9396ac53dcb5, code 6bed149b56b96575"
+
+echo "== 9/9 Dashboard datasets: CBOE index mirror (VIX, VIX3M, VVIX, SKEW) and the macro/breadth daily table"
+mkdir -p "$L/cboe_index" "$L/macro"
+aws s3 sync s3://optionsrr-703-research-569016464204/mirrors/cboe_index/ "$L/cboe_index/" --profile optionsrr --exclude "*" --include "*.parquet" --only-show-errors
+[ -f "$L/macro/macro_daily.parquet" ] || "$PY" docs/dashboard/build_macro.py
+echo "   recorded 2026-09-07: 439 CBOE files; macro_daily 2554 rows 2016-07-05 -> 2026-07-16 (LAKE_ACCESS 'Dashboard datasets')"
+
+echo "== S4 daily table is small and lives in the repo (research/S4-regime-classifier/data/)."
 echo "Done. Local lake:"; du -sh "$L"/*
 echo "Re-running a study: see the docstring at the top of each research/*/code/*.py. Never open a holdout without a ledger row."
