@@ -71,8 +71,8 @@ def benchmarks(r: pd.DataFrame) -> dict:
             "session": {"mean_bp": float(idd.mean() * 1e4), "sr_ann": ann_sr(idd), "total_log": float(idd.sum())}, "overnight_raw": {"mean_bp": float(on.mean() * 1e4), "sr_ann": ann_sr(on), "total_log": float(on.sum())},
             "var_share_overnight": float(on.var() / max(cc[~np.isnan(cc)].var(), 1e-18))}
 
-def run(features: Path, arm: str, block: str, out_dir: Path, rung: float, frozen_c: dict | None) -> dict:
-    s = series(load(features)); res = {"arm": arm, "block": block, "rung_bp": rung, "window": WINDOW, "cap": CAP, "etfs": {}}
+def run(features: Path, arm: str, block: str, out_dir: Path, rung: float, frozen_c: dict | None, primary: str = PRIMARY) -> dict:
+    s = series(load(features)); res = {"arm": arm, "block": block, "rung_bp": rung, "window": WINDOW, "cap": CAP, "primary": primary, "etfs": {}}
     for t in ETFS:
         r = block_rows(s[s.ticker == t], block); e = {"benchmarks": benchmarks(r)}
         if arm == "A1":
@@ -96,15 +96,19 @@ def run(features: Path, arm: str, block: str, out_dir: Path, rung: float, frozen
             e["mm_alpha"] = {"alpha_bp_per_night": alpha * 1e4, "beta": beta, **dict(zip(("lo", "hi", "p"), month_block_boot(alpha_fn, r)))}
             e["h2"] = bool(head["mean_bp"] > 0 and e["sr_diff_managed_minus_plain"]["point"] > 0 and e["sr_diff_managed_minus_plain"]["lo"] > 0)
         res["etfs"][t] = e; print(t, arm, block, json.dumps({k: (round(v, 3) if isinstance(v, float) else v) for k, v in head.items() if k in ("n_nights", "mean_bp", "raw_mean_bp", "sr_ann", "years_pos", "t_month", "max_dd", "mean_w")}), "bh SR", round(e["benchmarks"]["buy_hold"]["sr_ann"], 3), "session bp", round(e["benchmarks"]["session"]["mean_bp"], 2), flush=True)
-    p = res["etfs"][PRIMARY]; head = p["rungs"][str(rung)]
-    # index-hold family: S14's T10 (the same SPY series, read against the wrong benchmark), A1, A2 — per-night Sharpes of the same quantity; N = 3 after the train arms
-    prior = [p["benchmarks"]["overnight_raw"]["sr_ann"] / np.sqrt(252.0)]; own = head["sr_per_night"]; srs = np.array(prior + [own] + ([res["etfs"][PRIMARY]["plain_same_days"]["sr_per_night"]] if arm == "A2" else []))
+    p = res["etfs"][primary]; head = p["rungs"][str(rung)]
+    # deflation. SPY primary (the registration): index-hold family N = 3 — S14's T10, A1, A2 on the same SPY quantity. Any other primary (Amendment 1: a
+    # selection among the three ETFs after S16's train run): N = 3 with V from the THREE ETFs' per-night Sharpes at the headline — the selection null.
+    if primary == PRIMARY: prior = [p["benchmarks"]["overnight_raw"]["sr_ann"] / np.sqrt(252.0)]; own = head["sr_per_night"]; srs = np.array(prior + [own] + ([res["etfs"][PRIMARY]["plain_same_days"]["sr_per_night"]] if arm == "A2" else []))
+    else: own = head["sr_per_night"]; srs = np.array([res["etfs"][t]["rungs"][str(rung)]["sr_per_night"] for t in ETFS])
     N = 3; g = 0.5772156649; V = float(np.var(srs, ddof=1)); sr_star = np.sqrt(V) * ((1 - g) * norm.ppf(1 - 1 / N) + g * norm.ppf(1 - 1 / (N * np.e)))
     den = np.sqrt(max(1e-12, 1 - head["skew"] * own + (head["kurt"] - 1) / 4 * own ** 2)); n = head["n_nights"]
-    res["dsr"] = {"family": "index hold", "N": N, "trial_srs_per_night": srs.tolist(), "sr_star_per_night": float(sr_star), "dsr": float(norm.cdf((own - sr_star) * np.sqrt(n - 1) / den)), "psr0": float(norm.cdf(own * np.sqrt(n - 1) / den))}
-    res["verdict"] = (f"H1 {'holds' if p.get('h1') else 'fails'} on {PRIMARY} (H1a {p.get('h1a')}, H1b {p.get('h1b')})" if arm == "A1" else f"H2 {'holds' if p.get('h2') else 'fails'} on {PRIMARY}") + f"; DSR {res['dsr']['dsr']:.3f}"
+    res["dsr"] = {"family": "index hold", "N": N, "form": "registration (T10, A1, A2)" if primary == PRIMARY else "selection among the three ETFs (Amendment 1)", "trial_srs_per_night": srs.tolist(), "sr_star_per_night": float(sr_star), "dsr": float(norm.cdf((own - sr_star) * np.sqrt(n - 1) / den)), "psr0": float(norm.cdf(own * np.sqrt(n - 1) / den))}
+    # DG-11 form of the gate (Amendment 1): mean > 0, month and week intervals excluding zero, >= 70 % of years (>= 2 of 3 on validation), no t floor; H1b / the Sharpe difference reported
+    yrs_ok = head["years_pos_share"] >= (2 / 3 - 1e-9 if block == "valid" else 0.7); p["dg11_gate"] = bool(head["mean_bp"] > 0 and head["excl0_month_week"] and yrs_ok)
+    res["verdict"] = (f"H1 {'holds' if p.get('h1') else 'fails'} on {primary} (H1a {p.get('h1a')}, H1b {p.get('h1b')})" if arm == "A1" else f"H2 {'holds' if p.get('h2') else 'fails'} on {primary}") + f"; DG-11 gate {'holds' if p['dg11_gate'] else 'fails'}; DSR {res['dsr']['dsr']:.3f} ({res['dsr']['form']})"
     if arm == "A2": res["frozen_c"] = {t: res["etfs"][t]["c"] for t in ETFS}
-    out_dir.mkdir(parents=True, exist_ok=True); stem = f"s16_{arm}_{block}"; (out_dir / f"{stem}.json").write_text(json.dumps(res, indent=1, default=float)); print(res["verdict"]); return res
+    out_dir.mkdir(parents=True, exist_ok=True); stem = f"s16_{arm}_{block}" + ("" if primary == PRIMARY else f"_{primary}"); (out_dir / f"{stem}.json").write_text(json.dumps(res, indent=1, default=float)); print(res["verdict"]); return res
 
 def rates(features: Path, block: str) -> None:
     s = series(load(features))
@@ -141,11 +145,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True); sub.add_parser("test-spec")
     for name in ("rates", "run", "truncate-test"):
         r = sub.add_parser(name); r.add_argument("--features", type=Path, default=ROOT / "lake/features/features_daily.parquet"); r.add_argument("--block", default="train"); r.add_argument("--arm", choices=("A1", "A2"), default="A1")
-        r.add_argument("--out-dir", type=Path, default=ROOT / "research/S16-overnight-index-hold/out"); r.add_argument("--rung", type=float, default=HEADLINE); r.add_argument("--frozen-c", type=str, default=None); r.add_argument("--i-have-a-ledger-row", action="store_true")
+        r.add_argument("--out-dir", type=Path, default=ROOT / "research/S16-overnight-index-hold/out"); r.add_argument("--rung", type=float, default=HEADLINE); r.add_argument("--frozen-c", type=str, default=None); r.add_argument("--primary", choices=tuple(ETFS), default=PRIMARY); r.add_argument("--i-have-a-ledger-row", action="store_true")
     a = ap.parse_args()
     if a.cmd == "test-spec": test_spec(); sys.exit(0)
     if a.cmd == "truncate-test": truncate_test(a.features)
     if a.block == "holdout": sys.exit("refused: the holdout is opened once, by the operator, with its own ledger row")
     if a.cmd == "rates": rates(a.features, a.block); sys.exit(0)
     if not a.i_have_a_ledger_row: sys.exit("refused: write the ledger row first (--i-have-a-ledger-row)")
-    run(a.features, a.arm, a.block, a.out_dir, a.rung, json.loads(a.frozen_c) if a.frozen_c else None)
+    run(a.features, a.arm, a.block, a.out_dir, a.rung, json.loads(a.frozen_c) if a.frozen_c else None, a.primary)
