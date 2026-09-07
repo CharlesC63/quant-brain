@@ -54,6 +54,7 @@ def per_ticker(g: pd.DataFrame) -> pd.DataFrame:
     yr = g.trade_date.dt.year; out["vwy"] = (hlc3 * v).groupby(yr).cumsum() / v.groupby(yr).cumsum()   # calendar-year anchor (chart convention)
     for col in ("atm_iv_30d", "atm_iv_60d", "atm_iv_90d", "hv_20d", "hv_60d", "hv_20d_yz", "hv_60d_yz", "idio_vol_21d", "correl_spy_252d", "dollar_vol_pctile_21d", "iv_pctile_1y", "term_slope_30_90", "skew_30d", "rr25_30d", "smile_curv_30d", "iv_rv_gap_30d", "vol_of_vol_30d", "vol_spread_30d", "implied_event_move", "event_kink_days", "net_gamma_oi", "d_oi_net_1d", "borrow_30d", "n_expiries_used_30d", "atm_support_30d"):
         if col in g: out[col] = g[col].values
+    out = pd.concat([out, raf_display(g, adx), weekly_display(g)], axis=1)
     for col in ("net_gamma_oi", "d_oi_net_1d"):   # LAKE_ACCESS schema note: overflow garbage (e.g. -1.29e36) — filter |x| > 1e6 before use
         if col in out: out.loc[out[col].abs() > 1e6, col] = np.nan
     return out
@@ -95,3 +96,50 @@ def gamma_profile(names: list[str], top: int = 12, band: float = 0.12) -> dict:
         keep = pd.concat([g.nlargest(top, "call_goi"), g.nlargest(top, "put_goi")]).drop_duplicates("strike").sort_values("strike")
         out[(tk, d)] = [[round(float(r.strike), 2), round(float(r.call_goi) / 1000, 1), round(float(r.put_goi) / 1000, 1)] for r in keep.itertuples()]
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Display-faithful series for the panes the operator compares with thinkorswim (2026-09-07 review)
+# ---------------------------------------------------------------------------------------------------------------------
+def _linreg_last(x: pd.Series, n: int) -> pd.Series:
+    idx = np.arange(n); xm = idx.mean(); den = ((idx - xm) ** 2).sum()
+    def f(w):
+        ym = w.mean(); sl = ((idx - xm) * (w - ym)).sum() / den
+        return ym + sl * (n - 1 - xm)
+    return x.rolling(n, min_periods=n).apply(f, raw=True)
+
+def _tema(x: pd.Series, n: int) -> pd.Series:
+    e1 = ema(x, n); e2 = ema(e1, n); e3 = ema(e2, n); return 3 * e1 - 3 * e2 + e3
+
+def raf_display(g: pd.DataFrame, adx: pd.Series) -> pd.DataFrame:
+    """ready-aim-fire.md s3.1, s3.4, s4: the three normalised stochastics, the k1/k2 cross-line events in the 'correct' regime,
+    the Pro trend state (TEMA28 displaced 14 bars +/- 0.5 ATR(10)) and the ADX up-turn thrust flag."""
+    h, l, c = g.high, g.low, g.close; ks = {}
+    for name, (K, s_) in {"k1": (5, 3), "k2": (8, 5), "k3": (17, 5)}.items():
+        lo, hi = l.rolling(K).min(), h.rolling(K).max(); rng = (hi - lo).replace(0, np.nan)
+        fk = (100 * (c - lo) / rng).ffill(); fullk = fk.ewm(span=s_, adjust=False).mean()
+        ks[name] = (fullk.clip(-100, 100) - 50) / 50.01
+    k1, k2 = ks["k1"], ks["k2"]; k1p, k2p = k1.shift(1), k2.shift(1)
+    cross = ((k2 > 0) & (k1 <= k2) & (k1p > k2p)) | ((k2 < 0) & (k1 >= k2) & (k1p < k2p))
+    tavg = _tema(c, 28); savg = tavg.shift(14); band = 0.5 * wilder(_tr(g), 10)
+    trend = pd.Series(np.where(l > savg + band, 1, np.where(h < savg - band, -1, 0)), index=g.index).astype(float); trend[savg.isna() | band.isna()] = np.nan
+    thrust = (adx > adx.shift(1)) & (adx.shift(1) <= adx.shift(2))
+    return pd.DataFrame({"rafx": cross.astype(float), "raft": trend, "rafth": thrust.astype(float).where(adx.notna())}, index=g.index)
+
+def weekly_display(g: pd.DataFrame) -> pd.DataFrame:
+    """Weekly Squeeze Ultra (squeeze-ultra.md s3 on weekly bars, L = 21) and True Momentum (true-momentum.md s3.1, Day -> Week,
+    L1 = L2 = 21) as the chart DISPLAYS them (s5 aggregation semantics): a completed week's final value on every day of that week,
+    the developing value on the current, incomplete week. The research ports (c4/c5) use completed weeks only; this is display."""
+    d = g.trade_date; wk = d + pd.to_timedelta(4 - d.dt.weekday, unit="D")
+    w = g.groupby(wk.values, sort=True).agg(open=("open", "first"), high=("high", "max"), low=("low", "min"), close=("close", "last"))
+    o, h, l, c = w.open, w.high, w.low, w.close; tr = pd.concat([h - l, (h - c.shift(1)).abs(), (l - c.shift(1)).abs()], axis=1).max(axis=1)
+    e21 = c.ewm(span=21, adjust=False).mean(); bb = e21 + 2 * c.rolling(21).std(ddof=0); sh = tr.ewm(span=21, adjust=False).mean(); sma = c.rolling(21).mean()
+    dd = [bb - (sma + k * sh) for k in (1.0, 1.5, 2.0)]
+    tier = pd.Series(np.select([dd[0] <= 0, dd[1] <= 0, dd[2] <= 0], [3, 2, 1], default=0), index=w.index).astype(float); tier[bb.isna() | sh.isna() | sma.isna()] = np.nan
+    hist = _linreg_last(c - ((h.rolling(21).max() + l.rolling(21).min()) / 2 + e21) / 2, 21)
+    tm, sig = c3.tm_sig_from_closes(c.values.astype(float))
+    wf = pd.DataFrame({"whv": hist, "whp": hist.shift(1), "wtd": tier, "wtm": tm, "wsig": sig}, index=w.index)
+    wf["wtmp"], wf["wsigp"] = wf.wtm.shift(1), wf.wsig.shift(1)
+    m = wf.reindex(wk.values); m.index = g.index
+    return m
+

@@ -29,6 +29,7 @@ MAP = {  # json key: (frame, column, decimals)
     "hd": ("p", "c4_hilo_slowd", 2), "ht": ("p", "c4_hilo_thrust", 0), "b3b": ("p", "c3_b3_bull", 0), "b3r": ("p", "c3_b3_bear", 0), "b3s": ("p", "c3_b3_score", 0), "b3t": ("p", "c3_b3_trend_lbl", 0), "b3st": ("p", "c3_b3_structure_lbl", 0), "b3m": ("p", "c3_b3_momentum_lbl", 0),
     "tms": ("p", "c3_tms_total", 0), "wt": ("p", "c5_w_tier", 0), "wh": ("p", "c5_w_hist_state", 0), "wib": ("p", "c5_w_ideal_bull", 0), "wibr": ("p", "c5_w_ideal_bear", 0),
     "srp": ("p", "c5_sr_sumP", 0), "srn": ("p", "c5_sr_sumN", 0), "trp": ("p", "c5_tr_sumP", 0), "trn": ("p", "c5_tr_sumN", 0), "cg": ("p", "c2_cloud_green", 0),
+    "rafx": ("i", "rafx", 0), "raft": ("i", "raft", 0), "rafth": ("i", "rafth", 0), "whv": ("i", "whv", 3), "whp": ("i", "whp", 3), "wtd": ("i", "wtd", 0), "wtm": ("i", "wtm", 2), "wsig": ("i", "wsig", 2), "wtmp": ("i", "wtmp", 2), "wsigp": ("i", "wsigp", 2),
     "cw": ("w", "cw", 2), "pw": ("w", "pw", 2), "zg": ("w", "zg", 2), "gr": ("w", "gr", 0), "gex": ("w", "gexsum", 0),
 }
 out = {"meta": {"tickers": NAMES, "wall_names": WALL_NAMES, "window": [START, str(ev.trade_date.max().date())], "L": L, "stop_atr": STOP_ATR, "min_dots": 3,
