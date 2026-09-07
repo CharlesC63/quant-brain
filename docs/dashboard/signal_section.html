@@ -1,0 +1,48 @@
+<section class="panel" id="signal">
+  <div class="head"><h2>Signal research tools</h2><p class="lede">The pictures the textbooks in the library use to look at a signal before, during and after a test. Nothing here is a new measurement: the feature pictures use no outcome, and the outcome pictures are copied from closed studies' own files. Sources are named on each chart.</p></div>
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="chart" style="grid-column:1 / -1">
+      <div class="ct"><h3>Correlation matrix of the indicator features at the desk's entry bars</h3><span class="sub" id="fcorrSub"></span>
+        <div class="seg" role="group" aria-label="Matrix" style="margin-left:auto"><button type="button" data-fc="raw" aria-pressed="true">Raw</button><button type="button" data-fc="denoised" aria-pressed="false">Denoised (Marčenko–Pastur)</button><button type="button" data-fc="detoned" aria-pressed="false">Detoned (market component removed)</button></div></div>
+      <div class="grid" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:12px">
+        <div id="fcorr"></div>
+        <div><div id="fcorrEig"></div><p class="prose" style="font-size:12px;margin-top:6px">Spearman correlation of every S9-ported indicator state (the same code as the replay's "What the program sees") on the bars where your rule fills, ordered by hierarchical clustering on the distance √(½(1−ρ)) (MLAM ch. 4). Denoising fits the Marčenko–Pastur density to the eigenvalue spectrum and replaces the noise eigenvalues by their mean; detoning removes the first eigenvector (MLAM ch. 2). Blocks of high correlation are one signal wearing several names — the reason S9 tests clusters, not indicators (AFML ch. 8). Hover a cell.</p></div>
+      </div>
+    </div>
+    <div class="chart">
+      <div class="ct"><h3>Macro correlation matrix of daily changes</h3><span class="sub">from the Macro regime series above · window selectable</span><div class="seg" role="group" style="margin-left:auto"><button type="button" data-mw="252" aria-pressed="true">1 year</button><button type="button" data-mw="756" aria-pressed="false">3 years</button><button type="button" data-mw="0" aria-pressed="false">all</button></div></div>
+      <div id="mcorr"></div>
+      <p class="prose" style="font-size:12px;margin-top:6px">Pearson correlation of daily log changes (levels for breadth). A first pass only: correlation sees linear codependence; MLAM ch. 3 prefers variation of information for feature screening.</p>
+    </div>
+    <div class="chart">
+      <div class="ct"><h3>Feature importance against the permutation null · S9, direction arm</h3><span class="sub" id="s9Sub"></span></div>
+      <div id="s9mda"></div>
+      <p class="prose" style="font-size:12px;margin-top:6px">Clustered mean-decrease-accuracy on purged folds (AFML ch. 8, "backtesting is not a research tool; feature importance is"). Bars are the eight clusters' MDA; the lines are the 50 / 90 / 95 / 99th percentiles of the <em>maximum</em> cluster MDA when labels are shuffled within date. Nothing clears the null.</p>
+    </div>
+    <div class="chart">
+      <div class="ct"><h3>Parameter surface, read as a plateau · S10</h3><span class="sub">expansion score vs the same-day universe · (L, n<sub>BB</sub>) × k<sub>out</sub> · taught cell outlined</span></div>
+      <div id="s10heat"></div>
+      <p class="prose" style="font-size:12px;margin-top:6px">Pardo's rule: select the hilltop, never the spike; the batch mean minus one SD must be positive. Every cell here is negative, so there is no hill to select. Hover a cell for its month-clustered interval.</p>
+    </div>
+    <div class="chart">
+      <div class="ct"><h3>Outcome distribution with clustered intervals · S1b-v2 F1, train</h3><span class="sub" id="s1bSub"></span></div>
+      <div id="s1bhist"></div>
+      <p class="prose" style="font-size:12px;margin-top:6px">Aronson ch. 4–6: a backtest statistic is a sample from a sampling distribution; the interval must respect the dependence in the data. Four intervals for the same median: iid (too narrow) and clustered by entry date, ISO week and month (template item i).</p>
+    </div>
+    <div class="chart">
+      <div class="ct"><h3>Maximum favourable vs adverse excursion · S1b-v2 bull fires, 10 bars</h3><span class="sub">ATR14 units from the next open · 2,500 sampled events</span></div>
+      <div id="s1bmfe"></div>
+      <p class="prose" style="font-size:12px;margin-top:6px">The exit-ladder study (S3 §4) reads MFE/MAE before any grid: points above the diagonal ran further in favour than against. The +1.5 / −1 barrier is drawn.</p>
+    </div>
+    <div class="chart">
+      <div class="ct"><h3>Autocorrelation of daily returns and squared returns</h3><span class="sub">Tsay ch. 2–3 · Ljung–Box band ±1.96/√T · last five years</span><div class="seg" role="group" style="margin-left:auto" id="statSel"></div></div>
+      <div id="acf"></div>
+      <p class="prose" style="font-size:12px;margin-top:6px">Returns show little serial correlation; squared returns do (the ARCH effect Tsay's McLeod–Li test detects), which is why volatility, not direction, is the forecastable object.</p>
+    </div>
+    <div class="chart">
+      <div class="ct"><h3>Is there anything to mean-revert to? Half-life and Hurst, rolling 252 days</h3><span class="sub">Chan 2013 ch. 2 · half-life of (close − EMA 21) from the ADF λ · Hurst of log price (0.5 = random walk)</span></div>
+      <div id="stat"></div>
+      <p class="prose" style="font-size:12px;margin-top:6px">Chan runs these before any backtest: a short half-life with λ &lt; 0 says the 21-EMA pullback has something to revert to; Hurst below 0.5 says mean reversion, above says momentum. The Simpler "21 EMA launching pad" is exactly such a claim with no λ attached (Chan notes, Disagreements).</p>
+    </div>
+  </div>
+</section>
