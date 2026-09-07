@@ -85,7 +85,7 @@ main{max-width:1320px;margin:0 auto;padding:16px 18px 40px;display:grid;grid-tem
 </style>
 
 <div class="top"><div class="top-in">
-  <div class="brand">Squeeze Fire Replay <small>the daily fire study, bar by bar · train + validation 2019–2024</small></div>
+  <div class="brand">Squeeze Fire Replay <small>the daily fire study, bar by bar · train + validation 2019–2024 · <span style="color:var(--warn)">fire-trigger trade, not the desk's entry — see the review note</span></small></div>
   <div class="ctrl">
     <label class="eyebrow" for="tk">Name</label><select id="tk"></select>
     <label class="eyebrow" for="spd">Speed</label><select id="spd"><option value="600">slow</option><option value="250" selected>normal</option><option value="80">fast</option></select>
@@ -99,11 +99,17 @@ main{max-width:1320px;margin:0 auto;padding:16px 18px 40px;display:grid;grid-tem
 </div></div>
 
 <main>
+  <div class="panel strip" id="review" style="border-left:4px solid var(--warn);background:var(--warn-soft)">
+    <div class="eyebrow" style="color:var(--warn)">Operator review · 2026-09-06 · three corrections, page to be rebuilt</div>
+    <p class="prose" style="margin:4px 0 0;max-width:none;color:var(--ink)"><b>1. Wrong trade for the desk.</b> Every trade replayed here is the study's <em>fire trigger</em>: entry at the next open after the dot turns green, target and stop measured from that entry. The desk's taught trade is entered <em>during</em> the compression — the ideal arrow in tier-2 squeeze, buying the pullback into the 8/13/21 EMA zone — with targets at 1.5 and 2.5 ATR <em>from the 21 EMA</em> and an exit on the histogram's colour change (Multi-Squeeze Pro class §3–4; Squeeze Ultra course notes §A). That trade is unmeasured; the study's result (P(target first) 0.35 = the any-day control) covers the trigger only.
+    <br><b>2. Keltner lines.</b> The channels drawn are the dot logic's — SMA(21) midline with an EMA(21) true range — because that is the form that reproduces the chart's dots (44 of 44 confirmed fire dates in 2025; an EMA midline keeps 16 and adds 28 the chart does not show). The EMA Keltner the desk sees is the course's price-pane <code>KeltnerChannels(1.5, 21, EMA)</code>, the target ladder, which is not drawn here.
+    <br><b>3. Splits.</b> Bars are unadjusted. AAPL 2020-08-31, NVDA 2021-07-20 and 2024-06-10, TSLA 2020-08-31 and 2022-08-25 each corrupt the bands for up to ~80 bars through the true-range smoothing: two fires shown are artifacts (NVDA 2021-10-04, TSLA 2022-08-25) and twelve real fires are missing (AAPL 4, NVDA 4, TSLA 4). Across the whole study 0.67% of fires are artifacts — too few to move the headline, recorded, not re-cut.</p>
+  </div>
   <div class="panel chartwrap">
     <div id="chart"></div>
     <div class="legend">
       <span><i style="background:var(--up)"></i>up bar</span><span><i style="background:var(--down)"></i>down bar</span>
-      <span><i class="line" style="background:var(--band-bb)"></i>Bollinger ±2σ (EMA basis)</span><span><i class="line" style="background:var(--band-k1)"></i>Keltner 1.0</span><span><i class="line" style="background:var(--band-k15)"></i>Keltner 1.5</span><span><i class="line" style="background:var(--band-k2)"></i>Keltner 2.0</span>
+      <span><i class="line" style="background:var(--band-bb)"></i>Bollinger ±2σ (EMA basis)</span><span><i class="line" style="background:var(--band-k1)"></i>Keltner 1.0</span><span><i class="line" style="background:var(--band-k15)"></i>Keltner 1.5</span><span><i class="line" style="background:var(--band-k2)"></i>Keltner 2.0 <em style="color:var(--muted)">(dot-logic channels: SMA(21) midline — not the course's EMA price-pane channel)</em></span>
       <span><i class="circ" style="background:var(--dot-3)"></i>tier 3 high</span><span><i class="circ" style="background:var(--dot-2)"></i>tier 2 mid</span><span><i class="circ" style="background:var(--dot-1)"></i>tier 1 low</span><span><i class="circ" style="background:var(--dot-0)"></i>tier 0 · fired</span>
       <span><i style="background:var(--h-cyan)"></i>hist rising ≥ 0</span><span><i style="background:var(--h-blue)"></i>falling ≥ 0</span><span><i style="background:var(--h-yellow)"></i>rising &lt; 0</span><span><i style="background:var(--h-red)"></i>falling &lt; 0</span>
       <span><i class="line" style="background:var(--good)"></i>target +1.5 ATR</span><span><i class="line" style="background:var(--crit)"></i>stop −1 ATR</span>
