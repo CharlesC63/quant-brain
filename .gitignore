@@ -9,3 +9,6 @@ msg.txt
 
 # per-bet tables and cell matrices of the exit-surface runs are rebuilt by the study code (deterministic, hashes in RESULTS); the JSON/CSV summaries are tracked
 research/S12-early-squeeze-entry/out/*.parquet
+
+# S15 per-bet table (reproducible from the study code; the JSON and splits CSV are tracked)
+research/S15-post-earnings-short/out/*.parquet

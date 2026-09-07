@@ -1,0 +1,7 @@
+# S16 trial ledger (append-only)
+| # | date | what | block | cid |
+|---|---|---|---|---|
+
+**Convention:** arm × block. **Family: index hold, 1 at registration (S14's T10; 2026-09-07).** Rows are written before the run with the input and code hashes.
+| 1 | 2026-09-07 | **A1 · plain overnight hold on train** (HYPOTHESIS §2; SPY primary, QQQ / IWM beside; rungs 0 / **0.5** / 1.0 bp per side): 1,381 nights per ETF; `truncate-test` PASS. Inputs: features `0e71599facfe1f38`; code `s16_overnight.py 9ed2c42d2d025084` (test-spec 8/8, 3 negative) + `s12_exits.py f17b611848618fa5`. | train | index hold 2 |
+| 2 | 2026-09-07 | **A2 · vol-managed overnight hold on train** (HYPOTHESIS §2; window 21, cap 1.5, c solved on train and frozen): same inputs and code. | train | index hold 3 |
