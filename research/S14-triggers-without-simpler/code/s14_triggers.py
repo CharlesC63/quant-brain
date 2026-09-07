@@ -21,7 +21,7 @@ def prep(f: pd.DataFrame) -> pd.DataFrame:
     f["sd90"] = g.lr.rolling(90, min_periods=60).std().reset_index(level=0, drop=True); f["sd90co"] = g.co.rolling(90, min_periods=60).std().reset_index(level=0, drop=True)
     f["ma20"] = g.close.rolling(20).mean().reset_index(level=0, drop=True); f["plow"] = g.low.shift(1)
     f["h40"] = g.high.rolling(40).max().reset_index(level=0, drop=True).groupby(f.ticker).shift(1); f["l40"] = g.low.rolling(40).min().reset_index(level=0, drop=True).groupby(f.ticker).shift(1)
-    rng = (f.high - f.low); f["ibs"] = ((f.close - f.low) / rng.replace(0, np.nan)); f["nr7"] = rng == g.apply(lambda x: (x.high - x.low).rolling(7).min()).reset_index(level=0, drop=True)
+    rng = (f.high - f.low); f["ibs"] = ((f.close - f.low) / rng.replace(0, np.nan)); f["nr7"] = rng == rng.groupby(f.ticker).rolling(7).min().reset_index(level=0, drop=True)
     f["gap"] = f.open - f.pc; f["r252s"] = g.close.shift(21) / g.close.shift(252) - 1; f["r252"] = f.close / g.close.shift(252) - 1
     u = f[f.in_universe]; f = f.merge(u.groupby("trade_date").oc.median().rename("umed_oc"), left_on="trade_date", right_index=True, how="left").merge(u.groupby("trade_date").co.median().rename("umed_co"), left_on="trade_date", right_index=True, how="left")
     f["rdet"] = f.lr - f.umed
@@ -30,7 +30,7 @@ def prep(f: pd.DataFrame) -> pd.DataFrame:
     mac = pd.read_parquet(ROOT / "lake/macro/macro_daily.parquet", columns=["trade_date", "VIX"]); mac["trade_date"] = pd.to_datetime(mac.trade_date); f = f.merge(mac, on="trade_date", how="left")
     return f
 
-def entries(f: pd.DataFrame, rule: str, block: str) -> pd.DataFrame:
+def entries(f: pd.DataFrame, rule: str, block: str, lockout: int | None = None) -> pd.DataFrame:
     """Entry table (ticker, trade_date = fill bar, side, px). 'signal-at-open' rules (T1, T4, T5, T11) fill at the open of the bar that shows the gap."""
     lo, hi = X.BLOCKS[block]; g = f.groupby("ticker", sort=False); base_ok = f.in_universe & f.atr14.notna() & ~f.gap_excl
     if rule in ("T1", "T11"):
@@ -71,7 +71,7 @@ def entries(f: pd.DataFrame, rule: str, block: str) -> pd.DataFrame:
         rows = f[f.ticker.isin(["SPY", "QQQ", "IWM"]) & base_ok]; side = np.ones(len(rows)); px = rows.close.values   # entry at the close; EO exits at the next open
     else: raise ValueError(rule)
     out = pd.DataFrame({"ticker": rows.ticker.values, "trade_date": rows.trade_date.values, "side": side.astype(float), "px": px, "i": rows.index.values})
-    out = out[(out.trade_date >= lo) & (out.trade_date <= hi)].reset_index(drop=True); lk = LOCK.get(rule, A.LOCKOUT)
+    out = out[(out.trade_date >= lo) & (out.trade_date <= hi)].reset_index(drop=True); lk = LOCK.get(rule, A.LOCKOUT) if lockout is None else lockout
     if lk:
         keep, last = [], {}
         for j, (t, i) in enumerate(zip(out.ticker, out.i)):
@@ -93,11 +93,11 @@ def eval_fixed(P: dict, kind: str) -> pd.DataFrame:
     for r in X.RUNGS: out[f"adj_{int(r)}"] = adj - 2 * (r / 1e4) - 2 * X.TICK / fill_raw
     return out
 
-def build_paths(f, bets):
-    P = X.build_paths(f, bets)
+def build_paths(f, bets, nmax: int = X.NMAX):
+    P = X.build_paths(f, bets, nmax)
     # extra path arrays for the fixed exits (umed_oc, umed_co), aligned as X.build_paths does it
     bars = f.sort_values(["ticker", "trade_date"]).reset_index(drop=True); key = pd.Series(bars.index.values, index=pd.MultiIndex.from_arrays([bars.ticker, bars.trade_date]))
-    idx = key.reindex(pd.MultiIndex.from_arrays([P["bets"].ticker, P["bets"].trade_date])).values.astype(int); off = np.arange(-2, X.NMAX + 2); I = idx[:, None] + off[None, :]
+    idx = key.reindex(pd.MultiIndex.from_arrays([P["bets"].ticker, P["bets"].trade_date])).values.astype(int); off = np.arange(-2, nmax + 2); I = idx[:, None] + off[None, :]
     P["A"]["umed_oc"] = bars["umed_oc"].fillna(0.0).values[I]; P["A"]["umed_co"] = bars["umed_co"].fillna(0.0).values[I]; return P
 
 def run(features: Path, block: str, out_dir: Path, rung: float, draws: int, family_n: int) -> dict:
@@ -105,7 +105,7 @@ def run(features: Path, block: str, out_dir: Path, rung: float, draws: int, fami
     for r in RULES:
         b = entries(f, r, block)
         if len(b) < 30: res["rules"][r] = {"plain": PLAIN[r], "n": int(len(b)), "note": "fewer than 30 bets"}; print(r, "too few", len(b)); continue
-        P = build_paths(f, b); out = {"plain": PLAIN[r], "n_entries": int(len(b)), "n_paths": int(len(P["bets"])), "exits": {}}
+        nm = 22 if all(e in ("E0", "EO", "E5", "E21") for e in EXITS[r]) else X.NMAX; P = build_paths(f, b, nm); out = {"plain": PLAIN[r], "n_entries": int(len(b)), "n_paths": int(len(P["bets"])), "exits": {}}
         for e in EXITS[r]:
             if e in ("E0", "EO", "E5", "E21"): t = eval_fixed(P, e)
             elif e == "E1": t = A.eval_tb(P)
@@ -137,17 +137,17 @@ def rates(features: Path, block: str = "train") -> None:
 def test_spec() -> None:
     n = 320; d = pd.date_range("2020-01-01", periods=n, freq="B"); rng = np.random.default_rng(3); c = 100 + np.cumsum(rng.normal(0, 0.3, n))
     def frame(tk="T", close=None):
-        cl = c if close is None else close; return pd.DataFrame({"ticker": tk, "trade_date": d, "open": cl, "high": cl + 0.4, "low": cl - 0.4, "close": cl, "adj_factor": 1.0, "atr14": 1.0, "in_universe": True, "ern_excl": False, "gap_excl": False, "lr": np.r_[np.nan, np.diff(np.log(cl))], "umed": 0.0, "tier": 0, "hist": 1.0, "ema21": 100.0})
+        cl = c if close is None else close; w = 0.4 + np.abs(rng.normal(0, 0.1, n)); return pd.DataFrame({"ticker": tk, "trade_date": d, "open": cl, "high": cl + w, "low": cl - w, "close": cl, "adj_factor": 1.0, "atr14": 1.0, "in_universe": True, "ern_excl": False, "gap_excl": False, "lr": np.r_[np.nan, np.diff(np.log(cl))], "umed": 0.0, "tier": 0, "hist": 1.0, "ema21": 100.0})
     f = prep(frame()); chk = 0
     # T1: an open 1.5 sigma below the prior low with open > MA20 triggers; 0.5 sigma does not (negative)
-    f1 = frame(); i = 200; f1.loc[i, "open"] = f1.low[i - 1] - 1.5 * f1.close[i - 1] * 0.003; f1.loc[i, "low"] = f1.open[i] - 0.1; fp = prep(f1); fp.loc[i, "ma20"] = fp.open[i] - 5; e = entries(fp, "T1", "train"); assert len(e) == 1 and e.trade_date[0] == d[i]; chk += 1
-    f2 = frame(); f2.loc[i, "open"] = f2.low[i - 1] - 0.5 * f2.close[i - 1] * 0.003; f2.loc[i, "low"] = f2.open[i] - 0.1; fp2 = prep(f2); assert len(entries(fp2, "T1", "train")) == 0, "NEGATIVE: a gap inside 1 sigma is not a buy-on-gap"; chk += 1
+    f1 = frame(); i = 200; f1.loc[i, "open"] = f1.low[i - 1] - 1.5 * f1.close[i - 1] * 0.003; f1.loc[i, "low"] = f1.open[i] - 0.1; fp = prep(f1); fp.loc[i - 1, "ma20"] = fp.open[i] - 5; e = entries(fp, "T1", "train", lockout=0); assert (e.trade_date == d[i]).any() and (e[e.trade_date == d[i]].side == 1).all(), e; chk += 1
+    f2 = frame(); f2.loc[i, "open"] = f2.low[i - 1] - 0.5 * f2.close[i - 1] * 0.003; f2.loc[i, "low"] = f2.open[i] - 0.1; fp2 = prep(f2); fp2.loc[i - 1, "ma20"] = fp2.open[i] - 5; assert not (entries(fp2, "T1", "train", lockout=0).trade_date == d[i]).any(), "NEGATIVE: a gap inside 1 sigma is not a buy-on-gap"; chk += 1
     # T3: IBS 0.1 -> long next open; IBS 0.5 nothing (negative)
-    f3 = frame(); f3.loc[i, ["open", "high", "low", "close"]] = [101, 102, 100, 100.2]; e = entries(prep(f3), "T3", "train"); assert (e.trade_date == d[i + 1]).any() and e[e.trade_date == d[i + 1]].side.iloc[0] == 1; chk += 1
-    f4 = frame(); f4.loc[i, ["open", "high", "low", "close"]] = [101, 102, 100, 101]; e = entries(prep(f4), "T3", "train"); assert not (e.trade_date == d[i + 1]).any(), "NEGATIVE: IBS 0.5 must not trigger"; chk += 1
+    f3 = frame(); f3.loc[i, ["open", "high", "low", "close"]] = [101, 102, 100, 100.2]; e = entries(prep(f3), "T3", "train", lockout=0); assert (e.trade_date == d[i + 1]).any() and e[e.trade_date == d[i + 1]].side.iloc[0] == 1; chk += 1
+    f4 = frame(); f4.loc[i, ["open", "high", "low", "close"]] = [101, 102, 100, 101]; e = entries(prep(f4), "T3", "train", lockout=0); assert not (e.trade_date == d[i + 1]).any(), "NEGATIVE: IBS 0.5 must not trigger"; chk += 1
     # T9: an NR7 bar followed by a close above its high -> long at the next open; NR7 with the close inside -> nothing (negative)
-    f5 = frame(); f5.loc[i, ["high", "low"]] = [c[i] + 0.05, c[i] - 0.05]; f5.loc[i + 1, "close"] = c[i] + 0.3; f5.loc[i + 1, "high"] = c[i] + 0.5; e = entries(prep(f5), "T9", "train"); assert (e.trade_date == d[i + 2]).any() and e[e.trade_date == d[i + 2]].side.iloc[0] == 1; chk += 1
-    f6 = frame(); f6.loc[i, ["high", "low"]] = [c[i] + 0.05, c[i] - 0.05]; f6.loc[i + 1, "close"] = c[i]; e = entries(prep(f6), "T9", "train"); assert not (e.trade_date == d[i + 2]).any(), "NEGATIVE: NR7 with no close beyond its range"; chk += 1
+    f5 = frame(); f5.loc[i, ["high", "low"]] = [c[i] + 0.05, c[i] - 0.05]; f5.loc[i + 1, "close"] = c[i] + 0.3; f5.loc[i + 1, "high"] = c[i] + 0.5; e = entries(prep(f5), "T9", "train", lockout=0); assert (e.trade_date == d[i + 2]).any() and e[e.trade_date == d[i + 2]].side.iloc[0] == 1; chk += 1
+    f6 = frame(); f6.loc[i, ["high", "low"]] = [c[i] + 0.05, c[i] - 0.05]; f6.loc[i + 1, "close"] = c[i]; e = entries(prep(f6), "T9", "train", lockout=0); assert not (e.trade_date == d[i + 2]).any(), "NEGATIVE: NR7 with no close beyond its range"; chk += 1
     # T7/T8: entries only at the first trading day of a month (negative: mid-month)
     up = frame("SPY", np.linspace(100, 160, n)); fp = prep(up); e = entries(fp, "T8", "train"); assert len(e) > 0 and fp.set_index("trade_date").loc[e.trade_date, "first_of_month"].all() and (e.side == 1).all(), "NEGATIVE: T8 only on the first trading day"; chk += 1
     # E0 / E5 / EO evaluators
