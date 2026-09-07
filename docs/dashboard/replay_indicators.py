@@ -94,7 +94,7 @@ def gamma_profile(names: list[str], top: int = 12, band: float = 0.12) -> dict:
     out = {}
     for (tk, d), g in gx.groupby(["ticker", "trade_date"]):
         keep = pd.concat([g.nlargest(top, "call_goi"), g.nlargest(top, "put_goi")]).drop_duplicates("strike").sort_values("strike")
-        out[(tk, d)] = [[round(float(r.strike), 2), round(float(r.call_goi) / 1000, 1), round(float(r.put_goi) / 1000, 1)] for r in keep.itertuples()]
+        out[(tk, d)] = [[round(float(r.strike), 2), round(float(r.call_goi) / 1000), round(float(r.put_goi) / 1000)] for r in keep.itertuples()]
     return out
 
 
@@ -143,3 +143,29 @@ def weekly_display(g: pd.DataFrame) -> pd.DataFrame:
     m = wf.reindex(wk.values); m.index = g.index
     return m
 
+
+
+def walls_chain(names: list[str]) -> pd.DataFrame:
+    """Daily levels for every replay name from the S12 chain pull (research/S12-early-squeeze-entry/code/s12_chains.py, S2's daily_levels):
+    Call Wall, Put Wall, static-OI Zero Gamma, the sign of net gamma within 2% of spot, expected move from the front-month ATM straddle,
+    put/call OI and volume, chain ATM IV at 7/30/60/90 days, 25-delta skew. For SPY and QQQ the S2 v2 re-priced Zero Gamma and regime
+    override the static values where present."""
+    d = pd.read_parquet(ROOT / "lake/s12_chains/s12_chain_daily.parquet"); d["trade_date"] = pd.to_datetime(d.trade_date); d = d[d.ticker.isin(names)]
+    out = pd.DataFrame({"ticker": d.ticker, "trade_date": d.trade_date, "cw": d.call_wall, "pw": d.put_wall, "zg": d.zero_gamma, "gr": np.sign(d.net_gamma_near), "gexsum": d.net_gamma_oi,
+                        "em": d.get("exp_move_pct"), "emd": d.get("straddle_dte"), "ssp": d.get("straddle_spread_pct"), "pcr": d.put_oi / d.call_oi.replace(0, np.nan), "pcv": d.put_vol / d.call_vol.replace(0, np.nan),
+                        "civ7": d.get("iv_7"), "civ30": d.get("iv_30"), "civ60": d.get("iv_60"), "civ90": d.get("iv_90"), "sk25": d.get("skew25_30"), "spotc": d.spot})
+    rg = pd.read_parquet(ROOT / "lake/s2/s2_gamma_regime_v2.parquet", columns=["ticker", "trade_date", "zero_gamma", "regime"]); rg["trade_date"] = pd.to_datetime(rg.trade_date); rg = rg[rg.ticker.isin(names)]
+    out = out.merge(rg.rename(columns={"zero_gamma": "zg2", "regime": "gr2"}), on=["ticker", "trade_date"], how="left")
+    out["zg"] = out.zg2.where(out.zg2.notna(), out.zg); out["gr"] = out.gr2.where(out.gr2.notna(), out.gr); out["gr_src"] = np.where(out.gr2.notna(), 1, 0)
+    return out.drop(columns=["zg2", "gr2"])
+
+
+def gamma_profile_chain(names: list[str], top: int = 8, band: float = 0.10) -> dict:
+    """TRACE-style profile from the S12 chain pull for every name: the `top` largest call and put gamma x OI strikes within +/- band of spot."""
+    gx = pd.read_parquet(ROOT / "lake/s12_chains/s12_chain_strikes.parquet", columns=["ticker", "trade_date", "strike", "call_goi", "put_goi", "spot"]); gx["trade_date"] = pd.to_datetime(gx.trade_date); gx = gx[gx.ticker.isin(names)]
+    gx = gx[gx.spot.notna() & (gx.strike >= gx.spot * (1 - band)) & (gx.strike <= gx.spot * (1 + band))]
+    out = {}
+    for (tk, d), g in gx.groupby(["ticker", "trade_date"]):
+        keep = pd.concat([g.nlargest(top, "call_goi"), g.nlargest(top, "put_goi")]).drop_duplicates("strike").sort_values("strike")
+        out[(tk, d)] = [[round(float(r.strike), 2), round(float(r.call_goi) / 1000), round(float(r.put_goi) / 1000)] for r in keep.itertuples()]
+    return out

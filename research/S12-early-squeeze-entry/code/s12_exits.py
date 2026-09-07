@@ -152,7 +152,7 @@ def max_of_grid_null(bet_tables: dict, rung: float, draws: int = 500, seed: int 
 
 # ---------------------------------------------------------------------------------------------------------------- run
 def load_bars(entries: Path) -> pd.DataFrame:
-    cols = ["ticker", "trade_date", "open", "high", "low", "close", "ema21", "atr14", "hist", "adj_factor", "tier", "side", "fill", "fill_side", "fill_px", "in_universe", "ern_excl", "gap_excl", "sqz_len"]
+    cols = ["ticker", "trade_date", "open", "high", "low", "close", "ema21", "atr14", "hist", "adj_factor", "tier", "side", "fill", "fill_side", "fill_px", "in_universe", "ern_excl", "gap_excl", "sqz_len", "fire"]
     b = pd.read_parquet(entries, columns=cols); b["trade_date"] = pd.to_datetime(b.trade_date); b = b.sort_values(["ticker", "trade_date"]).reset_index(drop=True)
     b["lr"] = np.log(b.close / b.groupby("ticker").close.shift(1)); um = b[b.in_universe].groupby("trade_date").lr.median().rename("umed"); b = b.merge(um, left_on="trade_date", right_index=True, how="left")
     return b
@@ -174,7 +174,24 @@ def bets_from_entries(b: pd.DataFrame, block: str, kind: str = "entry") -> pd.Da
             last[t] = i; keep.append(i)
         rows = rows.loc[keep]
         return pd.DataFrame({"ticker": rows.ticker.values, "trade_date": rows.trade_date.values, "side": sp[rows.index].values.astype(float), "px": px[rows.index]})
+    if kind == "control_fire":    # the S1b-v2 fire trigger: entry at the open of the bar after the fire, side = histogram sign, 20-bar lockout
+        m = b.fire & b.in_universe & ~b.ern_excl & (b.side != 0) & (b.trade_date >= lo) & (b.trade_date <= hi)
+        rows = b[m]; keep = []; last = {}
+        for i, t in zip(rows.index, rows.ticker):
+            if t in last and (i - last[t]) <= 20: continue
+            last[t] = i; keep.append(i)
+        nxt = b.reindex([i + 1 for i in keep]); same = (nxt.ticker.values == b.ticker.reindex(keep).values)
+        return pd.DataFrame({"ticker": nxt.ticker.values[same], "trade_date": nxt.trade_date.values[same], "side": b.side.reindex(keep).values.astype(float)[same], "px": nxt.open.values[same]})
     raise ValueError(kind)
+
+
+def regime_split(bets: pd.DataFrame, rung: float = HEADLINE) -> dict:
+    """Descriptive only (HYPOTHESIS s5): mean adjusted return by VIX bucket, SPY dealer-gamma sign and term-structure sign at the fill date."""
+    mac = pd.read_parquet(ROOT / "lake/macro/macro_daily.parquet", columns=["trade_date", "vix_bucket", "gamma", "vix_ratio"]); mac["trade_date"] = pd.to_datetime(mac.trade_date)
+    x = bets.merge(mac, on="trade_date", how="left"); col = f"adj_{int(rung)}"; out = {}
+    for name, key in (("vix_bucket", x.vix_bucket.map({0: "VIX<20", 1: "20-25", 2: "25-35", 3: ">35"})), ("gamma", x.gamma.map({1: "positive", -1: "negative"})), ("term", np.where(x.vix_ratio.isna(), None, np.where(x.vix_ratio > 1, "backwardation", "contango")))):
+        g = x.groupby(pd.Series(key, index=x.index), dropna=True)[col]; out[name] = {str(k): {"n": int(v.size), "mean_bp": round(float(v.mean()) * 1e4, 1)} for k, v in g}
+    return out
 
 def run(entries: Path, block: str, out_dir: Path, rung: float, draws: int, tag: str = "A1", kind: str = "entry", frozen: dict | None = None) -> dict:
     b = load_bars(entries); bets = bets_from_entries(b, block, kind); P = build_paths(b, bets)
@@ -234,7 +251,7 @@ def test_spec() -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True); sub.add_parser("test-spec")
-    for name in ("run", "control"):
+    for name in ("run", "control", "regimes"):
         r = sub.add_parser(name); r.add_argument("--entries", type=Path, default=ROOT / "lake/s12/s12_entries.parquet"); r.add_argument("--block", required=True); r.add_argument("--out-dir", type=Path, default=ROOT / "research/S12-early-squeeze-entry/out")
         r.add_argument("--rung", type=float, default=HEADLINE); r.add_argument("--draws", type=int, default=500); r.add_argument("--i-have-a-ledger-row", action="store_true"); r.add_argument("--i-have-frozen-variants", action="store_true"); r.add_argument("--frozen", type=Path)
     a = ap.parse_args()
@@ -246,4 +263,8 @@ if __name__ == "__main__":
         if not a.i_have_frozen_variants or not a.frozen: sys.exit("refused: the validation block needs --i-have-frozen-variants and --frozen <train selection json>")
         frozen = json.loads(a.frozen.read_text())
     if a.cmd == "run": run(a.entries, a.block, a.out_dir, a.rung, a.draws, "A1" if a.block == "train" else "A2", "entry", frozen)
-    else: run(a.entries, a.block, a.out_dir, a.rung, a.draws, "CTRL", "control_touch", frozen)
+    elif a.cmd == "control":
+        for kind in ("control_touch", "control_fire"): run(a.entries, a.block, a.out_dir, a.rung, 100, "CTRL", kind, {"cells": ["S2.0|none|N40", "S2.0|LADDER|N40", "S2.0|INFL|N40", "S2.0|T2.5|N40", "S1.5|T1.5|N10"]})
+    elif a.cmd == "regimes":
+        bets = pd.read_parquet(a.out_dir / f"s12_A1_{a.block}_bets.parquet"); res = {c: regime_split(g, a.rung) for c, g in bets.groupby("cell")}
+        (a.out_dir / f"s12_A1_{a.block}_regimes.json").write_text(json.dumps(res, indent=1)); print(json.dumps(res, indent=1))

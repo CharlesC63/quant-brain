@@ -1,0 +1,82 @@
+{
+ "S2.0|LADDER|N40": {
+  "vix_bucket": {
+   "20-25": {
+    "n": 3560,
+    "mean_bp": 15.3
+   },
+   "25-35": {
+    "n": 3420,
+    "mean_bp": -27.8
+   },
+   ">35": {
+    "n": 728,
+    "mean_bp": -38.8
+   },
+   "VIX<20": {
+    "n": 19504,
+    "mean_bp": -19.6
+   }
+  },
+  "gamma": {
+   "negative": {
+    "n": 10343,
+    "mean_bp": -13.3
+   },
+   "positive": {
+    "n": 15705,
+    "mean_bp": -20.4
+   }
+  },
+  "term": {
+   "backwardation": {
+    "n": 1797,
+    "mean_bp": -47.9
+   },
+   "contango": {
+    "n": 25415,
+    "mean_bp": -14.4
+   }
+  }
+ },
+ "S2.0|none|N40": {
+  "vix_bucket": {
+   "20-25": {
+    "n": 3322,
+    "mean_bp": -4.0
+   },
+   "25-35": {
+    "n": 3118,
+    "mean_bp": -53.6
+   },
+   ">35": {
+    "n": 675,
+    "mean_bp": -22.9
+   },
+   "VIX<20": {
+    "n": 17958,
+    "mean_bp": -19.7
+   }
+  },
+  "gamma": {
+   "negative": {
+    "n": 9520,
+    "mean_bp": -14.4
+   },
+   "positive": {
+    "n": 14458,
+    "mean_bp": -26.9
+   }
+  },
+  "term": {
+   "backwardation": {
+    "n": 1649,
+    "mean_bp": -39.1
+   },
+   "contango": {
+    "n": 23424,
+    "mean_bp": -20.7
+   }
+  }
+ }
+}
