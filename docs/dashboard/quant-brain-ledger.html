@@ -222,7 +222,7 @@ footer code{font-size:11px}
     <span class="stamp acc"><i></i>Lake edge 2026-06-24 strikes and IV · 2026-07-03 bars</span>
     <span class="stamp good"><i></i>Lake rebuilt locally 2026-09-05 · hashes recorded</span>
     <span class="stamp crit"><i></i>S9 direction arm: nothing (A2 expansion in flight) · S10 dead · S11 halted pre-trial</span>
-    <span class="stamp warn"><i></i>Operator review 2026-09-06: the desk enters <em>during</em> the compression — S1b-v2 measured the next-open trigger; the early entry (S12) is built and awaits its exit grid</span>
+    <span class="stamp crit"><i></i>The early squeeze entry (S12), the desk's own rule, run 2026-09-07: dead on train — no exit of 54 positive at 5 bp; every daily squeeze object is now measured and dead on this lake</span>
     <span class="stamp acc"><i></i>Macro regime section added 2026-09-07 · lake/macro/macro_daily.parquet</span>
   </div>
 </header>
@@ -232,9 +232,9 @@ footer code{font-size:11px}
   <div class="head"><h2>State of play</h2><p class="lede">The plan's critical path, and the one decision that unblocks it.</p></div>
   <div class="grid g5" style="margin-bottom:16px">
     <div class="tile crit"><div class="k">Measured default trade</div><div class="v">None</div><div class="s">S7 withdrew "sell premium in positive gamma"; the desk trades discretionary, labelled as such</div></div>
-    <div class="tile acc"><div class="k">Studies</div><div class="v">12 <span style="font-size:13px;color:var(--muted)">registered</span></div><div class="s">9 run · S3 redirected · S5 unparked · S6 last · S11 halted before any trial · S12 (the early squeeze entry) event built and spec-tested, exit grid pending</div></div>
-    <div class="tile dead"><div class="k">Cemetery</div><div class="v">8 <span style="font-size:13px;color:var(--muted)">claims dead</span></div><div class="s">S8 and S10 joined 2026-09-06 · 2 withdrawn as untested (S1b, S2 B) · 5 practices retired</div></div>
-    <div class="tile warn"><div class="k">Trial families</div><div class="v small">29 · 6 · 6</div><div class="s">squeeze (26 + S9 in flight + S10) · index premium (closed) · straddle (closed)</div></div>
+    <div class="tile acc"><div class="k">Studies</div><div class="v">12 <span style="font-size:13px;color:var(--muted)">registered</span></div><div class="s">9 run · S3 redirected · S5 unparked · S6 last · S11 halted before any trial · S12 (the early squeeze entry) run 2026-09-07: dead on train</div></div>
+    <div class="tile dead"><div class="k">Cemetery</div><div class="v">9 <span style="font-size:13px;color:var(--muted)">claims dead</span></div><div class="s">S12 joined 2026-09-07 · S8 and S10 2026-09-06 · 2 withdrawn as untested (S1b, S2 B) · 5 practices retired</div></div>
+    <div class="tile warn"><div class="k">Trial families</div><div class="v small">30 · 6 · 6</div><div class="s">squeeze (26 + S9 2 + S10 1 + S12 1; S9 A2 in flight) · index premium (closed) · straddle (closed)</div></div>
     <div class="tile good"><div class="k">Alive</div><div class="v small">Gamma label · 3 vol statements · 0.35 / 0.57</div><div class="s">v2 label agrees with frozen v1 on 95.1% of days; base rate for any momentum entry at +1.5 / −1 ATR</div></div>
   </div>
   <div class="eyebrow" style="margin-bottom:6px">Critical path</div>
@@ -361,7 +361,7 @@ footer code{font-size:11px}
       <tr><td>Dealer-gamma label 2007 → 2026</td><td><span class="chip alive">alive</span></td><td>v2 producer agrees with frozen v1 on 95.1% of days; a realized-vol regime; sign undetermined on ≈ 18% of days (spot within 0.5% of Zero Gamma)</td><td>S2 A′, Amendment 3</td></tr>
       <tr><td>Three S4 rules, re-scoped as realized-vol statements</td><td><span class="chip alive">alive as statements</span></td><td>Not trades. Row 1 premium +0.11 [+0.06, +0.16] SD/10d, whole sample, one cluster unit</td><td>S4 · playbook §11</td></tr>
       <tr><td>Base rate: any momentum-direction entry, +1.5 / −1 ATR barrier</td><td><span class="chip alive">alive</span></td><td>0.35 / 0.57 in every regime and squeeze state examined</td><td>S1b-v2 · S2</td></tr>
-      <tr><td>The desk's early-entry squeeze trade: three dots or more, buy the 21 EMA, stop 2 ATR below it (S12)</td><td><span class="chip na">unmeasured</span></td><td>Event built on split-adjusted bars: 77,756 fills, 4.4 per name-year, 64% of qualifying runs fill; 31,302 eligible on train. Exit grid to be registered per S3's method; no outcome computed</td><td>The early squeeze entry (S12)<span class="file">research/S12-early-squeeze-entry/</span></td></tr>
+      <tr><td>The desk's early-entry squeeze trade: three dots or more, buy the 21 EMA, stop 2 ATR below it, under 54 pre-declared exits (S12)</td><td><span class="chip crit">dead on train</span></td><td>31,278 train entries on split-adjusted bars: no cell positive at 5 bp (best −3.8 bp, p 0.996 vs the best-of-grid null); the operator's rule −21.9 bp [−41.7, −2.2] month, the taught ladder −16.6 bp [−28.2, −5.0]; long side negative in every cell, short side positive (descriptive); the same 21-EMA pullback outside a squeeze +9 to +22 bp; no VIX or gamma bucket rescues it. Plateau empty; validation not opened; family 30</td><td>The early squeeze entry (S12)<span class="file">research/S12-early-squeeze-entry/</span></td></tr>
       <tr><td>Anything on 195m / 78m / 30m</td><td><span class="chip na">unmeasured</span></td><td>Different event on a different indicator (L = 13). S5 registered, unrun</td><td>S5</td></tr>
       <tr><td>Cross-sectional single-name option anomalies (delta-hedged straddle sorts)</td><td><span class="chip crit">dead — cost</span></td><td>Hedged arms on train: EW at 50% of spread −22.8 / −24.4 / −25.0 / −20.4%/mo (t −14 to −21); mid gross +1.0 / −1.7 / +2.9 / +2.5%/mo (t ≤ 1.6). The structure pays ≈ 20–25% of premium per monthly round trip. Un-hedged gate halted twice before</td><td>Cross-sectional straddles (S8)<span class="file">research/S8-cross-sectional-options/RESULTS.md</span></td></tr>
       <tr><td>Simpler indicator states at the daily fire → direction or expansion information</td><td><span class="chip crit">direction: nothing</span> <span class="chip open">expansion: in flight</span></td><td>A1 on 31,642 train fires: every cluster at or below the label-shuffled null; the best, the options-surface control, sits exactly at the null's median (p 0.50); the best Simpler cluster, the oscillators, at p 0.72; largest single-feature rank correlation 0.054. No meta-labelled bet. Provisional until the chart check. A2 (expansion) running</td><td>What the indicators know at the fire (S9)<span class="file">research/S9-fire-feature-importance/HYPOTHESIS.md</span></td></tr>
@@ -842,7 +842,7 @@ Report            : return on capital at risk per trade = P&L ÷ (width − cred
     </tbody>
   </table></div>
   <div class="grid g2" style="margin-top:14px">
-    <div class="tile"><div class="k">Trial ledger rows on disk</div><div class="s" style="font-size:13px">S1 2 · S1b 2 · S1b-v2 2 · S2 4 · S4 1 · S7 2 · S8 2 · S5 0 (unrun) · S9 2 (A1 read, A2 in flight) · S10 1 · S11 0 (halted pre-trial) · S12 0 (event built, exit grid pending) · S3, S6 no ledger yet. Every row is written before its run.</div></div>
+    <div class="tile"><div class="k">Trial ledger rows on disk</div><div class="s" style="font-size:13px">S1 2 · S1b 2 · S1b-v2 2 · S2 4 · S4 1 · S7 2 · S8 2 · S5 0 (unrun) · S9 2 (A1 read, A2 in flight) · S10 1 · S11 0 (halted pre-trial) · S12 1 (A1 train; dead) · S3, S6 no ledger yet. Every row is written before its run.</div></div>
     <div class="tile"><div class="k">Standing constraints</div><div class="s" style="font-size:13px">Research never calls a vendor API. Nothing is written under OptionsRR's sole-writer prefixes. No Simpler source in the repo, specs only. No credential is read, printed or stored. Heavy scans run in Athena, never by pulling raw partitions.</div></div>
   </div>
 </section>
