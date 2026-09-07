@@ -83,9 +83,17 @@ main{max-width:1320px;margin:0 auto;padding:16px 18px 40px;display:grid;grid-tem
 .tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--ground);padding:6px 9px;border-radius:5px;font-size:12px;line-height:1.35;display:none;max-width:280px}
 .tip b{font-family:"IBM Plex Mono",monospace;font-weight:500}
 </style>
+<style>
+.ctl2{max-width:1320px;margin:0 auto;padding:6px 18px 8px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;align-items:center;border-top:1px solid var(--rule)}
+.ctl2 .grp{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:2px 8px;border:1px solid var(--rule);border-radius:6px}
+.ctl2 label{display:inline-flex;gap:4px;align-items:center;white-space:nowrap;cursor:pointer}
+.ctl2 .eyebrow{margin-right:4px}
+.pane-label{fill:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:10px}
+.kv dd small{color:var(--muted);font-family:"IBM Plex Sans",system-ui,sans-serif}
+</style>
 
 <div class="top"><div class="top-in">
-  <div class="brand">Squeeze Entry Replay <small>the desk's 21-EMA entry inside the squeeze, bar by bar · 2019 → the lake's last bar · split-adjusted</small></div>
+  <div class="brand">Squeeze Entry Replay <small>the desk's 21-EMA entry inside the squeeze, bar by bar · 2019 → the lake's last bar · split-adjusted · every indicator in the library</small></div>
   <div class="ctrl">
     <label class="eyebrow" for="tk">Name</label><select id="tk"></select>
     <label class="eyebrow" for="spd">Speed</label><select id="spd"><option value="600">slow</option><option value="250" selected>normal</option><option value="80">fast</option></select>
@@ -96,34 +104,57 @@ main{max-width:1320px;margin:0 auto;padding:16px 18px 40px;display:grid;grid-tem
     <button type="button" id="nextFire" title="next entry (Shift+→)">entry ⏭</button>
     <button type="button" id="last" title="jump to the last bar in the lake, to compare with today's chart">Last bar</button>
     <button type="button" id="reveal" aria-pressed="false" title="show every bar of the window at once">Reveal all</button>
-    <label style="font-size:12px;display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="showbb"> Bollinger</label>
-    <label style="font-size:12px;display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="showA"> Keltner on ATR14</label>
   </div>
+</div>
+<div class="ctl2" id="ov">
+  <span class="grp"><span class="eyebrow">Price overlays</span>
+    <label><input type="checkbox" data-ov="stack" checked> EMA 8/13/21 + zone</label>
+    <label><input type="checkbox" data-ov="jc"> EMA 34/55/89</label>
+    <label><input type="checkbox" data-ov="sma"> SMA 50/200</label>
+    <label><input type="checkbox" data-ov="cloud"> Sam Cloud (EMA20 / SMA50)</label>
+    <label><input type="checkbox" data-ov="kc" checked> Keltner 1.5 / 2.5</label>
+    <label><input type="checkbox" data-ov="kcA"> Keltner on ATR14</label>
+    <label><input type="checkbox" data-ov="stop" checked> stop band ∓2 ATR</label>
+    <label><input type="checkbox" data-ov="bb"> Bollinger ±2σ</label>
+    <label><input type="checkbox" data-ov="bb3"> Bollinger ±3σ</label>
+    <label><input type="checkbox" data-ov="atr"> ATR trail 9×2.9</label>
+    <label><input type="checkbox" data-ov="b3t"> Big 3 targets ±3 ATR</label>
+    <label><input type="checkbox" data-ov="don"> 21-bar channel + reversal arrows</label>
+    <label><input type="checkbox" data-ov="hat"> Top / Bottom Hat</label>
+    <label><input type="checkbox" data-ov="vw"> VWAP anchored 2022-01-01</label>
+    <label><input type="checkbox" data-ov="vwy"> VWAP year-anchored</label>
+    <label><input type="checkbox" data-ov="tenx"> 10x bar colours + conviction</label>
+    <label><input type="checkbox" data-ov="walls" checked> Call / Put Wall · Zero Gamma</label>
+  </span>
+  <span class="grp"><span class="eyebrow">Lower panes</span>
+    <label><input type="checkbox" data-pane="adx" checked> ADX / DMI (14)</label>
+    <label><input type="checkbox" data-pane="macd"> MACD 12/26/9</label>
+    <label><input type="checkbox" data-pane="b3m"> Big 3 momentum 24/52/9</label>
+    <label><input type="checkbox" data-pane="raf"> Ready-Aim-Fire Pro</label>
+    <label><input type="checkbox" data-pane="tm"> True Momentum (weekly)</label>
+    <label><input type="checkbox" data-pane="hilo"> HiLo Elite</label>
+    <label><input type="checkbox" data-pane="b3s"> Big 3 score</label>
+    <label><input type="checkbox" data-pane="tms"> True Momentum Score</label>
+    <label><input type="checkbox" data-pane="wk"> Weekly squeeze + histogram</label>
+    <label><input type="checkbox" data-pane="rot"> Squeeze / Trend rotation</label>
+    <label><input type="checkbox" data-pane="vol"> Volume + avg 50</label>
+    <label><input type="checkbox" data-pane="iv" checked> ORATS: IV30 vs HV20/60, IV percentile</label>
+    <label><input type="checkbox" data-pane="surf"> ORATS: term slope, skew, net gamma OI</label>
+  </span>
 </div></div>
 
 <main>
   <div class="panel strip" id="review" style="border-left:4px solid var(--accent);background:var(--accent-soft)">
-    <div class="eyebrow" style="color:var(--accent)">Rebuilt 2026-09-06 after the operator's review · check the channel against your chart</div>
-    <p class="prose" style="margin:4px 0 0;max-width:none;color:var(--ink)"><b>Bands.</b> The solid channel is the Keltner as thinkorswim's <code>KeltnerChannels(1.5, 21, EMA)</code> draws it: a 21 EMA basis with 1.5 times a 21-bar simple average of the true range (the outer, fainter pair is 2.5×). The dotted band is your stop, the 21 EMA minus or plus 2 Wilder ATR(14). Toggle "Keltner on ATR14" to see the course's other arithmetic, 21 EMA ± 1.5 × ATR(14, Wilder), and "Bollinger" for the 2σ band on the EMA basis. The dots below the histogram are the Squeeze Ultra tiers, computed as the spec has them (SMA midline inside the dot logic), which is the form that matched your 44 fire dates.
-    <br><b>Bars.</b> Split-adjusted: AAPL 2020-08-31 (4:1), NVDA 2021-07-20 (4:1) and 2024-06-10 (10:1), TSLA 2020-08-31 (5:1) and 2022-08-25 (3:1) are continuous now, in today's units.
-    <br><b>Entries.</b> Your rule: at least three dots, any tier, then a resting order at the 21 EMA on the histogram's side; it fills when the next bar trades through that level (at the level, or at the open on a gap). A filled circle marks the fill; hollow triangles mark bars with an order resting for the next day. No exits are drawn and nothing is tallied — the exit is being registered, not assumed. Press <span class="kbd">Last bar</span> to land on the lake's final bar (2026-07-09) and compare the values in the panel with your chart on that date.</p>
+    <div class="eyebrow" style="color:var(--accent)">Visual check build · 2026-09-06 · toggle anything on and compare it with your chart on the same date</div>
+    <p class="prose" style="margin:4px 0 0;max-width:none;color:var(--ink)"><b>What is here.</b> Every Simpler indicator the library specifies and S9 ported clean-room (7 spec-tested port modules), plus the standard studies the courses put on the chart: ADX/DMI(14) with the 10x bar colouring, MACD 12/26/9, the Big 3 momentum histogram, Bollinger ±2σ/±3σ, the ATR trailing stop 9×2.9, the 21-bar channel with the reversal arrows, Top/Bottom Hat, anchored VWAP, Sam Cloud. Dealer levels: Call Wall, Put Wall and Zero Gamma from the gamma study's tables (SPY and QQQ only — the lake holds strike-level gamma for index products, not single names). ORATS: 30-day ATM IV against 20- and 60-day realized, the one-year IV percentile, term slope, skew, implied earnings move, net gamma OI (through 2026-06-24, the strikes edge).
+    <br><b>What is not here, and why.</b> Voodoo Lines (hand-chosen anchors, not portable), Early In-N-Out Pro (internals undisclosed in the archive), session VWAP and Cumulative Tick (need intraday data), single-name walls (no strike table in the lake — an Athena pull would add them).
+    <br><b>Entries.</b> Your rule: three dots or more, any tier, then a resting order at the 21 EMA on the histogram's side, filled when the next bar trades through it. Filled circles are fills; hollow triangles are resting orders. No exits, no tallies — the exit is being registered.</p>
   </div>
-  <div class="panel chartwrap">
-    <div id="chart"></div>
-    <div class="legend">
-      <span><i style="background:var(--up)"></i>up bar</span><span><i style="background:var(--down)"></i>down bar</span>
-      <span><i class="line" style="background:var(--band-bb)"></i>EMA 21 (dashed)</span><span><i class="line" style="background:var(--band-k1)"></i>Keltner 1.5 (EMA21 · SMA21 TR)</span><span><i class="line" style="background:var(--band-k2)"></i>Keltner 2.5</span><span><i class="line" style="background:var(--crit)"></i>stop band EMA21 ∓ 2 ATR14</span>
-      <span><i class="circ" style="background:var(--dot-3)"></i>tier 3 high</span><span><i class="circ" style="background:var(--dot-2)"></i>tier 2 mid</span><span><i class="circ" style="background:var(--dot-1)"></i>tier 1 low</span><span><i class="circ" style="background:var(--dot-0)"></i>tier 0 · fired</span>
-      <span><i style="background:var(--h-cyan)"></i>hist rising ≥ 0</span><span><i style="background:var(--h-blue)"></i>falling ≥ 0</span><span><i style="background:var(--h-yellow)"></i>rising &lt; 0</span><span><i style="background:var(--h-red)"></i>falling &lt; 0</span>
-      <span><i class="circ" style="background:var(--accent)"></i>fill at the 21 EMA</span>
-    </div>
-  </div>
+  <div class="panel chartwrap"><div id="chart"></div><div class="legend" id="legend"></div></div>
   <div class="panel state" id="state"></div>
   <div class="panel strip" id="strip"></div>
-  <div class="panel strip" id="about">
-    <div class="eyebrow">What this is</div>
-    <p class="prose" style="margin:4px 0 0">A bar-by-bar view of the desk's early squeeze entry (study S12, registered 2026-09-06) on SPY, QQQ, AAPL, NVDA and TSLA from 2019 to the lake's last bar, built from the study's own entry table by <code>docs/dashboard/build_replay.py</code>. Everything shown is available at the bar's close; nothing to the right of the cursor is known. Bands and dots follow <code>domains/technical-systems/simpler/indicators/squeeze-ultra.md</code> §3 and the course notes §A; the entry and stop follow the operator's rule of 2026-09-06. No return, hit rate or exit is computed on this page.</p>
-  </div>
+  <div class="panel strip" id="about"><div class="eyebrow">Definitions used (all from the ingested library)</div>
+    <p class="prose" style="margin:4px 0 0;max-width:none">Squeeze Ultra tiers: <code>squeeze-ultra.md</code> §3 (EMA-basis Bollinger vs SMA-midline Keltner with EMA true range, L = 21). Keltner overlay: 21 EMA ± k × SMA21(true range), thinkorswim <code>KeltnerChannels(k, 21, EMA)</code> form (<code>htf-helpers-layup.md</code>, <code>top-hat.md</code>); the ATR14 variant is the course's "21 EMA ± 1.5 × ATR(14, Wilder)". Stack and Sam Cloud: <code>squeeze-ultra.md</code>, <code>sam-cloud-multi-ma.md</code>. ATR trail: <code>hg-atr-trailing-stops.md</code> A3 (modified TR, EMA 9, factor 2.9; flips on the close). Big 3: <code>big3-squeeze.md</code>, <code>big3-squeeze-labels.md</code>, <code>big3-targets-and-ma-lines.md</code>. 10x bars: <code>courses/10x-formula.md</code> §2a (DMI 14, ADX &gt; 20; dot = volume ≥ 1.5 × prior 20-bar average). ADX per Wilder (<code>ready-aim-fire.md</code> §6). RAF Pro (28, 1.2), True Momentum (weekly, 21/21), HiLo Elite (99/3/3), True Momentum Score, Multi-Squeeze / Multi-Histogram weekly, Squeeze and Trend Rotation, Top Hat, VScore volume states: the S9 ports of their specs. Walls: <code>research/S2-gex-proxy-regime/code/s2_gex.py</code> (Call Wall = strike with the largest call gamma × OI; Put Wall = largest put gamma × OI), Zero Gamma from the S2 v2 label. Built by <code>docs/dashboard/build_replay.py</code> + <code>replay_indicators.py</code>; nothing here is a measurement.</p></div>
 </main>
 <div class="tip" id="tip"></div>
 
@@ -131,80 +162,161 @@ main{max-width:1320px;margin:0 auto;padding:16px 18px 40px;display:grid;grid-tem
 /*REPLAY_DATA*/
 
 (function(){
-  const $ = s => document.querySelector(s); const NS = 'http://www.w3.org/2000/svg';
+  const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s)); const NS = 'http://www.w3.org/2000/svg';
   const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const txt = (p, x, y, s, a) => { const t = el('text', Object.assign({ x, y }, a || {}), p); t.textContent = s; return t; };
   const tip = $('#tip'); const showTip = (h, x, y) => { tip.innerHTML = h; tip.style.display = 'block'; const w = tip.offsetWidth, hh = tip.offsetHeight; tip.style.left = (x + 14 + w > innerWidth ? x - w - 12 : x + 14) + 'px'; tip.style.top = (y + 14 + hh > innerHeight ? y - hh - 12 : y + 14) + 'px'; }; const hideTip = () => tip.style.display = 'none';
   const M = REPLAY.meta; const names = M.tickers; let tk = names[0], cur = 0, playing = false, timer = null, reveal = false; const N = 130;
   const sel = $('#tk'); names.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
   const D = () => REPLAY.tickers[tk]; const bars = () => D().bars; const fills = () => D().fills;
   const TIER = { 3: ['High', 't3'], 2: ['Mid', 't2'], 1: ['Low', 't1'], 0: ['none · fired', 't0'] };
   const histColor = (h, p) => h == null || p == null ? 'var(--muted)' : h >= 0 ? (h > p ? 'var(--h-cyan)' : 'var(--h-blue)') : (h > p ? 'var(--h-yellow)' : 'var(--h-red)');
-  const fmt = (v, d) => v == null ? '—' : Number(v).toFixed(d == null ? 2 : d);
+  const fmt = (v, d) => v == null ? '—' : Number(v).toFixed(d == null ? 2 : d); const pct = (v, d) => v == null ? '—' : (100 * v).toFixed(d == null ? 1 : d) + '%';
   const blockOf = d => d < '2022-01-01' ? 'train' : d < '2025-01-01' ? 'validation' : 'holdout (bars only, no outcome)';
+  const ov = k => { const c = document.querySelector(`[data-ov="${k}"]`); return c && c.checked; }; const panesOn = () => $$('[data-pane]').filter(c => c.checked).map(c => c.dataset.pane);
+  const PANES = {
+    adx:  { label: 'ADX / DMI (14) · ADX > 20 = trend', series: [['adx', 'var(--ink)', 1.4], ['dip', 'var(--good)', 1.2], ['dim', 'var(--crit)', 1.2]], refs: [20], min: 0 },
+    macd: { label: 'MACD 12/26/9', series: [['mc', 'var(--accent)', 1.2], ['ms', 'var(--warn)', 1.2]], hist: ['mh', 'var(--muted)'], refs: [0] },
+    b3m:  { label: 'Big 3 momentum · EMA24 − EMA52 − EMA9(diff)', hist: ['b3h', 'var(--accent)'], refs: [0] },
+    raf:  { label: 'Ready-Aim-Fire Pro (28, 1.2) · Fisher fire line, ±1.2, stage markers', series: [['rf', 'var(--accent)', 1.4]], refs: [0, 1.2, -1.2], markers: 'raf' },
+    tm:   { label: 'True Momentum (weekly, 21/21) · TM vs signal · 40 / 50 / 60', series: [['tm', 'var(--accent)', 1.4], ['tsg', 'var(--warn)', 1.2]], refs: [40, 50, 60], min: 0, max: 100 },
+    hilo: { label: 'HiLo Elite (99/3/3) · SlowD · 20 / 40 / 60 / 80', series: [['hd', 'var(--accent)', 1.4]], refs: [20, 40, 60, 80], min: 0, max: 100, thrust: 'ht' },
+    b3s:  { label: 'Big 3 score · bull (green) vs bear (red) of 15', series: [['b3b', 'var(--good)', 1.4], ['b3r', 'var(--crit)', 1.4]], refs: [14], min: 0, max: 15 },
+    tms:  { label: 'True Momentum Score (±100)', hist: ['tms', 'var(--accent)'], refs: [0, 50, -50], min: -100, max: 100 },
+    wk:   { label: 'Weekly Squeeze Ultra tier (dots) · weekly histogram state (bars: cyan/blue/red/yellow)', weekly: true },
+    rot:  { label: 'Squeeze rotation ΣP/ΣN (solid) · Trend rotation ΣP/ΣN (dashed)', series: [['srp', 'var(--good)', 1.2], ['srn', 'var(--crit)', 1.2], ['trp', 'var(--good)', 1, '4 3'], ['trn', 'var(--crit)', 1, '4 3']], min: 0 },
+    vol:  { label: 'Volume (split-adjusted) · 50-bar average', volume: true },
+    iv:   { label: 'ORATS · ATM IV 30d (blue) · HV 20d (green) · HV 60d (dashed) · IV percentile 1y (grey, %)', series: [['iv30', 'var(--accent)', 1.4, null, 100], ['hv20', 'var(--good)', 1.2, null, 100], ['hv60', 'var(--good)', 1, '4 3', 100], ['ivp', 'var(--muted)', 1, '2 2', 100]], min: 0, events: true },
+    surf: { label: 'ORATS · term slope 30→90 (blue, ×100) · 30d skew (orange, ×100) · net gamma OI (grey bars, scaled)', series: [['ts', 'var(--accent)', 1.2, null, 100], ['sk', 'var(--warn)', 1.2, null, 100]], hist: ['ng', 'var(--muted)', 'scale'], refs: [0] },
+  };
 
   function render() {
     const B = bars(); const last = reveal ? B.length - 1 : cur; const i0 = reveal ? 0 : Math.max(0, cur - N + 1); const vis = B.slice(i0, last + 1);
     const box = $('#chart'); box.innerHTML = '';
-    const W = 960, H = 520, m = { t: 14, r: 62, b: 24, l: 10 }, split = 360, gap = 18;
+    const P = panesOn(); const PH = 120, GAP = 16; const W = 960, m = { t: 14, r: 64, b: 24, l: 10 }, split = 340; const sqzTop = split + GAP, sqzH = 120;
+    const H = sqzTop + sqzH + P.length * (PH + GAP) + m.b;
     const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Replay chart' }, box);
     const n = vis.length; const x = k => m.l + (k + 0.5) * (W - m.l - m.r) / n; const bw = Math.max(1.5, (W - m.l - m.r) / n * 0.62);
-    const lows = vis.map(b => b.l).filter(v => v != null), highs = vis.map(b => b.h).filter(v => v != null);
-    vis.forEach(b => { if (b.kc25l != null) lows.push(b.kc25l); if (b.kc25u != null) highs.push(b.kc25u); });
+    const lows = vis.map(b => b.l), highs = vis.map(b => b.h);
+    const ext = (key, on) => { if (!on) return; vis.forEach(b => { if (b[key] != null) { lows.push(b[key]); highs.push(b[key]); } }); };
+    ext('kc25l', ov('kc')); ext('kc25u', ov('kc')); ext('stlo', ov('stop')); ext('sthi', ov('stop')); ext('bb3l', ov('bb3')); ext('bb3u', ov('bb3')); ext('b3l', ov('b3t')); ext('b3u', ov('b3t')); ext('e89', ov('jc')); ext('s200', ov('sma')); ext('vw', ov('vw')); ext('vwy', ov('vwy'));
+    if (ov('walls') && D().has_walls) { const lb = vis[vis.length - 1]; ['cw', 'pw', 'zg'].forEach(k => { if (lb[k] != null && lb[k] > lb.c * 0.85 && lb[k] < lb.c * 1.15) { lows.push(lb[k]); highs.push(lb[k]); } }); }
     let lo = Math.min(...lows), hi = Math.max(...highs); const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
     const defs = el('defs', {}, svg); const cp = el('clipPath', { id: 'plot' }, defs); el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: split - m.t }, cp); const bandsG = el('g', { 'clip-path': 'url(#plot)' }, svg);
     const y = v => m.t + (hi - v) / (hi - lo) * (split - m.t);
-    const hv = vis.map(b => b.hist).filter(v => v != null); const hmax = Math.max(0.01, ...hv.map(Math.abs)); const yh = v => split + gap + (H - m.b - split - gap) / 2 * (1 - v / hmax);
     const ax = el('g', { class: 'axis' }, svg);
     const step = (hi - lo) > 200 ? 50 : (hi - lo) > 80 ? 20 : (hi - lo) > 30 ? 10 : (hi - lo) > 12 ? 5 : (hi - lo) > 5 ? 2 : 1;
-    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) { el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: 'gridline' }, ax); const t = el('text', { x: W - m.r + 6, y: y(v) + 3.5 }, ax); t.textContent = v.toFixed(step < 1 ? 1 : 0); }
-    let lastMonth = null; vis.forEach((b, k) => { const mo = b.d.slice(0, 7); if (mo !== lastMonth) { if (lastMonth !== null || reveal) { el('line', { x1: x(k) - bw, x2: x(k) - bw, y1: m.t, y2: H - m.b, class: 'gridline' }, ax); const t = el('text', { x: x(k) - bw + 2, y: H - m.b + 14 }, ax); t.textContent = (reveal && n > 400) ? (mo.endsWith('-01') ? mo.slice(0, 4) : '') : mo; } lastMonth = mo; } });
-    const line = (key, color, width, dash, op) => { let p = ''; vis.forEach((b, k) => { if (b[key] == null) return; p += (p ? ' L' : 'M') + x(k) + ',' + y(b[key]); }); if (p) el('path', { d: p, fill: 'none', stroke: color, 'stroke-width': width, 'stroke-dasharray': dash || 'none', opacity: op == null ? 0.9 : op }, bandsG); };
-    line('kc25u', 'var(--band-k2)', 1); line('kc25l', 'var(--band-k2)', 1); line('kc15u', 'var(--band-k1)', 1.4); line('kc15l', 'var(--band-k1)', 1.4);
-    line('stlo', 'var(--crit)', 1, '2 3', 0.7); line('sthi', 'var(--crit)', 1, '2 3', 0.7);
-    if ($('#showA').checked) { line('a15u', 'var(--warn)', 1, '5 3'); line('a15l', 'var(--warn)', 1, '5 3'); }
-    if ($('#showbb').checked) { line('bbu', 'var(--band-bb)', 1); line('bbl', 'var(--band-bb)', 1); }
-    line('ema', 'var(--band-bb)', 1.2, '3 3');
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) { el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: 'gridline' }, ax); txt(ax, W - m.r + 6, y(v) + 3.5, v.toFixed(step < 1 ? 1 : 0)); }
+    let lastMonth = null; vis.forEach((b, k) => { const mo = b.d.slice(0, 7); if (mo !== lastMonth) { if (lastMonth !== null || reveal) { el('line', { x1: x(k) - bw, x2: x(k) - bw, y1: m.t, y2: H - m.b, class: 'gridline' }, ax); txt(ax, x(k) - bw + 2, H - m.b + 14, (reveal && n > 400) ? (mo.endsWith('-01') ? mo.slice(0, 4) : '') : mo); } lastMonth = mo; } });
+    const path = (key, color, width, dash, op, g, yfn) => { let p = ''; vis.forEach((b, k) => { if (b[key] == null) return; p += (p ? ' L' : 'M') + x(k) + ',' + (yfn || y)(b[key]); }); if (p) el('path', { d: p, fill: 'none', stroke: color, 'stroke-width': width, 'stroke-dasharray': dash || 'none', opacity: op == null ? 0.9 : op }, g || bandsG); };
+    const area = (k1, k2, color, op) => { let up = '', dn = []; vis.forEach((b, k) => { if (b[k1] == null || b[k2] == null) return; up += (up ? ' L' : 'M') + x(k) + ',' + y(b[k1]); dn.push(x(k) + ',' + y(b[k2])); }); if (up) el('path', { d: up + ' L' + dn.reverse().join(' L') + ' Z', fill: color, opacity: op, stroke: 'none' }, bandsG); };
+    // overlays
+    if (ov('cloud')) { vis.forEach((b, k) => { if (b.e20 == null || b.s50 == null) return; const top = Math.max(b.e20, b.s50), bot = Math.min(b.e20, b.s50); el('rect', { x: x(k) - (W - m.l - m.r) / n / 2, y: y(top), width: (W - m.l - m.r) / n, height: Math.max(0.5, y(bot) - y(top)), fill: b.e20 > b.s50 ? 'var(--good)' : 'var(--crit)', opacity: 0.12 }, bandsG); }); path('e20', 'var(--good)', 1, '2 2', 0.7); }
+    if (ov('stack')) { area('e8', 'ema', 'var(--accent)', 0.10); path('e8', 'var(--h-cyan)', 1.1); path('e13', 'var(--accent)', 1.1); }
+    if (ov('jc')) { path('e34', 'var(--warn)', 1); path('e55', 'var(--warn)', 1, '4 3'); path('e89', 'var(--warn)', 1, '2 2'); }
+    if (ov('sma')) { path('s50', 'var(--ink-2)', 1.2); path('s200', 'var(--ink-2)', 1.6, '6 3'); }
+    if (ov('kc')) { path('kc25u', 'var(--band-k2)', 1); path('kc25l', 'var(--band-k2)', 1); path('kc15u', 'var(--band-k1)', 1.4); path('kc15l', 'var(--band-k1)', 1.4); }
+    if (ov('kcA')) { path('a15u', 'var(--warn)', 1, '5 3'); path('a15l', 'var(--warn)', 1, '5 3'); }
+    if (ov('stop')) { path('stlo', 'var(--crit)', 1, '2 3', 0.7); path('sthi', 'var(--crit)', 1, '2 3', 0.7); }
+    if (ov('bb')) { path('bbu', 'var(--band-bb)', 1); path('bbl', 'var(--band-bb)', 1); }
+    if (ov('bb3')) { path('bb3u', 'var(--band-bb)', 1, '3 3'); path('bb3l', 'var(--band-bb)', 1, '3 3'); }
+    if (ov('b3t')) { path('b3u', 'var(--dead)', 1, '6 3'); path('b3l', 'var(--dead)', 1, '6 3'); }
+    if (ov('don')) { path('dhi', 'var(--ink-2)', 1, '1 3'); path('dlo', 'var(--ink-2)', 1, '1 3'); }
+    if (ov('vw')) path('vw', '#8E44AD', 1.4); if (ov('vwy')) path('vwy', '#8E44AD', 1.2, '5 3');
+    if (ov('atr')) { vis.forEach((b, k) => { if (b.at == null) return; el('rect', { x: x(k) - bw / 2, y: y(b.at) - 1, width: bw, height: 2, fill: b.ats > 0 ? 'var(--accent)' : 'var(--crit)' }, bandsG); }); }
+    path('ema', 'var(--band-bb)', 1.3, '3 3');
+    if (ov('walls') && D().has_walls) { path('cw', 'var(--good)', 1.3, '7 3', 0.9); path('pw', 'var(--crit)', 1.3, '7 3', 0.9); path('zg', 'var(--warn)', 1.3, '1 3', 0.9); const lb = vis[vis.length - 1]; [['cw', 'Call Wall', 'var(--good)'], ['pw', 'Put Wall', 'var(--crit)'], ['zg', 'Zero Γ', 'var(--warn)']].forEach(([k, s, c]) => { if (lb[k] != null && lb[k] > lo && lb[k] < hi) txt(svg, W - m.r - 2, y(lb[k]) - 3, s + ' ' + fmt(lb[k], 0), { 'text-anchor': 'end', fill: c, 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace' }); }); }
+    // candles
     vis.forEach((b, k) => {
-      const up = b.c >= b.o; el('line', { x1: x(k), x2: x(k), y1: y(b.h), y2: y(b.l), stroke: 'var(--wick)', 'stroke-width': 1 }, svg);
-      el('rect', { x: x(k) - bw / 2, y: y(Math.max(b.o, b.c)), width: bw, height: Math.max(1, Math.abs(y(b.o) - y(b.c))), fill: up ? 'var(--up)' : 'var(--down)' }, svg);
+      const up = b.c >= b.o; let fill = up ? 'var(--up)' : 'var(--down)';
+      if (ov('tenx') && b.tx != null) fill = b.tx > 0 ? 'var(--good)' : b.tx < 0 ? 'var(--crit)' : 'var(--warn)';
+      el('line', { x1: x(k), x2: x(k), y1: y(b.h), y2: y(b.l), stroke: ov('tenx') && b.tx != null ? fill : 'var(--wick)', 'stroke-width': 1 }, svg);
+      el('rect', { x: x(k) - bw / 2, y: y(Math.max(b.o, b.c)), width: bw, height: Math.max(1, Math.abs(y(b.o) - y(b.c))), fill, stroke: ov('tenx') ? 'none' : 'none' }, svg);
+      if (ov('tenx') && b.txd === 1 && b.tx) el('circle', { cx: x(k), cy: y((b.h + b.l) / 2), r: 2.4, fill: 'var(--h-cyan)' }, svg);
       if (b.ord) { const s = b.side > 0 ? 1 : -1; const yy = s > 0 ? y(b.l) + 5 : y(b.h) - 5; el('path', { d: `M${x(k)},${yy} l${-Math.min(4, bw)},${6 * s} h${2 * Math.min(4, bw)} z`, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1 }, svg); }
-      if (b.split) { const t = el('text', { x: x(k), y: m.t + 10, 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 9 }, svg); t.textContent = 'split'; }
+      if (ov('don')) { if (b.mrb === 1) el('path', { d: `M${x(k)},${y(b.l) + 12} l-4,7 h8 z`, fill: 'var(--good)' }, svg); if (b.mrs === 1) el('path', { d: `M${x(k)},${y(b.h) - 12} l-4,-7 h8 z`, fill: 'var(--crit)' }, svg); }
+      if (ov('hat')) { if (b.th === 1) txt(svg, x(k), y(b.h) - 8, b.thm === 1 ? '🎩' : '▲', { 'text-anchor': 'middle', 'font-size': 9, fill: 'var(--crit)' }); if (b.bh === 1) txt(svg, x(k), y(b.l) + 14, b.bhm === 1 ? '🎩' : '▼', { 'text-anchor': 'middle', 'font-size': 9, fill: 'var(--good)' }); }
+      if (b.split) txt(svg, x(k), m.t + 10, 'split', { 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 9 });
     });
     fills().forEach(f => { const k = f.i - i0; if (k < 0 || f.i > last) return; el('circle', { cx: x(k), cy: y(f.px), r: 5, fill: f.elig ? 'var(--accent)' : 'var(--surface)', stroke: 'var(--accent)', 'stroke-width': 1.8 }, svg); });
-    if (!reveal) { el('line', { x1: x(n - 1), x2: x(n - 1), y1: m.t, y2: H - m.b, stroke: 'var(--accent)', 'stroke-width': 1, 'stroke-dasharray': '2 2', opacity: .8 }, svg); }
-    el('line', { x1: m.l, x2: W - m.r, y1: yh(0), y2: yh(0), stroke: 'var(--ink-2)', 'stroke-width': 1 }, svg);
-    const t0 = el('text', { x: W - m.r + 6, y: yh(0) + 3.5, class: 'axis' }, ax); t0.textContent = '0';
+    if (!reveal) el('line', { x1: x(n - 1), x2: x(n - 1), y1: m.t, y2: H - m.b, stroke: 'var(--accent)', 'stroke-width': 1, 'stroke-dasharray': '2 2', opacity: .8 }, svg);
+    // squeeze pane
+    const hv = vis.map(b => b.hist).filter(v => v != null); const hmax = Math.max(0.01, ...hv.map(Math.abs)); const yh = v => sqzTop + sqzH / 2 * (1 - v / hmax);
+    el('line', { x1: m.l, x2: W - m.r, y1: yh(0), y2: yh(0), stroke: 'var(--ink-2)', 'stroke-width': 1 }, svg); txt(ax, W - m.r + 6, yh(0) + 3.5, '0'); txt(svg, m.l + 4, sqzTop + 10, 'Squeeze Ultra · histogram + tier dots', { class: 'pane-label' });
     vis.forEach((b, k) => { if (b.hist == null) return; const prev = k > 0 ? vis[k - 1].hist : (i0 > 0 ? B[i0 - 1].hist : null); el('rect', { x: x(k) - bw / 2, y: Math.min(yh(0), yh(b.hist)), width: bw, height: Math.max(1, Math.abs(yh(0) - yh(b.hist))), fill: histColor(b.hist, prev) }, svg); });
     vis.forEach((b, k) => { if (b.tier == null) return; el('circle', { cx: x(k), cy: yh(0), r: Math.min(3.5, bw), fill: 'var(--dot-' + b.tier + ')' }, svg); });
-    const ov = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' }, svg);
-    ov.addEventListener('mousemove', e => { const r = svg.getBoundingClientRect(); const px = (e.clientX - r.left) * W / r.width; const k = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / ((W - m.l - m.r) / n) - 0.5))); const b = vis[k]; const f = fills().find(q => q.i === i0 + k);
-      showTip('<b>' + b.d + '</b> · O ' + fmt(b.o) + ' H ' + fmt(b.h) + ' L ' + fmt(b.l) + ' C ' + fmt(b.c) + '<br>EMA21 ' + fmt(b.ema) + ' · KC1.5 ' + fmt(b.kc15l) + ' – ' + fmt(b.kc15u) + ' · KC2.5 ' + fmt(b.kc25l) + ' – ' + fmt(b.kc25u) + '<br>stop band ' + fmt(b.stlo) + ' / ' + fmt(b.sthi) + ' · ATR14 ' + fmt(b.atr, 2) + '<br>tier ' + (b.tier == null ? '—' : b.tier + ' (' + TIER[b.tier][0] + ')') + ' · dots ' + b.sqz + ' · hist ' + fmt(b.hist, 3) + (b.ord ? '<br>order resting at ' + fmt(b.ema) + ' for the next bar (' + (b.side > 0 ? 'buy' : 'sell') + ')' : '') + (f ? '<br><b>FILLED ' + (f.side > 0 ? 'LONG' : 'SHORT') + ' at ' + fmt(f.px) + '</b> (level ' + fmt(f.level) + (f.gap ? ', gap fill at the open' : '') + ')' : ''), e.clientX, e.clientY); });
-    ov.addEventListener('mouseleave', hideTip);
-    renderState(); renderStrip();
+    // extra panes
+    P.forEach((pk, pi) => {
+      const spec = PANES[pk]; const top = sqzTop + sqzH + GAP + pi * (PH + GAP); const g = el('g', {}, svg);
+      el('rect', { x: m.l, y: top, width: W - m.l - m.r, height: PH, fill: 'var(--surface-2)', opacity: 0.35 }, g); txt(g, m.l + 4, top + 10, spec.label, { class: 'pane-label' });
+      const sc = s => s[4] || 1; let vals = [];
+      (spec.series || []).forEach(s => vis.forEach(b => { if (b[s[0]] != null) vals.push(b[s[0]] * sc(s)); }));
+      if (spec.hist && spec.hist[2] !== 'scale') vis.forEach(b => { if (b[spec.hist[0]] != null) vals.push(b[spec.hist[0]]); });
+      (spec.refs || []).forEach(r => vals.push(r));
+      if (spec.weekly) { vals = [0, 3.5]; } if (spec.volume) { vals = [0]; vis.forEach(b => { if (b.vadj != null) vals.push(b.vadj); if (b.va != null) vals.push(b.va); }); }
+      let plo = spec.min != null ? spec.min : Math.min(...vals), phi = spec.max != null ? spec.max : Math.max(...vals); if (phi === plo) { phi = plo + 1; } const pp = (phi - plo) * 0.06; if (spec.min == null) plo -= pp; if (spec.max == null) phi += pp;
+      const yp = v => top + PH - 6 - (v - plo) / (phi - plo) * (PH - 18);
+      (spec.refs || []).forEach(r => { if (r < plo || r > phi) return; el('line', { x1: m.l, x2: W - m.r, y1: yp(r), y2: yp(r), class: 'gridline' }, g); txt(ax, W - m.r + 6, yp(r) + 3.5, String(r)); });
+      if (spec.hist) { const key = spec.hist[0]; let hm = 1; if (spec.hist[2] === 'scale') { hm = Math.max(1e-9, ...vis.map(b => Math.abs(b[key] || 0))); } vis.forEach(b => { if (b[key] == null) return; const v = spec.hist[2] === 'scale' ? b[key] / hm * (phi - plo) / 2 : b[key]; const k = vis.indexOf(b); el('rect', { x: x(k) - bw / 2, y: Math.min(yp(0), yp(v)), width: bw, height: Math.max(1, Math.abs(yp(0) - yp(v))), fill: spec.hist[1], opacity: 0.75 }, g); }); }
+      (spec.series || []).forEach(s => path(s[0], s[1], s[2], s[3], 0.95, g, v => yp(v * sc(s))));
+      if (spec.markers === 'raf') vis.forEach((b, k) => { if (b.rfi === 1) el('path', { d: `M${x(k)},${top + PH - 8} l-4,6 h8 z`, fill: 'var(--good)' }, g); if (b.rfi === -1) el('path', { d: `M${x(k)},${top + 10} l-4,-6 h8 z`, fill: 'var(--crit)' }, g); if (b.rs != null && b.rs !== 0) el('rect', { x: x(k) - bw / 2, y: top + PH - 4, width: bw, height: 3, fill: b.rs > 0 ? 'var(--good)' : 'var(--crit)', opacity: Math.abs(b.rs) >= 2 ? 1 : 0.45 }, g); });
+      if (spec.thrust) vis.forEach((b, k) => { if (b[spec.thrust] == null || b[spec.thrust] === 0) return; el('rect', { x: x(k) - bw / 2, y: top + PH - 4, width: bw, height: 3, fill: b[spec.thrust] > 0 ? 'var(--good)' : 'var(--crit)' }, g); });
+      if (spec.weekly) vis.forEach((b, k) => { if (b.wh != null) { const col = { 3: 'var(--h-cyan)', 2: 'var(--h-blue)', 1: 'var(--h-red)', 0: 'var(--h-yellow)' }[b.wh]; el('rect', { x: x(k) - bw / 2, y: yp(2.6), width: bw, height: yp(0.4) - yp(2.6), fill: col, opacity: 0.8 }, g); } if (b.wt != null) el('circle', { cx: x(k), cy: yp(3.1), r: Math.min(3.5, bw), fill: 'var(--dot-' + b.wt + ')' }, g); if (b.wib === 1) txt(g, x(k), yp(3.1) - 5, '▲', { 'text-anchor': 'middle', 'font-size': 8, fill: 'var(--ink)' }); if (b.wibr === 1) txt(g, x(k), yp(3.1) - 5, '▼', { 'text-anchor': 'middle', 'font-size': 8, fill: 'var(--ink)' }); });
+      if (spec.volume) { vis.forEach((b, k) => { if (b.vadj == null) return; el('rect', { x: x(k) - bw / 2, y: yp(b.vadj), width: bw, height: Math.max(1, yp(0) - yp(b.vadj)), fill: b.c >= b.o ? 'var(--up)' : 'var(--down)', opacity: 0.7 }, g); }); path('va', 'var(--ink-2)', 1.2, null, 0.95, g, yp); }
+      if (spec.events) vis.forEach((b, k) => { if (b.ekd != null && b.ekd <= 15 && b.iem != null) { txt(g, x(k), top + PH - 8, 'E', { 'text-anchor': 'middle', 'font-size': 9, fill: 'var(--warn)', 'font-weight': 700 }); } });
+    });
+    // hover
+    const hov = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' }, svg);
+    hov.addEventListener('mousemove', e => { const r = svg.getBoundingClientRect(); const px = (e.clientX - r.left) * W / r.width; const k = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / ((W - m.l - m.r) / n) - 0.5))); const b = vis[k]; const f = fills().find(q => q.i === i0 + k);
+      showTip('<b>' + b.d + '</b> · O ' + fmt(b.o) + ' H ' + fmt(b.h) + ' L ' + fmt(b.l) + ' C ' + fmt(b.c) + '<br>EMA 8/13/21 ' + fmt(b.e8) + ' / ' + fmt(b.e13) + ' / ' + fmt(b.ema) + ' · KC1.5 ' + fmt(b.kc15l) + '–' + fmt(b.kc15u) + '<br>tier ' + (b.tier == null ? '—' : b.tier) + ' · dots ' + b.sqz + ' · hist ' + fmt(b.hist, 3) + ' · ADX ' + fmt(b.adx, 1) + ' (+DI ' + fmt(b.dip, 1) + ' / −DI ' + fmt(b.dim, 1) + ')' + (b.cw != null ? '<br>Call Wall ' + fmt(b.cw, 0) + ' · Put Wall ' + fmt(b.pw, 0) + ' · Zero Γ ' + fmt(b.zg, 0) : '') + (b.iv30 != null ? '<br>IV30 ' + pct(b.iv30) + ' · HV20 ' + pct(b.hv20) + ' · IV pct ' + pct(b.ivp, 0) : '') + (b.ord ? '<br>order resting at ' + fmt(b.ema) + ' (' + (b.side > 0 ? 'buy' : 'sell') + ')' : '') + (f ? '<br><b>FILLED ' + (f.side > 0 ? 'LONG' : 'SHORT') + ' at ' + fmt(f.px) + '</b>' : ''), e.clientX, e.clientY); });
+    hov.addEventListener('mouseleave', hideTip);
+    renderLegend(); renderState(); renderStrip();
+  }
+
+  function renderLegend() {
+    const items = [['up bar', 'var(--up)'], ['down bar', 'var(--down)'], ['EMA 21 (dashed)', 'var(--band-bb)', 'line']];
+    if (ov('stack')) items.push(['EMA 8', 'var(--h-cyan)', 'line'], ['EMA 13', 'var(--accent)', 'line'], ['8–21 zone', 'var(--accent-soft)']);
+    if (ov('kc')) items.push(['Keltner 1.5', 'var(--band-k1)', 'line'], ['Keltner 2.5', 'var(--band-k2)', 'line']); if (ov('kcA')) items.push(['Keltner 1.5 on ATR14', 'var(--warn)', 'line']);
+    if (ov('stop')) items.push(['stop band ∓2 ATR', 'var(--crit)', 'line']); if (ov('jc')) items.push(['EMA 34 / 55 / 89', 'var(--warn)', 'line']); if (ov('sma')) items.push(['SMA 50 / 200', 'var(--ink-2)', 'line']);
+    if (ov('walls') && D().has_walls) items.push(['Call Wall', 'var(--good)', 'line'], ['Put Wall', 'var(--crit)', 'line'], ['Zero Gamma', 'var(--warn)', 'line']);
+    if (ov('vw') || ov('vwy')) items.push(['anchored VWAP', '#8E44AD', 'line']); if (ov('tenx')) items.push(['10x green / yellow / red bar', 'var(--warn)'], ['conviction dot', 'var(--h-cyan)', 'circ']);
+    items.push(['tier 3', 'var(--dot-3)', 'circ'], ['tier 2', 'var(--dot-2)', 'circ'], ['tier 1', 'var(--dot-1)', 'circ'], ['tier 0 · fired', 'var(--dot-0)', 'circ'], ['fill at the 21 EMA', 'var(--accent)', 'circ']);
+    $('#legend').innerHTML = items.map(([s, c, t]) => '<span><i class="' + (t || '') + '" style="background:' + c + '"></i>' + s + '</span>').join('');
   }
 
   function renderState() {
     const B = bars(); const b = B[cur]; const prev = cur > 0 ? B[cur - 1] : null; const f = fills().find(q => q.i === cur);
     const sofar = fills().filter(q => q.i <= cur); const nl = sofar.filter(q => q.side > 0).length, ns = sofar.length - nl; const el_ = sofar.filter(q => q.elig).length;
+    const stack = b.e8 != null && b.e13 != null ? (b.e8 > b.e13 && b.e13 > b.ema ? 'bull 8 > 13 > 21' : b.e8 < b.e13 && b.e13 < b.ema ? 'bear 8 < 13 < 21' : 'not stacked') : '—';
     let h = '<h2>What the program sees on ' + b.d + '</h2>';
-    h += '<div class="kv"><dt>Block</dt><dd>' + blockOf(b.d) + '</dd><dt>Open / High / Low / Close</dt><dd>' + fmt(b.o) + ' / ' + fmt(b.h) + ' / ' + fmt(b.l) + ' / ' + fmt(b.c) + '</dd>' +
-      '<dt>EMA 21</dt><dd>' + fmt(b.ema) + '</dd><dt>Keltner 1.5 · 2.5 (EMA21, SMA21 TR)</dt><dd>' + fmt(b.kc15l) + ' – ' + fmt(b.kc15u) + ' · ' + fmt(b.kc25l) + ' – ' + fmt(b.kc25u) + '</dd>' +
-      '<dt>Keltner 1.5 on Wilder ATR14</dt><dd>' + fmt(b.a15l) + ' – ' + fmt(b.a15u) + '</dd><dt>ATR14 (Wilder)</dt><dd>' + fmt(b.atr, 2) + '</dd>' +
-      '<dt>Stop band EMA21 ∓ 2 ATR</dt><dd>' + fmt(b.stlo) + ' (long) · ' + fmt(b.sthi) + ' (short)</dd>' +
-      '<dt>Bollinger 2σ (EMA basis)</dt><dd>' + fmt(b.bbl) + ' – ' + fmt(b.bbu) + '</dd>' +
-      '<dt>Tier</dt><dd>' + (b.tier == null ? '— (warm-up)' : '<span class="chip ' + TIER[b.tier][1] + '">' + b.tier + ' · ' + TIER[b.tier][0] + '</span>') + '</dd><dt>Dots in a row</dt><dd>' + (b.sqz ?? '—') + '</dd>' +
-      '<dt>Histogram</dt><dd><span style="color:' + histColor(b.hist, prev ? prev.hist : null) + '">■</span> ' + fmt(b.hist, 3) + ' · ' + (b.hist == null ? '' : (b.hist >= 0 ? 'above zero' : 'below zero') + ', ' + (prev && prev.hist != null ? (b.hist > prev.hist ? 'rising' : 'falling') : '')) + '</dd>' +
+    h += '<div class="kv"><dt>Block</dt><dd>' + blockOf(b.d) + '</dd><dt>O / H / L / C</dt><dd>' + fmt(b.o) + ' / ' + fmt(b.h) + ' / ' + fmt(b.l) + ' / ' + fmt(b.c) + '</dd>' +
+      '<dt>EMA 8 / 13 / 21</dt><dd>' + fmt(b.e8) + ' / ' + fmt(b.e13) + ' / ' + fmt(b.ema) + ' <small>' + stack + '</small></dd>' +
+      '<dt>EMA 34 / 55 / 89</dt><dd>' + fmt(b.e34) + ' / ' + fmt(b.e55) + ' / ' + fmt(b.e89) + '</dd><dt>SMA 50 / 200</dt><dd>' + fmt(b.s50) + ' / ' + fmt(b.s200) + ' <small>' + (b.cg == null ? '' : b.cg === 1 ? 'Sam Cloud green' : 'Sam Cloud red') + '</small></dd>' +
+      '<dt>Keltner 1.5 · 2.5 (EMA21, SMA21 TR)</dt><dd>' + fmt(b.kc15l) + ' – ' + fmt(b.kc15u) + ' · ' + fmt(b.kc25l) + ' – ' + fmt(b.kc25u) + '</dd><dt>Keltner 1.5 on ATR14</dt><dd>' + fmt(b.a15l) + ' – ' + fmt(b.a15u) + '</dd>' +
+      '<dt>ATR14 (Wilder) · stop band</dt><dd>' + fmt(b.atr, 2) + ' · ' + fmt(b.stlo) + ' / ' + fmt(b.sthi) + '</dd><dt>Bollinger ±2σ · ±3σ</dt><dd>' + fmt(b.bbl) + ' – ' + fmt(b.bbu) + ' · ' + fmt(b.bb3l) + ' – ' + fmt(b.bb3u) + '</dd>' +
+      '<dt>ATR trail 9×2.9</dt><dd>' + fmt(b.at) + ' <small>' + (b.ats == null ? '' : b.ats > 0 ? 'long state' : 'short state') + '</small></dd><dt>Big 3 targets ±3 ATR</dt><dd>' + fmt(b.b3l) + ' – ' + fmt(b.b3u) + '</dd>' +
+      '<dt>21-bar channel</dt><dd>' + fmt(b.dlo) + ' – ' + fmt(b.dhi) + ' <small>' + (b.mrb === 1 ? 'reversal BUY arrow' : b.mrs === 1 ? 'reversal SELL arrow' : '') + '</small></dd>' +
+      '<dt>VWAP 2022-anchor · year</dt><dd>' + fmt(b.vw) + ' · ' + fmt(b.vwy) + '</dd>' +
+      '<dt>Tier · dots</dt><dd>' + (b.tier == null ? '— (warm-up)' : '<span class="chip ' + TIER[b.tier][1] + '">' + b.tier + ' · ' + TIER[b.tier][0] + '</span>') + ' · ' + (b.sqz ?? '—') + '</dd>' +
+      '<dt>Histogram</dt><dd><span style="color:' + histColor(b.hist, prev ? prev.hist : null) + '">■</span> ' + fmt(b.hist, 3) + ' <small>' + (b.hist == null ? '' : (b.hist >= 0 ? 'above zero' : 'below zero') + ', ' + (prev && prev.hist != null ? (b.hist > prev.hist ? 'rising' : 'falling') : '')) + '</small></dd>' +
+      '<dt>ADX · +DI · −DI · 10x</dt><dd>' + fmt(b.adx, 1) + ' · ' + fmt(b.dip, 1) + ' · ' + fmt(b.dim, 1) + ' <small>' + (b.tx == null ? '' : b.tx > 0 ? 'green bar' : b.tx < 0 ? 'red bar' : 'yellow bar') + (b.txd === 1 ? ' · conviction dot' : '') + '</small></dd>' +
+      '<dt>MACD 12/26/9</dt><dd>' + fmt(b.mc, 3) + ' / ' + fmt(b.ms, 3) + ' · hist ' + fmt(b.mh, 3) + '</dd><dt>Big 3 momentum · score</dt><dd>' + fmt(b.b3h, 3) + ' · bull ' + fmt(b.b3b, 0) + ' / bear ' + fmt(b.b3r, 0) + ' <small>trend ' + fmt(b.b3t, 0) + ' · structure ' + fmt(b.b3st, 0) + ' · momentum ' + fmt(b.b3m, 0) + '</small></dd>' +
+      '<dt>RAF Pro · fire line</dt><dd>' + fmt(b.rf, 3) + ' <small>' + (b.rs == null ? '' : b.rs === 0 ? 'neutral' : (b.rs > 0 ? (b.rs >= 2 ? 'AIM buy' : 'READY buy') : (b.rs <= -2 ? 'AIM sell' : 'READY sell'))) + (b.rfi === 1 ? ' · FIRE up' : b.rfi === -1 ? ' · FIRE down' : '') + (b.rx ? ' · extreme' : '') + '</small></dd>' +
+      '<dt>True Momentum (W) · signal</dt><dd>' + fmt(b.tm) + ' · ' + fmt(b.tsg) + ' <small>' + (b.tmd == null ? '' : b.tmd > 0 ? 'trend up' : b.tmd < 0 ? 'trend down' : '') + '</small></dd><dt>HiLo SlowD · thrust</dt><dd>' + fmt(b.hd) + ' · ' + (b.ht == null ? '—' : b.ht > 0 ? 'buy' : b.ht < 0 ? 'sell' : 'none') + '</dd>' +
+      '<dt>True Momentum Score</dt><dd>' + fmt(b.tms, 0) + '</dd><dt>Weekly tier · weekly hist state</dt><dd>' + (b.wt == null ? '—' : b.wt) + ' · ' + (b.wh == null ? '—' : ['yellow (rising < 0)', 'red (falling < 0)', 'blue (falling ≥ 0)', 'cyan (rising ≥ 0)'][b.wh]) + (b.wib === 1 ? ' · weekly IDEAL bull' : b.wibr === 1 ? ' · weekly IDEAL bear' : '') + '</dd>' +
+      '<dt>Rotation ΣP / ΣN · trend ΣP / ΣN</dt><dd>' + fmt(b.srp, 0) + ' / ' + fmt(b.srn, 0) + ' · ' + fmt(b.trp, 0) + ' / ' + fmt(b.trn, 0) + '</dd><dt>Volume · avg 50 · rel</dt><dd>' + fmt(b.vadj, 0) + ' · ' + fmt(b.va, 0) + ' · ' + fmt(b.rv) + 'x</dd>' +
+      (b.th === 1 || b.bh === 1 ? '<dt>Top / Bottom Hat</dt><dd>' + (b.th === 1 ? 'TOP HAT' + (b.thm === 1 ? ' (D+W+M)' : ' (daily)') : '') + (b.bh === 1 ? 'BOTTOM HAT' + (b.bhm === 1 ? ' (D+W+M)' : ' (daily)') : '') + '</dd>' : '') +
+      (D().has_walls ? '<dt>Call Wall · Put Wall · Zero Γ</dt><dd>' + fmt(b.cw, 0) + ' · ' + fmt(b.pw, 0) + ' · ' + fmt(b.zg) + ' <small>' + (b.gr == null ? '(no gamma row)' : b.gr > 0 ? 'positive gamma' : 'negative gamma') + (b.gex != null ? ' · Σ gamma×OI ' + fmt(b.gex, 0) : '') + '</small></dd>' : '<dt>Walls</dt><dd><small>single name: no strike table in the lake</small></dd>') +
+      '<dt>ORATS IV30 · HV20 · HV60</dt><dd>' + pct(b.iv30) + ' · ' + pct(b.hv20) + ' · ' + pct(b.hv60) + '</dd><dt>IV pct 1y · term 30→90 · skew</dt><dd>' + pct(b.ivp, 0) + ' · ' + fmt(b.ts, 4) + ' · ' + fmt(b.sk, 4) + '</dd>' +
+      '<dt>Earnings kink · implied move · net Γ OI</dt><dd>' + (b.ekd == null ? '—' : b.ekd + 'd') + ' · ' + pct(b.iem) + ' · ' + fmt(b.ng, 0) + '</dd>' +
       '<dt>In universe · earnings excl.</dt><dd>' + (b.univ ? 'yes' : 'no') + ' · ' + (b.ern ? 'yes' : 'no') + '</dd></div>';
     if (b.split) h += '<div class="chip warn">split bar — series adjusted, continuous in today\'s units</div>';
     if (b.gapx) h += '<div class="chip dead">inside the 80-bar exclusion after a non-split gap</div>';
     if (b.fire) h += '<div class="chip t0">squeeze fired on this bar (dot turned green)</div>';
-    if (b.ord) h += '<div class="trade">Order for tomorrow: <b>' + (b.side > 0 ? 'BUY' : 'SELL') + '</b> at the 21 EMA = ' + fmt(b.ema) + ' — ' + b.sqz + ' dots, tier ' + b.tier + ', close ' + (b.side > 0 ? 'above' : 'below') + ' the EMA. Fills only if tomorrow trades through it.</div>';
-    if (f) h += '<div class="trade ' + (f.elig ? 'win' : 'skip') + '"><b>FILLED ' + (f.side > 0 ? 'LONG' : 'SHORT') + '</b> at ' + fmt(f.px) + ' (order level ' + fmt(f.level) + (f.gap ? '; price gapped through, filled at the open' : '') + '). Order placed after ' + f.dots + ' dots at tier ' + f.tier + '. Stop tonight: ' + fmt(f.side > 0 ? b.stlo : b.sthi) + ' (21 EMA ∓ 2 ATR, on a close).' + (f.elig ? '' : ' <i>Not eligible for the study (universe or earnings filter).</i>') + '</div>';
-    h += '<div class="eyebrow" style="margin-top:4px">Entries so far · this name</div><div class="tally">' +
-      '<div class="tile"><div class="k">Fills</div><div class="v">' + sofar.length + '</div><div class="s">' + el_ + ' eligible</div></div>' +
-      '<div class="tile"><div class="k">Long · short</div><div class="v">' + nl + ' · ' + ns + '</div><div class="s">by the histogram\'s sign</div></div>' +
-      '<div class="tile"><div class="k">Exits</div><div class="v">—</div><div class="s">not drawn: the exit rule is being registered</div></div></div>';
-    h += '<p class="prose">Keys: <span class="kbd">←</span> <span class="kbd">→</span> step · <span class="kbd">space</span> play · <span class="kbd">Shift</span>+arrows jump between fills · <span class="kbd">Last bar</span> to compare with today\'s chart.</p>';
+    if (b.ord) h += '<div class="trade">Order for tomorrow: <b>' + (b.side > 0 ? 'BUY' : 'SELL') + '</b> at the 21 EMA = ' + fmt(b.ema) + ' — ' + b.sqz + ' dots, tier ' + b.tier + '. Fills only if tomorrow trades through it.</div>';
+    if (f) h += '<div class="trade ' + (f.elig ? 'win' : 'skip') + '"><b>FILLED ' + (f.side > 0 ? 'LONG' : 'SHORT') + '</b> at ' + fmt(f.px) + ' (order level ' + fmt(f.level) + (f.gap ? '; gapped through, filled at the open' : '') + ') after ' + f.dots + ' dots at tier ' + f.tier + '. Stop tonight ' + fmt(f.side > 0 ? b.stlo : b.sthi) + '.' + (f.elig ? '' : ' <i>Not eligible (universe or earnings filter).</i>') + '</div>';
+    h += '<div class="eyebrow" style="margin-top:4px">Entries so far · this name</div><div class="tally"><div class="tile"><div class="k">Fills</div><div class="v">' + sofar.length + '</div><div class="s">' + el_ + ' eligible</div></div><div class="tile"><div class="k">Long · short</div><div class="v">' + nl + ' · ' + ns + '</div><div class="s">by the histogram\'s sign</div></div><div class="tile"><div class="k">Exits</div><div class="v">—</div><div class="s">not drawn: exit rule being registered</div></div></div>';
+    h += '<p class="prose">Keys: <span class="kbd">←</span> <span class="kbd">→</span> step · <span class="kbd">space</span> play · <span class="kbd">Shift</span>+arrows jump between fills · <span class="kbd">Last bar</span> to compare with today\'s chart. ORATS fields end at ' + M.orats_edge + '.</p>';
     $('#state').innerHTML = h;
   }
 
@@ -212,22 +324,17 @@ main{max-width:1320px;margin:0 auto;padding:16px 18px 40px;display:grid;grid-tem
     const B = bars(); const fs = fills();
     let h = '<div class="eyebrow">Every fill in the window for ' + tk + ' · ' + fs.length + ' fills (' + fs.filter(f => f.elig).length + ' eligible) · ' + D().n_fires + ' fires · click a chip to jump</div><div class="chips">';
     fs.forEach(f => { h += '<button type="button" class="fchip ' + (f.elig ? (f.side > 0 ? 'win' : 'loss') : 'skip') + (f.i === cur ? ' cur' : '') + (f.i > cur && !reveal ? ' future' : '') + '" data-i="' + f.i + '" title="' + (f.side > 0 ? 'long' : 'short') + ' at ' + f.px + ' after ' + f.dots + ' dots' + (f.elig ? '' : ' · not eligible') + '">' + B[f.i].d.slice(2) + (f.side > 0 ? ' L' : ' S') + '</button>'; });
-    h += '</div>'; $('#strip').innerHTML = h;
-    $('#strip').querySelectorAll('.fchip').forEach(c => c.addEventListener('click', () => { cur = +c.dataset.i; stop(); render(); }));
+    h += '</div>'; $('#strip').innerHTML = h; $('#strip').querySelectorAll('.fchip').forEach(c => c.addEventListener('click', () => { cur = +c.dataset.i; stop(); render(); }));
   }
 
   function stop() { playing = false; $('#play').textContent = 'Play'; if (timer) { clearInterval(timer); timer = null; } }
   function play() { if (reveal) { reveal = false; $('#reveal').setAttribute('aria-pressed', 'false'); } playing = true; $('#play').textContent = 'Pause'; timer = setInterval(() => { if (cur >= bars().length - 1) { stop(); return; } cur++; render(); }, +$('#spd').value); }
   function jumpFill(dir) { const fs = fills().map(f => f.i); const nx = dir > 0 ? fs.find(i => i > cur) : [...fs].reverse().find(i => i < cur); if (nx != null) { cur = nx; render(); } }
-  $('#play').addEventListener('click', () => playing ? stop() : play());
-  $('#fwd').addEventListener('click', () => { stop(); if (cur < bars().length - 1) { cur++; render(); } });
-  $('#back').addEventListener('click', () => { stop(); if (cur > 0) { cur--; render(); } });
-  $('#nextFire').addEventListener('click', () => { stop(); jumpFill(1); });
-  $('#prevFire').addEventListener('click', () => { stop(); jumpFill(-1); });
+  $('#play').addEventListener('click', () => playing ? stop() : play()); $('#fwd').addEventListener('click', () => { stop(); if (cur < bars().length - 1) { cur++; render(); } }); $('#back').addEventListener('click', () => { stop(); if (cur > 0) { cur--; render(); } });
+  $('#nextFire').addEventListener('click', () => { stop(); jumpFill(1); }); $('#prevFire').addEventListener('click', () => { stop(); jumpFill(-1); });
   $('#last').addEventListener('click', () => { stop(); reveal = false; $('#reveal').setAttribute('aria-pressed', 'false'); cur = bars().length - 1; render(); });
   $('#reveal').addEventListener('click', () => { stop(); reveal = !reveal; $('#reveal').setAttribute('aria-pressed', String(reveal)); render(); });
-  $('#showbb').addEventListener('change', render); $('#showA').addEventListener('change', render);
-  $('#spd').addEventListener('change', () => { if (playing) { stop(); play(); } });
+  $$('[data-ov],[data-pane]').forEach(c => c.addEventListener('change', render)); $('#spd').addEventListener('change', () => { if (playing) { stop(); play(); } });
   sel.addEventListener('change', () => { stop(); tk = sel.value; const first = fills()[0]; cur = first ? first.i : 0; render(); });
   document.addEventListener('keydown', e => { if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return; if (e.key === ' ') { e.preventDefault(); playing ? stop() : play(); } else if (e.key === 'ArrowRight') { stop(); e.shiftKey ? jumpFill(1) : (cur < bars().length - 1 && (cur++, render())); } else if (e.key === 'ArrowLeft') { stop(); e.shiftKey ? jumpFill(-1) : (cur > 0 && (cur--, render())); } });
   const first = fills()[0]; cur = first ? first.i : 0; render();
