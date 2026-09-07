@@ -1,0 +1,13 @@
+<section class="panel" id="macro">
+  <div class="head"><h2>Macro regime</h2><p class="lede">The daily series the desk reads for the regime, all from the lake: the CBOE VIX family, the index and proxy ETFs, the SPY dealer-gamma label, and breadth computed each day over the research universe (about 1,000 to 1,400 names that are priced above $10, trade $10M a day and carry an option chain). Hover any chart to read every series on that date. Lines drawn are the playbook's: VIX 20 / 25 / 35, VIX ÷ VIX3M = 1 (backwardation above it), breadth at 50%. Saved as <span class="mono">lake/macro/macro_daily.parquet</span> for the universe-level tests.</p></div>
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Range"><button type="button" data-range="all" aria-pressed="true">2016 →</button><button type="button" data-range="3y" aria-pressed="false">3 years</button><button type="button" data-range="1y" aria-pressed="false">1 year</button><button type="button" data-range="6m" aria-pressed="false">6 months</button></div>
+    <span class="note" id="macroNote"></span>
+  </div>
+  <div class="chart" style="margin-bottom:12px"><div class="ct"><h3>Regime strips</h3><span class="sub">VIX bucket (green &lt; 20 · amber 20–25 · red 25–35 · dark &gt; 35) · SPY dealer gamma (blue positive · orange negative) · term structure (grey = backwardation, VIX &gt; VIX3M)</span></div><div id="macroStrips"></div></div>
+  <div class="grid g3" id="macroGrid"></div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="tile"><div class="k">On the hovered date</div><div id="macroRead" class="s" style="font-size:13px"></div></div>
+    <div class="tile"><div class="k">Stand-ins and gaps, stated</div><div class="s" style="font-size:13px;color:var(--ink)">TNX, DXY and COR1M are not in the lake and the freeze rules out fetching them. TLT and IEF stand in for the 10-year, UUP for the dollar. The universe's mean 252-day correlation to SPY is a <em>realized</em> stand-in for COR1M, which is implied; the two move together but are not the same number. TICK is intraday and has no daily analog; ADD, VOLD and TRIN are computed daily over the universe (advances, declines, up- and down-volume), which is broader than the NYSE-only versions on a chart. The rotation trigger the library names, percent of names above the 50-day against its 200-period average, is drawn on the breadth chart.</div></div>
+  </div>
+</section>
