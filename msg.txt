@@ -1,4 +1,4 @@
-Blueprint weeks 1-2 built: qb/ package (ledger table + require_row guard wired into S15/S16/S18/S21, FAMILIES.json charge table checked 36/30/7/8/6/6/2, lake door with block cut, typed feature library with the leaky family outside the selectable set, declarative plans with structural validation, deterministic evaluator with sandbox search ledger). Spec test 6/6: S16 A1 train reproduces through the registry to 1e-6 bp; the E1 oracle (Sharpe 10.2) is caught by validation, not deflation.
+docs/TOOLING_2026-09-12.md: connectors, packages, skills and the .claude/ layout for the LLM-run operation (four official MCP servers, package versions, the seat allow-lists, install order tied to the build order; S17 industry field recorded as a DG-6 question)
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_014YowqeN2m4YBxs5CBYLYRE
