@@ -32,7 +32,7 @@ def prep(f: pd.DataFrame) -> pd.DataFrame:
 
 def entries(f: pd.DataFrame, rule: str, block: str, lockout: int | None = None) -> pd.DataFrame:
     """Entry table (ticker, trade_date = fill bar, side, px). 'signal-at-open' rules (T1, T4, T5, T11) fill at the open of the bar that shows the gap."""
-    lo, hi = X.BLOCKS[block]; g = f.groupby("ticker", sort=False); base_ok = f.in_universe & f.atr14.notna() & ~f.gap_excl
+    lo, hi, _ = X.block_calendar(f.trade_date.unique(), block); g = f.groupby("ticker", sort=False); base_ok = f.in_universe & f.atr14.notna() & ~f.gap_excl   # embargo-aware (audit 2026-09-12, F3)
     if rule in ("T1", "T11"):
         ok = base_ok & ~f.ern_excl & (f.open < f.plow - f.sd90 * f.pc) & (f.open > f.ma20.groupby(f.ticker).shift(1)) & f.sd90.notna()   # sigma in price units: sd90 (log) x prior close
         if rule == "T11": ok &= f.VIX.groupby(f.ticker).shift(1) > 35
@@ -93,19 +93,21 @@ def eval_fixed(P: dict, kind: str) -> pd.DataFrame:
     for r in X.RUNGS: out[f"adj_{int(r)}"] = adj - 2 * (r / 1e4) - 2 * X.TICK / fill_raw
     return out
 
-def build_paths(f, bets, nmax: int = X.NMAX):
-    P = X.build_paths(f, bets, nmax)
+def build_paths(f, bets, nmax: int = X.NMAX, block: str | None = None):
+    P = X.build_paths(f, bets, nmax, block=block)
     # extra path arrays for the fixed exits (umed_oc, umed_co), aligned as X.build_paths does it
     bars = f.sort_values(["ticker", "trade_date"]).reset_index(drop=True); key = pd.Series(bars.index.values, index=pd.MultiIndex.from_arrays([bars.ticker, bars.trade_date]))
     idx = key.reindex(pd.MultiIndex.from_arrays([P["bets"].ticker, P["bets"].trade_date])).values.astype(int); off = np.arange(-2, nmax + 2); I = idx[:, None] + off[None, :]
-    P["A"]["umed_oc"] = bars["umed_oc"].fillna(0.0).values[I]; P["A"]["umed_co"] = bars["umed_co"].fillna(0.0).values[I]; return P
+    P["A"]["umed_oc"] = bars["umed_oc"].fillna(0.0).values[I]; P["A"]["umed_co"] = bars["umed_co"].fillna(0.0).values[I]
+    if "beyond" in P: P["A"]["umed_oc"] = np.where(P["beyond"], 0.0, P["A"]["umed_oc"]); P["A"]["umed_co"] = np.where(P["beyond"], 0.0, P["A"]["umed_co"])   # frozen past the hard end
+    return P
 
 def run(features: Path, block: str, out_dir: Path, rung: float, draws: int, family_n: int) -> dict:
     f = prep(A.load_features(features)); res = {"block": block, "rung_bp": rung, "rules": {}}; series = {}; all_stats = []
     for r in RULES:
         b = entries(f, r, block)
         if len(b) < 30: res["rules"][r] = {"plain": PLAIN[r], "n": int(len(b)), "note": "fewer than 30 bets"}; print(r, "too few", len(b)); continue
-        nm = 22 if all(e in ("E0", "EO", "E5", "E21") for e in EXITS[r]) else X.NMAX; P = build_paths(f, b, nm); out = {"plain": PLAIN[r], "n_entries": int(len(b)), "n_paths": int(len(P["bets"])), "exits": {}}
+        nm = 22 if all(e in ("E0", "EO", "E5", "E21") for e in EXITS[r]) else X.NMAX; P = build_paths(f, b, nm, block=block); out = {"plain": PLAIN[r], "n_entries": int(len(b)), "n_paths": int(len(P["bets"])), "exits": {}}
         for e in EXITS[r]:
             if e in ("E0", "EO", "E5", "E21"): t = eval_fixed(P, e)
             elif e == "E1": t = A.eval_tb(P)

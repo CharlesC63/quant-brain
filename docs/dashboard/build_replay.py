@@ -5,12 +5,13 @@ import json, hashlib, sys
 from pathlib import Path
 import numpy as np, pandas as pd, pyarrow.parquet as pq
 ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "docs/dashboard")); sys.path.insert(0, str(ROOT / "research/S12-early-squeeze-entry/code"))
-from s12_entry import _tr, L, STOP_ATR, split_adjust
+from s12_entry import _tr, L, STOP_ATR, split_adjust, load_vendor_splits
 import replay_indicators as RI
 NAMES = ["SPY", "QQQ", "AAPL", "NVDA", "TSLA"]; WALL_NAMES = NAMES; START = "2019-01-01"
 ev = pd.read_parquet(ROOT / "lake/s12/s12_entries.parquet"); ev = ev[ev.ticker.isin(NAMES)].copy(); ev["trade_date"] = pd.to_datetime(ev.trade_date)
 panel = pq.read_table(str(ROOT / "lake/s1_panel_v1/panel.parquet"), filters=[("ticker", "in", NAMES)]).to_pandas(); panel["trade_date"] = pd.to_datetime(panel.trade_date)
-adj = pd.concat([split_adjust(g.sort_values("trade_date")) for _, g in panel.groupby("ticker")], ignore_index=True)
+VENDOR = load_vendor_splits(ROOT / "lake/corpactions/splits.parquet")
+adj = pd.concat([split_adjust(g.sort_values("trade_date"), VENDOR.get(tk)) for tk, g in panel.groupby("ticker")], ignore_index=True)
 ind = pd.concat([RI.per_ticker(g) for _, g in adj.groupby("ticker")], ignore_index=True)
 pf = RI.ports_frame(adj); wl = RI.walls_chain(WALL_NAMES); gp = RI.gamma_profile_chain(WALL_NAMES, top=6, band=0.10)
 mac = pd.read_parquet(ROOT / "lake/macro/macro_daily.parquet", columns=["trade_date", "vix_bucket", "vix_ratio", "gamma", "VIX", "pct50", "ivp"]); mac["trade_date"] = pd.to_datetime(mac.trade_date); mac = mac.set_index("trade_date")

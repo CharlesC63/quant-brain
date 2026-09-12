@@ -52,7 +52,7 @@ def signals(f: pd.DataFrame, rule: str) -> pd.Series:
 def entries(f: pd.DataFrame, rule: str, block: str) -> pd.DataFrame:
     """Entry table: the signal on bar t fills at bar t+1 (next open; R1/R2 the limit through EMA21_t / the S12 fill); universe and earnings
     at the signal bar; 20-bar lockout per name on fills. Returns ticker, trade_date (= fill bar), side, px."""
-    lo, hi = X.BLOCKS[block]; sig = signals(f, rule)
+    lo, hi, _ = X.block_calendar(f.trade_date.unique(), block); sig = signals(f, rule)   # embargo-aware (audit 2026-09-12, F3)
     elig = f.in_universe & ~f.ern_excl & f.atr14.notna() & (sig != 0)
     if rule == "R2":
         rows = f[elig & (f.trade_date >= lo) & (f.trade_date <= hi)]; out = pd.DataFrame({"ticker": rows.ticker.values, "trade_date": rows.trade_date.values, "side": -1.0, "px": rows.fill_px.values, "i": rows.index.values})
@@ -96,7 +96,7 @@ def run(features: Path, block: str, out_dir: Path, rung: float, draws: int, froz
     f = load_features(features); rules = RULES if frozen is None else [r for r in RULES if r in frozen["rules"]]
     res = {"block": block, "rung_bp": rung, "rules": {}}; series = {}; all_stats = []
     for r in rules:
-        b = entries(f, r, block); P = X.build_paths(f.rename(columns={"adj_factor": "adj_factor"}), b) if len(b) else None
+        b = entries(f, r, block); P = X.build_paths(f, b, block=block) if len(b) else None   # paths frozen at the block's hard end (audit 2026-09-12, F3)
         if P is None or len(P["bets"]) < 30: res["rules"][r] = {"plain": PLAIN[r], "n": int(len(b)), "note": "fewer than 30 bets"}; print(r, "too few", len(b)); continue
         out = {"plain": PLAIN[r], "n_entries": int(len(b)), "n_paths": int(len(P["bets"])), "exits": {}}
         for e, spec in BATTERY.items():

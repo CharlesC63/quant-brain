@@ -15,25 +15,59 @@ ROOT = Path(__file__).resolve().parents[3]
 STOPS = (1.5, 2.0, 2.5); PROFITS = ("none", "T1.5", "T2.5", "T3.5", "INFL", "LADDER"); TIMES = (10, 20, 40); NMAX = 40
 RUNGS = (0.0, 5.0, 10.0); HEADLINE = 5.0; TICK = 0.01
 BLOCKS = {"train": ("2016-07-01", "2021-12-31"), "valid": ("2022-01-01", "2024-12-31")}
+EMBARGO = 20   # trading bars between the train block's last bar and the first validation entry (S16 / S18 / qb.lake convention)
+
+
+def block_calendar(dates, block: str):
+    """(first entry date, last entry date, last bar an outcome may read) for `block` on the trading calendar `dates` (2026-09-12, data
+    audit F3). Validation entries start EMBARGO bars after the train block's end; train outcomes may read up to EMBARGO bars past the
+    train end (the embargo window belongs to no block's entries); validation outcomes stop at the block's last bar (the holdout has no
+    embargo and is never read). The holdout is refused."""
+    if block not in BLOCKS: raise ValueError(f"block {block!r}: the holdout is opened once, by the operator, with its own ledger row")
+    cal = np.array(sorted(pd.to_datetime(pd.Series(np.asarray(dates))).unique()), dtype="datetime64[ns]")
+    lo, hi = (pd.Timestamp(x) for x in BLOCKS[block]); k_train = int(np.searchsorted(cal, np.datetime64(pd.Timestamp(BLOCKS["train"][1])), side="right"))
+    if block == "valid": lo = max(lo, pd.Timestamp(cal[min(k_train + EMBARGO, len(cal) - 1)])); hard = hi
+    else: hard = pd.Timestamp(cal[min(k_train + EMBARGO - 1, len(cal) - 1)])
+    return lo, hi, hard
+
+
+def entries_in_block(trade_dates: pd.Series, dates, block: str) -> pd.Series:
+    """Boolean mask of entry bars admissible for `block` (embargo-aware)."""
+    lo, hi, _ = block_calendar(dates, block); d = pd.to_datetime(trade_dates); return (d >= lo) & (d <= hi)
 CELLS = [(s, p, n) for s in STOPS for p in PROFITS for n in TIMES]
 cell_name = lambda c: f"S{c[0]}|{c[1]}|N{c[2]}" if len(c) == 3 else "|".join(map(str, c))
 
 # ---------------------------------------------------------------------------------------------------------------- paths
-def build_paths(bars: pd.DataFrame, bets: pd.DataFrame, nmax: int = NMAX) -> dict:
+def build_paths(bars: pd.DataFrame, bets: pd.DataFrame, nmax: int = NMAX, block: str | None = None) -> dict:
     """bars: all rows of the entries table (ticker, trade_date, open, high, low, close, ema21, atr14, hist, adj_factor, umed).
     bets: rows with an entry (ticker, trade_date = the fill bar, side, px). Returns arrays (n_bets, nmax + 2) of the path from the
-    fill bar (k = 0) to nmax + 1 bars after it, plus hist two bars before the fill. Bets without nmax + 1 bars ahead are dropped."""
+    fill bar (k = 0) to nmax + 1 bars after it, plus hist two bars before the fill. Bets without nmax + 1 bars ahead are dropped.
+    `block` (2026-09-12, audit F3): no path bar beyond the block's hard end (`block_calendar`) — beyond it every price and indicator
+    column is frozen at the hard-end bar and the universe median is zero, so any exit that has not fired resolves at the hard-end
+    close as a time exit and no later bar (the holdout, or the next block past its embargo) is ever read. P["kmax"] holds each bet's
+    last real column; P["beyond"] the frozen mask. block=None is the pre-audit behaviour (the recorded S12-S15 runs)."""
     bars = bars.sort_values(["ticker", "trade_date"]).reset_index(drop=True)
     pos = {t: (i0, i1) for t, (i0, i1) in ((t, (g.index[0], g.index[-1])) for t, g in bars.groupby("ticker", sort=False))}
     key = pd.Series(bars.index.values, index=pd.MultiIndex.from_arrays([bars.ticker, bars.trade_date]))
     idx = key.reindex(pd.MultiIndex.from_arrays([bets.ticker, bets.trade_date])).values
     ok = ~np.isnan(idx); idx = idx[ok].astype(int); bets = bets[ok].reset_index(drop=True)
     last = np.array([pos[t][1] for t in bets.ticker]); ok2 = idx + nmax + 1 <= last; idx = idx[ok2]; bets = bets[ok2].reset_index(drop=True)
-    off = np.arange(-2, nmax + 2); I = idx[:, None] + off[None, :]
+    off = np.arange(-2, nmax + 2); I = idx[:, None] + off[None, :]; k0 = 2
     A = {c: bars[c].values[I] for c in ("open", "high", "low", "close", "ema21", "atr14", "hist")}
     um = bars["umed"].fillna(0.0).values; A["umed"] = um[I]
     A["date"] = bars["trade_date"].values[I]; A["adj"] = bars["adj_factor"].values[I]
-    return {"bets": bets, "A": A, "k0": 2}
+    P = {"bets": bets, "A": A, "k0": k0}
+    if block is not None and len(bets):
+        _, hi, hard = block_calendar(bars["trade_date"].unique(), block)
+        assert (pd.to_datetime(bets.trade_date) <= hi).all(), "a bet is dated after the block's last entry date"
+        hard64 = np.datetime64(hard, "ns"); dates = A["date"].astype("datetime64[ns]")
+        kmax = (dates <= hard64).sum(axis=1) - 1                     # last column on or before the hard end (>= k0: the entry bar itself is inside the block)
+        beyond = np.arange(I.shape[1])[None, :] > kmax[:, None]; rows = np.arange(len(bets))
+        for c in ("open", "high", "low", "close", "ema21", "atr14", "hist", "date", "adj"):
+            A[c] = np.where(beyond, A[c][rows, kmax][:, None], A[c])
+        A["umed"] = np.where(beyond, 0.0, A["umed"])
+        P["kmax"] = kmax; P["beyond"] = beyond; P["hard_end"] = hard
+    return P
 
 def eval_cell(P: dict, S: float, prof: str, N: int) -> pd.DataFrame:
     """Vectorised first-event exits for one cell. Returns one row per bet (before the overlap skip)."""
@@ -247,7 +281,33 @@ def test_spec() -> None:
     c = np.full(n, 100.0); c[3] = 102.1; c[4] = 103.0; f = frame(c); sb = pd.DataFrame({"ticker": ["T"], "trade_date": [d[1]], "side": [-1.0], "px": [100.0]}); t = eval_cell(build_paths(f, sb), 2.0, "none", 40); assert t.reason[0] == "stop" and abs(t.ret[0] - (-np.log(103 / 100))) < 1e-9; chk += 1
     # (9) statistics helpers: prom drops the biggest win; bhy passes nothing on uniform p
     assert prom(np.array([0.02, 0.01, -0.01])) > prom(np.array([0.02, 0.01, -0.01]), True); assert not bhy(np.array([0.5, 0.6, 0.7])).any(); chk += 1
-    print(f"test-spec OK: {chk} assertions (4 negative); no lake file opened")
+        # (2026-09-12, audit F3) block calendar and path truncation
+    cal = pd.bdate_range("2021-11-01", "2022-03-31"); cal = cal[cal != pd.Timestamp("2022-01-17")]   # a 2021-12-31 .. 2022-01 calendar with MLK day out
+    lo_v, hi_v, hard_v = block_calendar(cal, "valid"); lo_t, hi_t, hard_t = block_calendar(cal, "train")
+    assert lo_v == pd.Timestamp("2022-02-01") and hard_v == pd.Timestamp("2024-12-31") and hi_t == pd.Timestamp("2021-12-31") and hard_t == pd.Timestamp("2022-01-31"), (lo_v, hard_t)   # 20 bars: Jan 3 .. Jan 31 2022
+    assert (~entries_in_block(pd.Series([pd.Timestamp("2022-01-05")]), cal, "valid")).all() and entries_in_block(pd.Series([pd.Timestamp("2022-02-01")]), cal, "valid").all(), "NEGATIVE: an entry inside the embargo must not be admissible"; chk += 1
+    try: block_calendar(cal, "holdout"); raise AssertionError("holdout must be refused")
+    except ValueError: chk += 1
+    # a train bet entered 5 bars before the hard end with a 40-bar path: every column beyond the hard end is frozen, the fixed exit resolves at the hard-end close, no later date is read
+    n2 = 120; d2 = pd.bdate_range("2021-11-01", periods=n2); d2 = d2[d2 != pd.Timestamp("2022-01-17")][:n2 - 1]
+    px_ = 100 + np.arange(len(d2)) * 0.5   # a rising close: without the freeze a long's 21-bar exit would be higher than the hard-end close
+    fb = pd.DataFrame({"ticker": "T", "trade_date": d2, "open": px_, "high": px_ + 0.2, "low": px_ - 0.2, "close": px_, "ema21": px_ - 1.0, "atr14": 1.0, "hist": 1.0, "adj_factor": 1.0, "umed": 0.001})
+    i_hard = int(np.where(d2 == pd.Timestamp("2022-01-31"))[0][0]); i_end = int(np.where(d2 == pd.Timestamp("2021-12-31"))[0][0]); ent = d2[i_end]   # the last train entry; 20 embargo bars follow
+    Pt = build_paths(fb, pd.DataFrame({"ticker": ["T"], "trade_date": [ent], "side": [1.0], "px": [float(px_[i_end])]}), 40, block="train")
+    assert Pt["kmax"][0] == 2 + 20 and (Pt["A"]["date"][0, Pt["kmax"][0]:] == np.datetime64(pd.Timestamp("2022-01-31"), "ns")).all() and (Pt["A"]["close"][0, 22:] == px_[i_hard]).all() and (Pt["A"]["umed"][0, 23:] == 0).all() and Pt["A"]["umed"][0, 22] != 0, "frozen path wrong"; chk += 1
+    t21 = eval_cell(Pt, 2.0, "none", 21)   # the 21st bar is the first beyond the hard end: the exit is the hard-end close, dated 2022-01-31
+    assert abs(t21.ret[0] - np.log(px_[i_hard] / px_[i_end])) < 1e-12 and pd.Timestamp(t21.exit_date[0]) == pd.Timestamp("2022-01-31") and t21.reason[0] == "time", "an exit past the hard end must resolve at the hard-end close"; chk += 1
+    Pn = build_paths(fb, pd.DataFrame({"ticker": ["T"], "trade_date": [ent], "side": [1.0], "px": [float(px_[i_end])]}), 40, block=None)
+    assert eval_cell(Pn, 2.0, "none", 21).ret[0] > t21.ret[0] + 1e-9, "NEGATIVE: without the block the path reads past the hard end (the recorded behaviour)"; chk += 1
+    # NEGATIVE: a stop that would only trigger after the hard end does not trigger (prices are frozen), and a bet dated inside the embargo is refused as a train entry
+    fb2 = fb.copy(); fb2.loc[fb2.trade_date > pd.Timestamp("2022-01-31"), "close"] = 50.0   # a crash after the hard end
+    Ps = build_paths(fb2, pd.DataFrame({"ticker": ["T"], "trade_date": [ent], "side": [1.0], "px": [float(px_[i_end])]}), 40, block="train")
+    assert eval_cell(Ps, 2.0, "none", 40).reason[0] == "time" and abs(eval_cell(Ps, 2.0, "none", 40).exit_px[0] - px_[i_hard]) < 1e-12, "NEGATIVE: a post-hard-end stop must not fire"; chk += 1
+    try: build_paths(fb, pd.DataFrame({"ticker": ["T"], "trade_date": [d2[i_end + 3]], "side": [1.0], "px": [100.0]}), 40, block="train"); raise AssertionError("late entry must be refused")
+    except AssertionError as e_:
+        if "must be refused" in str(e_): raise
+        chk += 1
+    print(f"test-spec OK: {chk} assertions (8 negative); no lake file opened")
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True); sub.add_parser("test-spec")

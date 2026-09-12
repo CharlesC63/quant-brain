@@ -116,10 +116,17 @@ mkdir -p "$L/s11"
 [ -f "$L/s11/s11_survey_quotes.parquet" ] || "$PY" research/S11-pre-earnings-straddle/code/s11_reach.py download --out "$L/s11/s11_survey_quotes.parquet"
 echo "   recorded 2026-09-06: events 61735 (cffe87c9eae1b470), survey quotes 310296 rows (b9746e2d714c4bdb)"
 
-echo "== 8/9 S12 early-entry table (operator rule, split-adjusted; no outcome column)"
+echo "== 8a/9 Vendor split table (703 mirror massive-stocks/corpactions/splits.parquet, verbatim; data audit 2026-09-12 F2)"
+mkdir -p "$L/corpactions"
+[ -f "$L/corpactions/splits.parquet" ] || aws s3 cp "$B/massive-stocks/corpactions/splits.parquet" "$L/corpactions/splits.parquet" --profile "$P" --only-show-errors
+echo "   sha256 $L/corpactions/splits.parquet = $(sha "$L/corpactions/splits.parquet") (recorded 2026-09-12: d176711949cd8c9a; 27,919 rows, ex_date 1978-10-25 -> 2026-09-29)"
+
+echo "== 8/9 S12 early-entry table (operator rule, vendor-split-adjusted since 2026-09-12; no outcome column)"
 mkdir -p "$L/s12"
-[ -f "$L/s12/s12_entries.parquet" ] || "$PY" research/S12-early-squeeze-entry/code/s12_entry.py build --panel "$L/s1_panel_v1/panel.parquet" --rank research/S1-surface-compression/code/strikes_rank_2016_2026.parquet --out "$L/s12/s12_entries.parquet"
-echo "   recorded 2026-09-06: fills_total 77756, fires_total 120013, split_bars_adjusted 489, gap_bars_excluded 264; entries sha256 f82e9396ac53dcb5, code 6bed149b56b96575"
+[ -f "$L/s12/s12_entries.parquet" ] || "$PY" research/S12-early-squeeze-entry/code/s12_entry.py build --panel "$L/s1_panel_v1/panel.parquet" --rank research/S1-surface-compression/code/strikes_rank_2016_2026.parquet --out "$L/s12/s12_entries.parquet" --splits "$L/corpactions/splits.parquet"
+echo "   $(tr -d '\n ' < "$L/s12/s12_entries.parquet.meta.json")"
+echo "   recorded 2026-09-06 (price-only split rule, the build S12-S18 ran on): fills_total 77756, fires_total 120013, split_bars_adjusted 489, gap_bars_excluded 264; entries sha256 f82e9396ac53dcb5, code 6bed149b56b96575"
+echo "   recorded 2026-09-12 (vendor split table d176711949cd8c9a, code 668ba21245f11c72): fills_total 77743, fires_total 120004, split_bars_adjusted 580, gap_bars_excluded 253, vendor_rows_unmatched 23; entries sha256 7911129e7fc1e9cd; features_daily 127835ac84e91c59; macro_daily fa3efc12505f70c2"
 
 echo "== 9/9 Dashboard datasets: CBOE index mirror (VIX, VIX3M, VVIX, SKEW) and the macro/breadth daily table"
 mkdir -p "$L/cboe_index" "$L/macro"

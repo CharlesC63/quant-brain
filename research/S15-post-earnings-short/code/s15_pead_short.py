@@ -23,7 +23,7 @@ def entries(f: pd.DataFrame, block: str, events: pd.DataFrame, lockout: int | No
     S11 s2) - the bar whose open carries the earnings gap; the signal is that bar's open against the prior close
     (co = log(open / prior close)); entry when co <= -GAP_SIGMA * sd90co, short at that open. Universe and ATR at the fill bar; gap_excl
     (split artefacts) excluded; the earnings exclusion is NOT applied (the event is the announcement). 20-bar lockout per name."""
-    lo, hi = X.BLOCKS[block]
+    lo, hi, _ = X.block_calendar(f.trade_date.unique(), block)   # embargo-aware: validation entries start 20 bars after the train end (audit 2026-09-12, F3; Runs 1-3 used the bare block dates)
     cal = np.array(sorted(f.trade_date.unique()), dtype="datetime64[ns]"); pos = np.searchsorted(cal, events.dstar.values.astype("datetime64[ns]"), side="right"); pos = np.clip(pos, 0, len(cal) - 1)
     key = set(zip(events.ticker, cal[pos])); m = pd.Series([k in key for k in zip(f.ticker, f.trade_date)], index=f.index)
     ok = f.in_universe & f.atr14.notna() & ~f.gap_excl & m & f.sd90co.notna() & (f.co <= -GAP_SIGMA * f.sd90co)
@@ -76,7 +76,7 @@ def family_srs() -> np.ndarray:
 
 def run(features: Path, block: str, out_dir: Path, rung: float) -> dict:
     f = prep(features); ev = load_events(); b = entries(f, block, ev); res = {"block": block, "rung_bp": rung, "n_entries": int(len(b))}
-    P = T.build_paths(f, b, X.NMAX); res["n_paths"] = int(len(P["bets"]))
+    P = T.build_paths(f, b, X.NMAX, block=block); res["n_paths"] = int(len(P["bets"]))   # paths frozen at the block's hard end (audit 2026-09-12, F3)
     e21 = T.eval_fixed(P, "E21"); e2 = X.overlap_skip(X.eval_cell(P, 2.0, "none", 40))
     res["exits"] = {}
     for name, t in (("E21", e21), ("E2", e2)):
@@ -97,7 +97,7 @@ def run(features: Path, block: str, out_dir: Path, rung: float) -> dict:
     (out_dir / f"{stem}.json").write_text(json.dumps(res, indent=1, default=float)); print(json.dumps({k: res[k] for k in ("block", "n_entries", "n_paths", "dsr_family", "verdict")}, indent=1, default=float)); return res
 
 def rates(features: Path, block: str = "train") -> None:
-    f = prep(features); ev = load_events(); b = entries(f, block, ev); lo, hi = X.BLOCKS[block]
+    f = prep(features); ev = load_events(); b = entries(f, block, ev); lo, hi, _ = X.block_calendar(f.trade_date.unique(), block)
     cal = np.array(sorted(f.trade_date.unique()), dtype="datetime64[ns]"); pos = np.clip(np.searchsorted(cal, ev.dstar.values.astype("datetime64[ns]"), side="right"), 0, len(cal) - 1); ev["pbar"] = cal[pos]
     evb = ev[(ev.pbar >= pd.Timestamp(lo)) & (ev.pbar <= pd.Timestamp(hi))]; u = f[f.in_universe & (f.trade_date >= lo) & (f.trade_date <= hi)]
     ann = u.merge(evb, left_on=["ticker", "trade_date"], right_on=["ticker", "pbar"], how="inner"); ny = u.groupby("ticker").trade_date.nunique().sum() / 252

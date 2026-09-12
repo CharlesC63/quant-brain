@@ -9,7 +9,8 @@ import json, hashlib, glob, sys
 from pathlib import Path
 import numpy as np, pandas as pd, pyarrow.parquet as pq
 ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "research/S12-early-squeeze-entry/code"))
-from s12_entry import split_adjust
+from s12_entry import load_vendor_splits, split_adjust
+VENDOR = load_vendor_splits(ROOT / "lake/corpactions/splits.parquet")   # vendor split table (data audit 2026-09-12, F2)
 ETFS = ["SPY", "QQQ", "IWM", "TLT", "IEF", "UUP", "HYG", "GLD"]
 MIN_CLOSE, MIN_DVOL = 10.0, 10_000_000.0
 
@@ -24,7 +25,7 @@ cols = ["ticker", "trade_date", "open", "high", "low", "close", "volume", "atm_i
 panel = pq.read_table(str(ROOT / "lake/s1_panel_v1/panel.parquet"), columns=cols).to_pandas(); panel["trade_date"] = pd.to_datetime(panel.trade_date)
 parts = []
 for i, (tk, g) in enumerate(panel.groupby("ticker", sort=False)):
-    g = split_adjust(g.sort_values("trade_date")); c = g.close
+    g = split_adjust(g.sort_values("trade_date"), VENDOR.get(tk)); c = g.close
     g["ret"] = c / c.shift(1) - 1; g["sma50"] = c.rolling(50).mean(); g["sma200"] = c.rolling(200).mean()
     g["hi252"] = c.rolling(252).max(); g["lo252"] = c.rolling(252).min()
     g["dvol21"] = (c / g.adj_factor * g.volume).rolling(21).mean(); g["raw_close"] = c / g.adj_factor
@@ -53,7 +54,7 @@ M = pd.DataFrame(index=idx).join(cbw).join(br).join(e).join(rg); M.index.name = 
 M["vix_bucket"] = pd.cut(M.VIX, [-1, 20, 25, 35, 1e9], labels=[0, 1, 2, 3]).astype(float)
 (ROOT / "lake/macro").mkdir(exist_ok=True); out = ROOT / "lake/macro/macro_daily.parquet"; M.reset_index().to_parquet(out, index=False)
 meta = {"rows": int(len(M)), "first": str(M.index.min().date()), "last": str(M.index.max().date()), "columns": list(M.columns),
-        "panel_sha256": hashlib.sha256((ROOT / "lake/s1_panel_v1/panel.parquet").read_bytes()).hexdigest()[:16], "code_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:16],
+        "panel_sha256": hashlib.sha256((ROOT / "lake/s1_panel_v1/panel.parquet").read_bytes()).hexdigest()[:16], "splits_sha256": hashlib.sha256((ROOT / "lake/corpactions/splits.parquet").read_bytes()).hexdigest()[:16], "code_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:16],
         "universe": "per date: raw close >= $10, 21d dollar volume >= $10M, ATM IV present, not inside an 80-bar post-gap exclusion", "built": pd.Timestamp.today().strftime("%Y-%m-%d")}
 Path(str(out) + ".meta.json").write_text(json.dumps(meta, indent=1)); print(json.dumps({k: meta[k] for k in ("rows", "first", "last", "built")}))
 print(M[["VIX", "vix_ratio", "n", "adv", "dec", "pct50", "pct200", "trin", "corr", "gamma", "SPY"]].tail(3).round(3).to_string())

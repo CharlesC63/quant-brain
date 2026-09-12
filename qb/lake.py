@@ -33,8 +33,9 @@ def block_bounds(block: str) -> tuple[pd.Timestamp, pd.Timestamp]:
 
 
 def bars(tickers: list[str], block: str, columns: tuple[str, ...] = ("open", "high", "low", "close", "volume", "adj_factor"), horizon_bars: int = 1) -> pd.DataFrame:
-    """Daily bars for `tickers` up to the block's end plus `horizon_bars` trading days after it (for the outcome of a
-    position entered on the last in-block day; never for a signal), with WARMUP_BARS of history before the start.
+    """Daily bars for `tickers` up to the block's end plus, for train only, `horizon_bars` trading days after it inside the embargo
+    window (for the outcome of a position entered on the last in-block day; never for a signal); for valid nothing past the block end
+    (the holdout is never read). WARMUP_BARS of history before the start.
     Columns: ticker, trade_date, <columns>, in_block (bool), after_block (bool). No position may be dated after the
     block end: the engine only takes positions where in_block is true."""
     lo, hi = block_bounds(block)
@@ -42,7 +43,10 @@ def bars(tickers: list[str], block: str, columns: tuple[str, ...] = ("open", "hi
     f["trade_date"] = pd.to_datetime(f["trade_date"])
     full_cal = np.array(sorted(f["trade_date"].unique()))
     k_hi = int(np.searchsorted(full_cal, np.datetime64(hi), side="right"))
-    hi_ext = pd.Timestamp(full_cal[min(k_hi + horizon_bars, len(full_cal)) - 1]) if len(full_cal) else hi
+    # outcome bars past the block end: train may read into its embargo window (never beyond it); valid reads none — the holdout is
+    # never read (data audit 2026-09-12, F3)
+    extra = min(horizon_bars, EMBARGO_BARS) if block == "train" else 0
+    hi_ext = pd.Timestamp(full_cal[min(k_hi + extra, len(full_cal)) - 1]) if len(full_cal) else hi
     f = f[f["trade_date"] <= hi_ext].sort_values(["ticker", "trade_date"]).reset_index(drop=True)
     cal = np.array(sorted(f["trade_date"].unique()))
     start_i = max(0, int(np.searchsorted(cal, np.datetime64(lo))) - WARMUP_BARS)

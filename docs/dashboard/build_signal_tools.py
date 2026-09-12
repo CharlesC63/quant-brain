@@ -16,7 +16,7 @@ from scipy.spatial.distance import squareform
 from scipy.stats import gaussian_kde
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "research/S9-fire-feature-importance/code")); sys.path.insert(0, str(ROOT / "research/S12-early-squeeze-entry/code")); sys.path.insert(0, str(ROOT / "research/S1b-v2-squeeze-fire-taught/code"))
-from s12_entry import split_adjust
+from s12_entry import load_vendor_splits, split_adjust
 R = lambda v, d=3: None if pd.isna(v) else round(float(v), d)
 out = {}
 
@@ -24,7 +24,8 @@ out = {}
 ev = pd.read_parquet(ROOT / "lake/s12/s12_entries.parquet", columns=["ticker", "trade_date", "fill", "in_universe", "ern_excl"]); ev["trade_date"] = pd.to_datetime(ev.trade_date)
 fills = ev[ev.fill & ev.in_universe & ~ev.ern_excl][["ticker", "trade_date"]]
 panel = pq.read_table(str(ROOT / "lake/s1_panel_v1/panel.parquet"), columns=["ticker", "trade_date", "open", "high", "low", "close", "volume"]).to_pandas(); panel["trade_date"] = pd.to_datetime(panel.trade_date)
-adj = pd.concat([split_adjust(g.sort_values("trade_date")) for _, g in panel.groupby("ticker", sort=False)], ignore_index=True); del panel
+VENDOR = load_vendor_splits(ROOT / "lake/corpactions/splits.parquet")
+adj = pd.concat([split_adjust(g.sort_values("trade_date"), VENDOR.get(tk)) for tk, g in panel.groupby("ticker", sort=False)], ignore_index=True); del panel
 feats = adj[["ticker", "trade_date"]].copy()
 for m in ("c2_trend_structure", "c3_composite_scores", "c4_oscillators", "c5_htf_alignment", "c6_extension", "c7_volume"):
     mod = importlib.import_module(f"ports.{m}"); f = mod.compute(adj).reset_index(drop=True)

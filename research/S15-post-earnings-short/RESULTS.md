@@ -77,3 +77,17 @@ The recorded means reproduce to the decimal under the recorded labels, so this i
 **(3) Holdout bars were read by validation outcomes.** 28 of the 4,131 validation bets exit after 2024-12-31 (latest exit 2025-01-16; entries up to 2024-12-13), because `build_paths` runs 41 bars past every fill on the full table and the block test is on the entry only; 53 train bets exit after 2021-12-31 (latest 2022-01-25, before validation's first entry of 2022-02-01, so no bar serves both blocks). Nothing was decided on those bars; the numbers stand as recorded; the successor truncates paths at the block end and keeps entries 41 bars clear of the holdout.
 
 **(4) Split-artefact exposure: none.** No train or validation bet holds a position across any of the 55 days the audit's volume test identifies as real price events misread as splits (audit F2).
+
+## Audit correction (2) — 2026-09-12 (later) · the validation embargo was not applied · no trial charged · a re-read of the recorded bet table
+
+**What the code did.** `entries()` admitted validation entries from the bare block start (`X.BLOCKS["valid"]`, 2022-01-01), not from the 21st trading bar after the train block as §8 states ("20-bar embargo at the block edge, inherited from the feature table's block rule" — the feature table carries no block rule; S16, S18 and the registry implement the embargo themselves, S13/S14/S15 did not). Run 3's first validation entry is **2022-01-05**; **68 of its 4,131 bets** were entered inside the embargo window (2022-01-03 → 2022-01-31), whose bars the last train bets' paths also read. Not a selection leak; a stated rule not applied.
+
+**Re-read with the embargo applied** (entries ≥ 2022-02-01, the same recorded table, month-clustered 95 % intervals):
+
+| | n | 5 bp + 3 % | day CI | week CI | month CI | p (m) | years > 0 |
+|---|---|---|---|---|---|---|---|
+| as recorded (Run 3) | 4,131 | +63.6 | [+7.7, +115.9] | [+4.0, +126.3] | [−5.5, +135.6] | .092 | 3/3 |
+| embargo applied | 4,063 | **+63.0** | [+13.9, +112.7] | [−2.6, +128.2] | **[−11.3, +136.3]** | .084 | 3/3 |
+| embargo applied, 0.5 % borrow | 4,063 | **+84.3** | | | **[+10.2, +157.5]** | .032 | |
+
+The 68 embargo-window bets averaged +95.7 bp. **The verdict is unchanged in both directions:** the DG-11 gate still fails at the declared 3 % borrow on the month interval (and now on the week interval too) and still passes at 0.5 %. **Code:** `s15_pead_short.py` now takes its entry window from `s12_exits.block_calendar` (embargo-aware) and freezes every path at the block's hard end (`build_paths(..., block=)`; audit F3), so the successor at the measured borrow runs on 2022-02 → 2024-12 with no holdout bar read; the new hash is recorded in its ledger row when it runs. Runs 1–3 stand as recorded on `b277e6262459f68f`.

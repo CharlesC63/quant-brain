@@ -11,6 +11,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pandas as pd
+
 from qb import engine as E
 from qb import features as F
 from qb import lake as L
@@ -56,7 +58,10 @@ def t3_lake_cut():
         L.bars(["SPY"], "holdout"); raise AssertionError("holdout served")
     except L.LakeError:
         pass
-    print(f"t3 lake: {len(b)} SPY rows, no position after {hi.date()} (one outcome bar beyond it), warm-up rows {warm}, holdout refused")
+    v = L.bars(["SPY"], "valid"); _, hv = L.block_bounds("valid")
+    assert v["trade_date"].max() <= hv and int(v["after_block"].sum()) == 0, "validation must hand out no bar past its end (the holdout is never read)"
+    assert v.loc[v["in_block"], "trade_date"].min() > pd.Timestamp("2022-01-31"), "validation entries must start after the 20-bar embargo"
+    print(f"t3 lake: {len(b)} SPY rows, no position after {hi.date()} (one outcome bar beyond it, inside the embargo), warm-up rows {warm}, holdout refused; valid: last bar {v['trade_date'].max().date()}, no bar past it, first in-block {v.loc[v['in_block'], 'trade_date'].min().date()}")
 
 
 def t4_s16_reference():
