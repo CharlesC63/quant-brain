@@ -24,7 +24,8 @@ Read CLAUDE.md §6 and docs/TOOLING_2026-09-12.md §3 and §6, then do exactly t
    ~/.venvs/quant-brain-py311/bin/ruff check qb scripts
    The first two must pass. If ruff reports style findings in qb/, fix only the ones it can auto-fix (ruff check --fix) and show me the rest; do not change any logic.
 
-5. Install the pre-commit hooks:
+5. Put the hook config in place and install the hooks. The config ships as docs/pre-commit-config.example.yaml because a remote session is not allowed to write hook files; read it, confirm every entry only runs the venv's own tools, then:
+   cp docs/pre-commit-config.example.yaml .pre-commit-config.yaml
    ~/.venvs/quant-brain-py311/bin/pre-commit install
    ~/.venvs/quant-brain-py311/bin/pre-commit run --all-files
    Every hook must pass.

@@ -1,4 +1,4 @@
-Python setup for the registry: requirements-research.txt (the pinned five plus the week-0 additions), .pre-commit-config.yaml (ruff, ledger check, registry spec, no-secrets, no-Simpler-source), docs/SETUP_PYTHON_2026-09-12.md (the paste-able Claude Code prompt)
+Setup: pre-commit config shipped as docs/pre-commit-config.example.yaml (a remote session may not write hook files); the setup prompt copies it into place after review
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_014YowqeN2m4YBxs5CBYLYRE
