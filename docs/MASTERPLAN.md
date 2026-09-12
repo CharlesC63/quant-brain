@@ -19,7 +19,7 @@ The codes stay as folder names, ledger keys and hash anchors; in prose and on th
 | S2 | **The dealer-gamma regime** | Can a gamma label be built from open interest, and does it change the fire? | label alive as a realized-vol regime; the fire effect reversed |
 | S3 | **The exit ladder** | Which exit rule fits the squeeze trade? | redirected — no entry to exit from |
 | S4 | **The regime router** | Does the morning regime label pick the best trade family for the day? | dead — worse than "sell premium every day" |
-| S5 | **The timeframe ladder** | Does the edge grow on lower timeframes, and do the daily regime rules invert intraday? | registered; needs the minute bars |
+| S5 | **The timeframe ladder** | Does the edge grow on lower timeframes, and do the daily regime rules invert intraday? | registered; the minute bars exist in the mirror for every name 2016-07 → 2026-07 (found 2026-09-12; `LAKE_ACCESS.md`) — an Athena extraction away |
 | S6 | **Zero-DTE base rates** | Do the taught 0DTE day-type rules have a base rate? | registered, runs last |
 | S7 | **Gamma-gated index premium** | Does gating SPX put-spread selling on positive gamma add money? | dead — the gate ran the wrong way |
 | S8 | **Cross-sectional straddles** | Do single-name straddle sorts on IV−HV, term slope or idio vol earn a spread that survives costs? | dead — costs; family closed at 6 |

@@ -49,3 +49,6 @@ Purged by date on the stacked event table (multi-timeframe fires on the same ind
 
 ## Note — 2026-09-06 · operator statement: "I do trade on daily"
 Amendment 1's premise that "the desk does not primarily trade daily fires" is corrected: the desk trades the daily chart as well as 195m/78m. The daily null (S1b-v2) is therefore a direct measurement of part of the desk's trading, not one point on a curve the desk never uses. This study's questions (A), (B) and (D) stand unchanged for the intraday part; its motivation no longer includes the claim that the daily result is irrelevant to the desk.
+
+## Note — 2026-09-12 (late): the single-name and ETF minute bars exist
+`massive/us_stocks_sip/minute_aggs_v1/` in the 703 mirror holds 1-minute bars for every listed name and ETF, 2016-07-05 → 2026-07-02 (45.5 GB gz; `sources/data-lake/LAKE_ACCESS.md` "Single-name and ETF minute bars"), alongside the index files 2023 → 2026-07. Arms (A) and (B) are therefore runnable on the desk's own names, not only on indices, and the intraday-sample limit stated above applies to the index arm only; the single-name arms have the panel's full nine years. Nothing here is registered or re-cut by this note; the arms, hurdles and trial counts stand as written and any run is a new ledger row.
