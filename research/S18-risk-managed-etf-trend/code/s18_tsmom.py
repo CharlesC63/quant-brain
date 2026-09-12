@@ -139,4 +139,5 @@ if __name__ == "__main__":
     if a.block == "holdout": sys.exit("refused: the holdout is opened once, by the operator, with its own ledger row")
     if a.cmd == "rates": rates(a.features, a.block); sys.exit(0)
     if not a.i_have_a_ledger_row: sys.exit("refused: write the ledger row first (--i-have-a-ledger-row)")
+    sys.path.insert(0, str(ROOT)); from qb.ledger import require_row; require_row("S18-risk-managed-etf-trend", a.block)   # 2026-09-12: the row itself is checked, not the flag
     run(a.features, a.block, a.out_dir, a.rung)
