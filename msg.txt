@@ -1,4 +1,4 @@
-CLAUDE.md §4a: record that the 2026-09-12 work is committed as 915be76
+S21 review note: the A2 drawdown comparison was leverage-confounded (raw -7.84 vs vol-matched -4.95 against -3.79); dSharpe -0.55 unchanged; missing-month handling recorded
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_014YowqeN2m4YBxs5CBYLYRE
