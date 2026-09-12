@@ -107,14 +107,22 @@ def load_fills(path: Path = FILLS) -> pd.DataFrame:
 
 def run(out_dir: Path, rung: float = X.HEADLINE) -> dict:
     b = pd.read_parquet(BETS_A3); b["trade_date"] = pd.to_datetime(b["trade_date"]); b["dt"] = b["trade_date"].dt.strftime("%Y-%m-%d")
+    # the recorded fill px is SPLIT-ADJUSTED (the feature table); the minute bars are RAW. Compare in raw units: px_raw = px / adj_factor.
+    # (The first pass of 2026-09-12 compared adjusted to raw and produced deviations up to a factor of four on names with a later split; charged as row 5.)
+    adj = pd.read_parquet(ROOT / "lake/features/features_daily.parquet", columns=["ticker", "trade_date", "adj_factor"], filters=[("ticker", "in", sorted(b["ticker"].unique()))])
+    adj["trade_date"] = pd.to_datetime(adj["trade_date"]); b = b.merge(adj, on=["ticker", "trade_date"], how="left"); assert b["adj_factor"].notna().all(), "adj_factor missing for a bet"
+    b["px_raw"] = b["px"] / b["adj_factor"]
     f = load_fills(); spy = f[f["ticker"] == "SPY"].set_index("dt")
     m = b.merge(f[f["ticker"] != "SPY"], on=["ticker", "dt"], how="left")
-    res = {"arm": "A4", "block": "valid", "headline_fill": HEADLINE_FILL, "fill_defs": FILL_DEFS, "n_bets": int(len(b)), "n_with_minutes": int(m["F0"].notna().sum()), "n_with_5_bars": int((m["n_bars_5"] == 5).sum())}
-    # consistency: the recorded fill (px = the daily open) against the 09:30 bar's open
-    dv = np.log(m["F0"] / m["px"]); res["daily_open_vs_0930_open"] = {"median_bp": float(dv.median() * 1e4), "p95_abs_bp": float(dv.abs().quantile(.95) * 1e4), "share_within_1bp": float((dv.abs() < 1e-4).mean())}
+    res = {"arm": "A4", "block": "valid", "headline_fill": HEADLINE_FILL, "fill_defs": FILL_DEFS, "n_bets": int(len(b)), "n_with_minutes": int(m["F0"].notna().sum()), "n_with_5_bars": int((m["n_bars_5"] == 5).sum()), "bets_adj_factor_ne_1": int((b["adj_factor"] != 1).sum())}
+    # consistency gate: the recorded fill (the daily open, raw) must BE the 09:30 bar's open; anything else is a data mismatch, not slippage
+    dv = np.log(m["F0"] / m["px_raw"]); res["daily_open_vs_0930_open"] = {"median_bp": float(dv.median() * 1e4), "p95_abs_bp": float(dv.abs().quantile(.95) * 1e4), "share_within_1bp": float((dv.abs() < 1e-4).mean()), "n_beyond_10bp": int((dv.abs() > 1e-3).sum())}
+    if (dv.abs() > 1e-3).mean() > 0.01: sys.exit(f"refused: the daily open and the 09:30 bar's open disagree by more than 10 bp on {(dv.abs() > 1e-3).mean():.1%} of bets — a units or symbol mismatch, not a fill; fix the join before reading anything")
+    m = m[dv.abs() <= 1e-3]   # the handful with a genuine open mismatch are dropped and counted, never re-priced
+    res["n_dropped_open_mismatch"] = int(res["n_with_minutes"] - m["F0"].notna().sum())
     res["fills"] = {}; series = {}
     for k in ("F0", "F1", "F5", "F15", "FWORST"):
-        t = m[m["F0"].notna() & m[k].notna()].copy(); d = np.log(t[k] / t["px"])   # a short filled at F instead of the daily open
+        t = m[m["F0"].notna() & m[k].notna()].copy(); d = np.log(t[k] / t["px_raw"])   # a short filled at F instead of the daily open, raw units
         for c in ("ret", "adj", "adj_0", "adj_5", "adj_10"): t[c] = t[c] + d
         st = stats_for(t, rung); st["slippage_bp_mean"] = float(d.mean() * 1e4); st["slippage_bp_median"] = float(d.median() * 1e4); st["slippage_bp_p10"] = float(d.quantile(.1) * 1e4)
         st["gate_dg11"] = bool(st["mean"] > 0 and st["excl0_all"] and st["years_pos_share"] >= 2 / 3 and st["psr0"] >= 0.95) if "psr0" in st else None
@@ -130,6 +138,7 @@ def run(out_dir: Path, rung: float = X.HEADLINE) -> dict:
     res["verdict"] = f"headline {HEADLINE_FILL}: DG-11 {'PASS' if h['gate_dg11'] else 'FAIL'} (mean {h['mean']*1e4:+.1f} bp, PSR {psr:.4f})"
     out_dir.mkdir(parents=True, exist_ok=True); (out_dir / "s15_A4_valid.json").write_text(json.dumps(res, indent=1, default=float))
     series[HEADLINE_FILL].drop(columns=["dt"]).to_parquet(out_dir / "s15_A4_valid_bets.parquet", index=False)
+    res["missing_0930_tickers_top"] = m[m["F0"].isna()]["ticker"].value_counts().head(10).to_dict() if m["F0"].isna().any() else {}
     pd.DataFrame({k: {"n": v["n"], "slippage_bp": v["slippage_bp_mean"], "mean_bp": v["mean"] * 1e4, "month_lo": v["ci_month"][0] * 1e4, "month_hi": v["ci_month"][1] * 1e4, "years": v["years_pos"], "t_month": v["t_month"]} for k, v in res["fills"].items()}).T.to_csv(out_dir / "s15_A4_valid_fills.csv")
     print(json.dumps({k: res[k] for k in ("n_bets", "n_with_minutes", "daily_open_vs_0930_open", "spy_leg_first5_bp", "verdict")}, indent=1, default=float)); return res
 

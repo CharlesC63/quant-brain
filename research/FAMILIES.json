@@ -47,8 +47,8 @@
       ]
     },
     "directional batch": {
-      "recorded_total": 32,
-      "status": "open; S15 reopened as 31 on the measured borrow and re-read at the measured opening fill as 32 (Amendment 4, 2026-09-12 late)",
+      "recorded_total": 33,
+      "status": "open; S15 rows 31–33 on 2026-09-12 late (measured borrow, the fill re-read voided on a units error, the corrected fill re-read)",
       "charges": [
         {
           "study": "S13-directional-assembly-line",
@@ -62,8 +62,8 @@
         },
         {
           "study": "S15-post-earnings-short",
-          "trials": 5,
-          "note": "27–28 train (Run 1 expiry-day error charged, Run 2 announcement gap), 29 validation under DG-11, 31 validation at the measured borrow (Amendment 3), 32 validation re-read at the measured opening fill (Amendment 4)"
+          "trials": 6,
+          "note": "27–28 train (Run 1 expiry-day error charged, Run 2 announcement gap), 29 validation under DG-11, 31 validation at the measured borrow (Amendment 3), 32 fill re-read voided (adjusted vs raw units), 33 fill re-read corrected (Amendment 4)"
         },
         {
           "study": "S18-risk-managed-etf-trend",
