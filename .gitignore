@@ -12,3 +12,6 @@ research/S12-early-squeeze-entry/out/*.parquet
 
 # S15 per-bet table (reproducible from the study code; the JSON and splits CSV are tracked)
 research/S15-post-earnings-short/out/*.parquet
+
+# Cowork desktop app output folder (not part of the record)
+Claude outputs/
