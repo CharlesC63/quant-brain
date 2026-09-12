@@ -1,0 +1,22 @@
+# quant-brain research venv — ~/.venvs/quant-brain-py311 (Python 3.11)
+# The four lines the record already pins (CLAUDE.md §6). Do not change these without a RESULTS note.
+pandas==2.3.3
+numpy==2.2.6
+pyarrow==25.0.1
+scipy==1.17.1
+scikit-learn==1.9.0
+
+# Added 2026-09-12 for the registry (docs/TOOLING_2026-09-12.md §3). Lower bounds only; the exact
+# versions installed are frozen into requirements-research.lock.txt by the setup instructions.
+pandera>=0.20
+duckdb>=1.1
+pandas-market-calendars>=4.4
+statsmodels>=0.14
+arch>=7.0
+hypothesis>=6.100
+pytest>=8.0
+ruff>=0.6
+pre-commit>=3.7
+
+# NOT here on purpose: alpaca-py (week 5), tastytrade (discretionary desk only), lean (week 6, needs Docker),
+# thetadata (needs Python 3.12, own venv, only under DG-6), databento (fill audits only), claude-agent-sdk (week 11).

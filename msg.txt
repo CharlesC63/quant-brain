@@ -1,4 +1,4 @@
-docs/TOOLING_2026-09-12.md: connectors, packages, skills and the .claude/ layout for the LLM-run operation (four official MCP servers, package versions, the seat allow-lists, install order tied to the build order; S17 industry field recorded as a DG-6 question)
+Python setup for the registry: requirements-research.txt (the pinned five plus the week-0 additions), .pre-commit-config.yaml (ruff, ledger check, registry spec, no-secrets, no-Simpler-source), docs/SETUP_PYTHON_2026-09-12.md (the paste-able Claude Code prompt)
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_014YowqeN2m4YBxs5CBYLYRE
