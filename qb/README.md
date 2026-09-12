@@ -35,7 +35,7 @@ Blocks: train 2016-07-01 → 2021-12-31, validation 2022-01-01 → 2024-12-31 wi
 
 ## What is not built
 
-The Reader and Critic as scripted seats, the fill simulator on the Alpaca options feed, the LEAN harness, the risk YAML, the journal table, and an options archetype for the engine. In order, per the blueprint §8.
+The Reader and Critic as scripted seats (both briefs exist — `skills/research-critique/`, `skills/study-registrar/` — and run as subagents from `docs/claude-agents/`; neither is on a schedule), the fill simulator on the Alpaca options feed, the LEAN harness, the risk YAML, the journal table, and an options archetype for the engine. In order, per the blueprint §8.
 
 ## Guard status of the existing study scripts
 

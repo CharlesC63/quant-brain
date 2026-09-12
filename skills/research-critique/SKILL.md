@@ -1,6 +1,6 @@
 ---
 name: research-critique
-description: The Critic seat of the quant-brain research line. Adversarial review of one study (its HYPOTHESIS, code, spec and RESULTS) against the template and the doctrine, in a fresh context that never saw the run. Use when a study is registered, when its code is spec-tested, and when its RESULTS are written, before anything is quoted. Output is a defect list and a verdict. It never proposes an arm.
+description: The Critic seat of the quant-brain research line. Adversarial review of one study (its HYPOTHESIS, code, spec and RESULTS) against the template and the doctrine, in a fresh context that never saw the run. Use on a Reader's draft before any ledger row exists (the pre-registration read, 2026-09-12 late), when a study is registered, when its code is spec-tested, and when its RESULTS are written, before anything is quoted. Output is a defect list and a verdict. It never proposes an arm.
 ---
 
 # research-critique — the Critic seat
@@ -36,6 +36,10 @@ Take one pass through each lens and add findings that the seven questions did no
 - **Direction.** Is the mechanism stated, and is it distinct from every open and dead study in the same family? A registration that differs from a dead one in parameter rather than mechanism is a trial spent against the whole family. Read `research/CEMETERY.md` for the family.
 - **The desk.** Does the event correspond to a trade the operator takes, at the timeframe the operator trades, or is it an analogy? S1b-v2 measured the next-open fire trigger while the desk enters during the compression. Say which it is.
 - **Consistency.** Do the numbers in RESULTS agree with each other, with the ledger, with CLAUDE.md §4 and MASTERPLAN §3 where they are quoted, and with the study's own `.meta.json` hashes?
+
+## The pre-registration read (added 2026-09-12, late)
+
+A draft from the Reader seat (`skills/study-registrar/`) arrives with `Status: PROPOSED — NOT REGISTERED`, a row in `research/PROPOSALS.md`, no code, no ledger row and no RESULTS. Read it against the questions that apply before a run — Q1 (a spec is named and the event is defined at bar close on an object the lake holds), Q2 (the pass branch is reachable on the block: the cost floor against the prior, the event count against item (g), the month-clustered t the block can deliver against the gate registered for), Q4 (the family and its N match `research/FAMILIES.json` and the charge is arm × block), Q6 (the prior is written, haircut, and labelled doctrine / literature / record-derived, with any selection stated in §0) — and the Direction lens with particular care: name the open or dead study whose mechanism the draft restates, if there is one, and say whether the difference is a mechanism or a parameter. Q3, Q5 and Q7 are 'not applicable before a run' and are said to be. The verdict uses the same words; a BLOCKING finding stops the ledger row from being written, which is the point of reading first (CLAUDE.md §3, rule of 2026-09-12 late).
 
 ## What you must not do
 
