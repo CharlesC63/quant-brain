@@ -14,7 +14,7 @@ repos:
         language: system
         pass_filenames: false
       - id: registry-spec
-        name: qb registry spec (6 tests, ~1 s)
+        name: qb registry spec (8 tests, ~5 s)
         entry: bash -c '~/.venvs/quant-brain-py311/bin/python -m qb.tests.test_registry'
         language: system
         pass_filenames: false
