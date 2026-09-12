@@ -12,7 +12,11 @@ from scipy.stats import skew, kurtosis
 ROOT = Path(__file__).resolve().parents[3]
 for p in ("research/S12-early-squeeze-entry/code", "research/S13-directional-assembly-line/code", "research/S14-triggers-without-simpler/code"): sys.path.insert(0, str(ROOT / p))
 import s12_exits as X, s13_assembly as A, s14_triggers as T
-GAP_SIGMA = 0.5; HOLD = 21; BORROW = {"b05": 0.005, "b3": 0.03, "b10": 0.10}; HEADLINE_BORROW = "b3"
+GAP_SIGMA = 0.5; HOLD = 21
+# Borrow rungs. Runs 1-3 (2026-09-07): declared 0.5 / 3 / 10 %, headline 3 %. Amendment 3 (2026-09-12): the operator's thinkorswim check on twenty
+# post-earnings down-gap names - 16 easy-to-borrow at general collateral (0 %), BEAM 0.6-1.2 %, GPRO 2.8-4.5 %, SGML 3.2-6.0 %, FIG 2.5-5.0 % -
+# sample mean 0.65 % per year = the MEASURED rung and the headline; 0 % (the modal name), 0.5 % (the DG-11 rung of Run 3) and 3 % reported beside it.
+BORROW = {"b0": 0.0, "b05": 0.005, "b065": 0.0065, "b3": 0.03}; HEADLINE_BORROW = "b065"
 EVENTS = ROOT / "lake/s11/s11_events.parquet"
 
 def load_events(path: Path = EVENTS) -> pd.DataFrame:
@@ -40,7 +44,7 @@ def entries(f: pd.DataFrame, block: str, events: pd.DataFrame, lockout: int | No
 
 def prep(features: Path) -> pd.DataFrame:
     f = T.prep(A.load_features(features))
-    dv = (f.close * f.volume).groupby(f.ticker).rolling(21, min_periods=15).mean().reset_index(level=0, drop=True); f["dv21"] = dv
+    dv = (f.close / f.adj_factor * f.volume).groupby(f.ticker).rolling(21, min_periods=15).mean().reset_index(level=0, drop=True); f["dv21"] = dv   # RAW dollar volume (audit 2026-09-12 F1: Runs 1-3 used the split-adjusted close here)
     u = f[f.in_universe & f.dv21.notna()]; f["dv_pct"] = u.groupby("trade_date").dv21.rank(pct=True).reindex(f.index)
     return f
 
@@ -74,7 +78,7 @@ def family_srs() -> np.ndarray:
     s14 = pd.read_csv(ROOT / "research/S14-triggers-without-simpler/out/s14_A1_train_pairs.csv").groupby("rule").sr_per_bet.max().values
     return np.concatenate([s13, s14])
 
-def run(features: Path, block: str, out_dir: Path, rung: float) -> dict:
+def run(features: Path, block: str, out_dir: Path, rung: float, arm: str | None = None) -> dict:
     f = prep(features); ev = load_events(); b = entries(f, block, ev); res = {"block": block, "rung_bp": rung, "n_entries": int(len(b))}
     P = T.build_paths(f, b, X.NMAX, block=block); res["n_paths"] = int(len(P["bets"]))   # paths frozen at the block's hard end (audit 2026-09-12, F3)
     e21 = T.eval_fixed(P, "E21"); e2 = X.overlap_skip(X.eval_cell(P, 2.0, "none", 40))
@@ -92,7 +96,7 @@ def run(features: Path, block: str, out_dir: Path, rung: float) -> dict:
     res["psr_single"] = {"psr0": res["dsr_family"]["psr0"], "note": "single pre-specified test; the hurdle on the validation block (HYPOTHESIS s5)"}
     res["h1_train_measurement"] = bool(hs["h1"]); res["verdict"] = ("H1 holds on this block at the headline borrow rung" if hs["h1"] else "H1 fails on this block at the headline borrow rung")
     if block == "valid": res["verdict"] += f"; validation PSR {res['psr_single']['psr0']:.3f} (pass at >= 0.95)"
-    out_dir.mkdir(parents=True, exist_ok=True); stem = f"s15_{'A1' if block == 'train' else 'A2'}_{block}"
+    out_dir.mkdir(parents=True, exist_ok=True); stem = f"s15_{arm or ('A1' if block == 'train' else 'A2')}_{block}"
     splits(head, b, rung).to_csv(out_dir / f"{stem}_splits.csv", index=False); head.to_parquet(out_dir / f"{stem}_bets.parquet", index=False)
     (out_dir / f"{stem}.json").write_text(json.dumps(res, indent=1, default=float)); print(json.dumps({k: res[k] for k in ("block", "n_entries", "n_paths", "dsr_family", "verdict")}, indent=1, default=float)); return res
 
@@ -148,12 +152,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True); sub.add_parser("test-spec")
     for name in ("rates", "run", "truncate-test"):
         r = sub.add_parser(name); r.add_argument("--features", type=Path, default=ROOT / "lake/features/features_daily.parquet"); r.add_argument("--block", default="train")
-        r.add_argument("--out-dir", type=Path, default=ROOT / "research/S15-post-earnings-short/out"); r.add_argument("--rung", type=float, default=X.HEADLINE); r.add_argument("--i-have-a-ledger-row", action="store_true")
+        r.add_argument("--out-dir", type=Path, default=ROOT / "research/S15-post-earnings-short/out"); r.add_argument("--rung", type=float, default=X.HEADLINE); r.add_argument("--i-have-a-ledger-row", action="store_true"); r.add_argument("--arm", default=None, help="output stem arm label (A3 for the measured-borrow validation run)")
     a = ap.parse_args()
     if a.cmd == "test-spec": test_spec(); sys.exit(0)
     if a.cmd == "truncate-test": truncate_test(a.features)
     if a.block == "holdout": sys.exit("refused: the holdout is opened once, by the operator, with its own ledger row")
     if a.cmd == "rates": rates(a.features, a.block); sys.exit(0)
     if not a.i_have_a_ledger_row: sys.exit("refused: write the ledger row first (--i-have-a-ledger-row)")
-    sys.path.insert(0, str(ROOT)); from qb.ledger import require_row; require_row("S15-post-earnings-short", a.block)   # 2026-09-12: the row itself is checked, not the flag
-    run(a.features, a.block, a.out_dir, a.rung)
+    sys.path.insert(0, str(ROOT)); from qb.ledger import require_row; require_row("S15-post-earnings-short", a.block, arm=a.arm)   # 2026-09-12: the row itself is checked, not the flag
+    run(a.features, a.block, a.out_dir, a.rung, a.arm)

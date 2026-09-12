@@ -57,3 +57,36 @@ Train 2016-07 → 2021-12; validation 2022-01 → 2024-12 (20-bar embargo at the
 
 ## Amendment 2 — 2026-09-07 late, **before any validation outcome was computed** (trial-consuming: the validation run is row 3)
 Under **DG-11** (MASTERPLAN §6, ruled the same night under the operator's delegation), the validation block is opened for the corrected event (Amendment 1) as **arm A2, directional family 29 — the test of the claim**. The gate on validation, written now: at 5 bp per side + 3 % borrow, **mean > 0 with the 95 % interval excluding zero under all three cluster units; ≥ 2 of the 3 validation years positive; PSR ≥ 0.95 at N = 1** (no directional rule has been confirmed on this block before; every later confirmation raises N for all). **The registered §5 A2 criteria that DG-11 removes — the month-clustered t ≥ 3 floor and the DSR at the family N — are reported beside the gate and are not required for paper admission; they remain the gate for real money.** A pass admits the **hedged** form to Layer 3 paper (short the name at the announcement-morning open, long SPY at the same open for the same notional, both closed 21 bars later): the train run showed the effect is relative to the universe (raw −9.6 bp) and an outright short is not the trade. Validation entries (from `rates --block valid`, no outcome read): **4,136**, all short; the embargo of 20 bars after 2021-12-31 is inherited from the feature table's block rule. Stopping rule: a fail → CEMETERY stands and no further block is opened; a pass → paper, the holdout stays closed.
+
+## Amendment 3 — 2026-09-12 (late), before any outcome was computed: the measured borrow rung, the corrected inputs, and the validation run as directional 31
+
+**Trigger.** Run 3's disposition: the event reopens as one new trial on the validation block "if … an operator check of the hard-to-borrow status and fee that thinkorswim shows on twenty recent post-earnings down-gap names … puts the fee at or under 0.5 % per year". The operator delivered the check on 2026-09-12 (verbatim, as received; the fees on the hard-to-borrow names are the ranges the operator reported, not exact quotes):
+
+| Ticker | Name | Borrow status (TOS) | Typical annual fee |
+|---|---|---|---|
+| INTC | Intel | ETB | 0.00 % (general collateral) |
+| CRWD | CrowdStrike | ETB | 0.00 % |
+| DELL | Dell Technologies | ETB | 0.00 % |
+| MRNA | Moderna | ETB | 0.00 % |
+| SNOW | Snowflake | ETB | 0.00 % |
+| PATH | UiPath | ETB | 0.00 % |
+| LULU | Lululemon | ETB | 0.00 % |
+| DOCS | Doximity | ETB | 0.00 % |
+| PINS | Pinterest | ETB | 0.00 % |
+| MRVL | Marvell | ETB | 0.00 % |
+| AMGN | Amgen | ETB | 0.00 % |
+| HWM | Howmet | ETB | 0.00 % |
+| CASY | Casey's | ETB | 0.00 % |
+| GPRO | GoPro | HTB | ≈ 2.8–4.5 % |
+| BEAM | Beam Therapeutics | HTB / ETB border | ≈ 0.6–1.2 % |
+| SRPT | Sarepta | ETB | 0.00 % |
+| SGML | Sigma Lithium | HTB | ≈ 3.2–6.0 % |
+| CHWY | Chewy | ETB | 0.00 % |
+| FIG | Figma / Appian peers | HTB | ≈ 2.5–5.0 % |
+| WBA | Walgreens | ETB | 0.00 % |
+
+**The measured rung.** 16 of 20 names borrow at general collateral (0 %); one sits at 0.6–1.2 %; three are hard to borrow at 2.5–6 %. The event does not select on borrow status (the lake carries none, and the "liquid third" concentration was withdrawn by the audit), so the honest single rung is the sample mean over all twenty, using the midpoints of the reported ranges: (16 × 0 + 0.9 + 3.65 + 4.6 + 3.75) / 20 = **0.65 % per year — the headline**. Reported beside it: 0 % (the modal name), 0.5 % (the rung Run 3's gate was written at) and 3 % (Runs 1–3's declared rung). Every rung is a cost assumption, not a parameter; nothing else in §2 changes.
+
+**The corrected inputs (data audit 2026-09-12).** The run uses the rebuilt feature table (`lake/features/features_daily.parquet` **127835ac84e91c59**, split-adjusted from the vendor table `lake/corpactions/splits.parquet` d176711949cd8c9a; the price-only rule of the earlier build adjusted real ±50–300 % days away, none of which any Run 1–3 bet spanned), the embargo-aware validation window (entries from 2022-02-01 through `s12_exits.block_calendar`; Run 3 admitted 68 January-2022 bets), paths frozen at 2024-12-31 (Run 3 read 28 exits in January 2025), and dollar-volume terciles on raw dollar volume (Run 2–3's terciles were cut on split-adjusted prices; descriptive only). Code `s15_pead_short.py` **60ce3e555e6b7bc7** (`test-spec` 9 assertions, 5 negative; `truncate-test` on the rebuilt table recorded in the ledger row); other inputs S11 events cffe87c9eae1b470, macro fa3efc12505f70c2. Entry rates before any outcome: validation **4,069** entries (30.4 % of 13,402 in-universe announcement bars, 0.99 per name-year; train 6,060). The train block is **not** re-run: its measurement stands (Run 2, +83.8 bp at 3 %, +104.9 at 0.5 %).
+
+**The gate, restated before the run (DG-11, unchanged from Amendment 2, now at the measured rung):** at 5 bp per side + 0.65 % borrow on the validation block, mean > 0 with the 95 % interval excluding zero under all three cluster units (entry date, ISO week, month), ≥ 2 of the 3 validation years positive, PSR ≥ 0.95 at N = 1 (no directional rule has yet been confirmed on this block). The t ≥ 3 floor and the family DSR are reported beside it and remain the gate for real money. **A pass admits the hedged form (short the name, long SPY for the same notional at the announcement-morning open, both closed at the close 21 bars later) to Layer 3 paper under the blueprint's own fill simulator; a fail closes the event on this lake.** Trial: **arm A3 on validation, directional batch 31** (ledger row 4). The holdout stays closed.

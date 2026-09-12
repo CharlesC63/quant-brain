@@ -25,7 +25,7 @@ python -m qb.tests.test_registry          # 8 spec tests, ~5 s; must pass before
 3. `lake.bars` hands out no position after the block end and refuses the holdout.
 4. **The reference implementation.** The plan `{universe: [SPY], signal: 1.0, archetype: overnight_hold}` on the train block reproduces `research/S16-overnight-index-hold/out/s16_A1_train.json` for SPY at all three rungs: 1,381 nights, +3.7893 bp a night at 0.5 bp, Sharpe 0.7678, drawdown −0.3509, to 1e-6 bp and 1e-9 on the Sharpe.
 5. **E1.** The oracle plan (sign of tonight's close-to-open return, held overnight) is rejected by `validate()`; run through the sandbox engineer path it posts Sharpe 10.2 and PSR 1.0000. Deflation cannot catch a contaminated information set. The structural guard is what does (Gençay 2026).
-6. Every family's charge list in `research/FAMILIES.json` sums to the recorded total (index premium 8, directional 30).
+6. Every family's charge list in `research/FAMILIES.json` sums to the recorded total (index premium 8, directional 31 since S15 Amendment 3, 2026-09-12).
 7. **The fill convention.** The default `open_t+1` return for a `daily_hold` signal reproduces the lake's open-to-open series exactly; `close_t` without a reason, `overnight_hold` with an undeclared non-constant signal, and `open_t+1` on `overnight_hold` are rejected.
 8. **The universe policy.** GME under `liquid_chain` carries no position on its 626 ineligible train bars (the 80-bar exclusion after 2021-01-29, earnings windows, out-of-universe days); a single name without the policy is rejected.
 
