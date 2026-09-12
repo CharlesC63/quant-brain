@@ -32,11 +32,12 @@ def block_bounds(block: str) -> tuple[pd.Timestamp, pd.Timestamp]:
     return pd.Timestamp(lo), pd.Timestamp(hi)
 
 
-def bars(tickers: list[str], block: str, columns: tuple[str, ...] = ("open", "high", "low", "close", "volume", "adj_factor"), horizon_bars: int = 1) -> pd.DataFrame:
+def bars(tickers: list[str], block: str, columns: tuple[str, ...] = ("open", "high", "low", "close", "volume", "adj_factor", "in_universe", "ern_excl", "gap_excl"), horizon_bars: int = 1) -> pd.DataFrame:
     """Daily bars for `tickers` up to the block's end plus, for train only, `horizon_bars` trading days after it inside the embargo
     window (for the outcome of a position entered on the last in-block day; never for a signal); for valid nothing past the block end
     (the holdout is never read). WARMUP_BARS of history before the start.
-    Columns: ticker, trade_date, <columns>, in_block (bool), after_block (bool). No position may be dated after the
+    Columns: ticker, trade_date, <columns>, in_block (bool), after_block (bool). No position may be dated after the `in_universe`, `ern_excl`, `gap_excl` are the feature table's per-date universe,
+    earnings-window and split-gap flags (the engine applies them under universe_policy 'liquid_chain').
     block end: the engine only takes positions where in_block is true."""
     lo, hi = block_bounds(block)
     f = pd.read_parquet(FEATURES_DAILY, columns=["ticker", "trade_date", *columns], filters=[("ticker", "in", list(tickers))])

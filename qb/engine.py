@@ -7,8 +7,11 @@ refuses to run without a ledger row (or, in the sandbox, without writing its own
 
 Costs are charged per unit of notional traded at each rung in basis points per side. Archetypes:
     overnight_hold  position w_t from the signal at close t, held to open t+1; cost 2 × rung × |w_t| per night
-    daily_hold      position w_t from the signal at close t, held to close t+1; cost rung × |w_t − w_{t−1}|
-    vol_target      w_t = clip(target_var / realized_var_window, 0, cap) × base signal, held close to close
+    daily_hold      position w_t from the signal at close t; fill "open_t+1" (default): held open t+1 -> open t+2;
+                    fill "close_t" (declared, with a reason): held close t -> close t+1; cost rung × |w_t − w_{t−1}|
+    vol_target      w_t = clip(target_var / realized_var_window, 0, cap) × base signal; same fills as daily_hold
+Universe policy (plan["universe_policy"]): "named" (ETF lists) takes every bar; "liquid_chain" zeroes the position on any
+signal bar outside the per-date universe, inside an earnings window or inside a split-gap exclusion (audit 2026-09-12, F4b).
 """
 from __future__ import annotations
 
@@ -49,7 +52,15 @@ def _weights(plan: dict, g: pd.DataFrame, allow_leaky: bool) -> pd.Series:
 def _returns(plan: dict, g: pd.DataFrame) -> pd.Series:
     if plan["archetype"]["type"] == "overnight_hold":
         return np.log(g["open"].shift(-1) / g["close"])
+    if P.effective_fill(plan) == "open_t+1":
+        return np.log(g["open"].shift(-2) / g["open"].shift(-1))      # decided at close t, entered at the next open, held one full day open to open
     return np.log(g["close"].shift(-1) / g["close"])
+
+
+def _eligible(plan: dict, g: pd.DataFrame) -> pd.Series:
+    if P.universe_policy(plan) != "liquid_chain":
+        return pd.Series(True, index=g.index)
+    return g["in_universe"].astype(bool) & ~g["ern_excl"].astype(bool) & ~g["gap_excl"].astype(bool)
 
 
 def _net(plan: dict, w: pd.Series, r: pd.Series, rung_bp: float) -> pd.Series:
@@ -76,18 +87,19 @@ def evaluate(plan: dict, block: str, study: str, arm: str | None = None, cid: st
     errs = P.validate(plan, allow_leaky=allow_leaky)
     if errs:
         raise ValueError("plan rejected: " + " | ".join(errs))
-    bars = L.bars(plan["universe"], block)
+    fill = P.effective_fill(plan); policy = P.universe_policy(plan)
+    bars = L.bars(plan["universe"], block, horizon_bars=2 if fill == "open_t+1" else 1)
     per_ticker = {}
     for t, g in bars.groupby("ticker", sort=False):
         g = g.reset_index(drop=True)
-        w = _weights(plan, g, allow_leaky); r = _returns(plan, g)
+        w = _weights(plan, g, allow_leaky).where(_eligible(plan, g), 0.0); r = _returns(plan, g)
         keep = g["in_block"].values & r.notna().values
         per_ticker[t] = pd.DataFrame({rg: _net(plan, w, r, rg).values[keep] for rg in rungs}, index=g["trade_date"].values[keep])
     # equal-weight across the universe on each date (a one-name universe is just that name)
     stacked = pd.concat(per_ticker, names=["ticker", "trade_date"])
     port = stacked.groupby(level="trade_date").mean().sort_index()
     out = {"study": study, "block": block, "arm": arm, "sandbox": sandbox, "plan_hash": plan_hash(plan), "ledger_row": (row.n if row else None),
-           "n_names": len(per_ticker), "rungs": {str(rg): O.summarize(port[rg]) for rg in rungs}, "headline_rung_bp": headline}
+           "fill": fill, "universe_policy": policy, "n_names": len(per_ticker), "rungs": {str(rg): O.summarize(port[rg]) for rg in rungs}, "headline_rung_bp": headline}
     out["headline"] = out["rungs"][str(headline)]
     out["_net_headline"] = port[headline]           # for candidate matrices / PBO; not serialised
     return out

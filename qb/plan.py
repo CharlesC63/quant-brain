@@ -27,16 +27,41 @@ OPS = {
     "rolling_max": (2, "args=[x, window]"), "rolling_min": (2, "args=[x, window]"), "where": (3, "args=[cond, a, b]"),
 }
 ARCHETYPES = {
-    "overnight_hold": {"cap": (float, 0.0, 3.0)},                      # position from close t to open t+1, sized by the signal
-    "daily_hold": {"cap": (float, 0.0, 3.0)},                          # position from close t to close t+1, sized by the signal at close t
+    "overnight_hold": {"cap": (float, 0.0, 3.0)},                      # position from close t to open t+1, sized by the signal (fill is close_t by nature)
+    "daily_hold": {"cap": (float, 0.0, 3.0)},                          # signal at close t; fill "open_t+1" (default): open t+1 -> open t+2; "close_t": close t -> close t+1
     "vol_target": {"cap": (float, 0.0, 3.0), "target_var": (float, 1e-4, 1.0), "window": (int, 5, 500), "base": (str, "", "")},
 }
+# Fill convention (data audit 2026-09-12, F4b): a signal computed on bar t fills at the NEXT open unless the plan says otherwise and
+# gives a reason (template (k)). overnight_hold enters at the close by definition, so a non-constant signal there must declare
+# fill "close_t" with a reason (the signal has to be computable before the close). Constant signals have no information set.
+FILLS = ("open_t+1", "close_t")
+# Universe policy (audit F4b / F5): named ETF lists run as they are; any other name needs the per-date universe (close >= $10, 21-day
+# dollar volume >= $10M, chain-bearing that day), the earnings exclusion and the split-gap exclusion applied to the signal bar.
+UNIVERSE_POLICIES = ("named", "liquid_chain")
+ETF_ALLOWLIST = frozenset(["SPY", "QQQ", "IWM", "TLT", "IEF", "UUP", "HYG", "GLD", "XLF", "XLK", "XLE", "XLU", "XLP", "XLY", "XLV", "XLI", "XLB", "RSP", "DIA"])
+
+
+def effective_fill(plan: dict) -> str:
+    arch = plan.get("archetype", {})
+    if arch.get("type") == "overnight_hold": return "close_t"
+    return arch.get("params", {}).get("fill", "open_t+1")
+
+
+def universe_policy(plan: dict) -> str:
+    return plan.get("universe_policy", "named")
 
 
 def validate(plan: dict, allow_leaky: bool = False) -> list[str]:
     errs: list[str] = []
     if not isinstance(plan.get("universe"), list) or not plan["universe"]:
         errs.append("universe: a non-empty list of tickers is required")
+    pol = universe_policy(plan)
+    if pol not in UNIVERSE_POLICIES:
+        errs.append(f"universe_policy: {pol!r} is not one of {UNIVERSE_POLICIES}")
+    elif pol == "named":
+        outside = [t for t in (plan.get("universe") or []) if t not in ETF_ALLOWLIST]
+        if outside:
+            errs.append(f"universe: {outside[:5]} are not on the ETF allow-list — single names need universe_policy 'liquid_chain' (per-date universe, earnings and gap exclusion on the signal bar)")
     names: set[str] = set()
     sel = F.selectable()
     for i, f in enumerate(plan.get("features", [])):
@@ -88,10 +113,25 @@ def validate(plan: dict, allow_leaky: bool = False) -> list[str]:
     if arch.get("type") not in ARCHETYPES:
         errs.append(f"archetype: unknown type {arch.get('type')!r} (allowed: {sorted(ARCHETYPES)})")
     else:
-        schema = ARCHETYPES[arch["type"]]
-        for k, v in arch.get("params", {}).items():
+        schema = ARCHETYPES[arch["type"]]; params = arch.get("params", {})
+        fill, reason = params.get("fill"), params.get("fill_reason", "")
+        if fill is not None and fill not in FILLS:
+            errs.append(f"archetype.fill: {fill!r} is not one of {FILLS}")
+        elif arch["type"] == "overnight_hold":
+            if fill == "open_t+1":
+                errs.append("archetype.fill: overnight_hold enters at the close by definition; 'open_t+1' is not a fill for it")
+            elif plan.get("features") and fill != "close_t":
+                errs.append("archetype.fill: overnight_hold with a non-constant signal enters at the close of the signal bar — declare fill 'close_t' and a fill_reason saying why the signal is known before the close (template (k))")
+            elif fill == "close_t" and not (isinstance(reason, str) and reason.strip()):
+                errs.append("archetype.fill_reason: 'close_t' needs a stated reason")
+        elif fill == "close_t" and not (isinstance(reason, str) and reason.strip()):
+            errs.append("archetype.fill_reason: 'close_t' fills the signal bar's own close — a one-bar execution look-ahead unless the signal is known before the close; state the reason or use the default 'open_t+1' (template (k))")
+        for k, v in params.items():
+            if k in ("fill", "fill_reason"):
+                if k == "fill_reason" and not isinstance(v, str): errs.append("archetype.fill_reason: must be a string")
+                continue
             if k not in schema:
-                errs.append(f"archetype.{k}: unknown knob (allowed: {sorted(schema)})"); continue
+                errs.append(f"archetype.{k}: unknown knob (allowed: {sorted(schema) + ['fill', 'fill_reason']})"); continue
             typ, lo, hi = schema[k]
             if typ is str:
                 if not isinstance(v, str) or (v and v not in names):
