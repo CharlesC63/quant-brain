@@ -1,0 +1,5 @@
+# S21 trial ledger (append-only)
+| # | date | what | block | cid |
+|---|---|---|---|---|
+| 1 | 2026-09-12 | **A1 — the contango gate** on S7's A1 30-day ATM SPY put spread: `gated − uncond` mean return per unit of risk at mid / 50 % / touch, cluster CIs at entry-date / ISO-week / month; contango = VIX3M > VIX at the prior close, no threshold grid. Inputs: S7 trade table, `cboe_wide.parquet`, SPY spot from `s2_gamma_regime_v2`; hashes in `s21_train.meta.json`. Event rate from `test-spec`: 249 A1 trades, contango 92.4 %. Index-premium family: 7. | train | S21:train:v1 |
+| 2 | 2026-09-12 | **A2 — inverse-variance sizing** of the same unconditional series: w = clip(0.12² / RV₂₁, 0.25, 2) at the prior close (σ_ref by Amendment 1); ΔSharpe(sized − uncond) on the monthly aggregation with the three cluster units; drawdown must not deepen. Same inputs, same run (`run --block train` computes both arms once). w median 1.46 on train, w > 1 on 59 %. Index-premium family: 8. | train | S21:train:v1 |

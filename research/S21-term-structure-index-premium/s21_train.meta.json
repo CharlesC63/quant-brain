@@ -1,0 +1,11 @@
+{
+ "trades": "c7f4896d840647de",
+ "cboe": "66974d9911e09e43",
+ "spot": "9ceeabf6d4c0965a",
+ "code": "d1c1c36268559f57",
+ "python": "3.10.12",
+ "pandas": "2.2.3",
+ "numpy": "2.2.6",
+ "n": 246,
+ "block": "train"
+}

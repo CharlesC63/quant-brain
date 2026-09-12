@@ -1,17 +1,4 @@
-CLAUDE.md for Claude Code sessions; lake bootstrap script; gitignore; small study inputs into the repo
-
-CLAUDE.md: hard rule (operator 2026-09-05) that the only sources of
-intelligence are this repository and OptionsRR unless the operator says to
-look elsewhere; the standing constraints; the research discipline (register
-before outcomes, append-only, arm x block, item (o), three rungs, three
-cluster units, daily-horizon scope); the dated state of the program after S7;
-the queue (S8 -> S5 arm D -> S4-ext -> S6); data locations; how to work with
-the operator.
-scripts/bootstrap_lake.sh rebuilds lake/ (gitignored) from the 703 mirror and
-the deterministic rebuilds in research/*/code (panel, gex_strikes, v1 grid,
-v2 grid + label, S1b-v2 events, S7 puts export). research/S4/data and
-research/S7/data carry the small derived inputs (cboe_wide, s4_daily,
-s7_trades_spy).
+DG-12 ruled under the operator's delegation ("I will leave all decisions to you"): the LLM-run operating blueprint (docs/LLM_QUANT_OPERATION_2026-09-12.md) adopted — three LLM seats, everything that touches an outcome deterministic, tool registry + ledger-by-construction, Alpaca for the systematic book (index options live via API 2026-09-02, $0.50/contract), the paper rung as our own fill simulator on live NBBO, S7 A1 as the reconciliation vehicle with no money, the freeze held. S21 registered and run on train (index premium 7-8): the contango gate -0.0045 per unit of risk at the 50 % rung with every interval through zero (the 19 backwardation weeks it removes earned +0.145); inverse-variance sizing WRONG-SIGNED, dSharpe -0.55 [-0.78,-0.06] day, [-1.10,-0.00] month, drawdown -3.8 -> -7.8 units, because the credit per unit of risk rises three-fold from the low to the high VIX tercile (0.028/0.061/0.186). Vol-managed sizing confined to long-beta and directional sleeves. Validation unopened; CEMETERY two rows; Layer 3 empty.
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01GucWGQZ4x2SANQ8vjjDcbs
+Claude-Session: https://claude.ai/code/session_014YowqeN2m4YBxs5CBYLYRE
