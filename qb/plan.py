@@ -14,7 +14,10 @@ every lag is non-negative, the archetype and its knobs are on the allow-list. Lo
 because the only way to see a later bar is a negative lag or a leaky feature, and both are rejected.
 """
 from __future__ import annotations
-import numpy as np, pandas as pd
+
+import numpy as np
+import pandas as pd
+
 from . import features as F
 
 OPS = {

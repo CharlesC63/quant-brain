@@ -6,9 +6,12 @@ calendar-month units, never iid alone; Sharpe annualised by sqrt(252); PSR and D
 PBO by combinatorially symmetric cross-validation (Bailey et al. 2016).
 """
 from __future__ import annotations
+
 from itertools import combinations
-import numpy as np, pandas as pd
-from scipy.stats import norm, skew, kurtosis
+
+import numpy as np
+import pandas as pd
+from scipy.stats import kurtosis, norm, skew
 
 
 def cluster_ci(x: np.ndarray, groups: np.ndarray, n_boot: int = 2000, seed: int = 7) -> tuple[float, float, float]:
@@ -69,7 +72,7 @@ def summarize(net: pd.Series) -> dict:
     x = net.values; d = pd.to_datetime(net.index)
     yrs = pd.Series(x, index=d.year).groupby(level=0).sum()
     ci = three_units(net)
-    return {"n": int(len(x)), "mean_bp": float(x.mean() * 1e4), "sd_bp": float(x.std(ddof=1) * 1e4), "sr_ann": ann_sr(x), "max_dd": max_dd(x),
+    return {"n": len(x), "mean_bp": float(x.mean() * 1e4), "sd_bp": float(x.std(ddof=1) * 1e4), "sr_ann": ann_sr(x), "max_dd": max_dd(x),
             "hit": float((x > 0).mean()), "years_pos": f"{int((yrs > 0).sum())}/{len(yrs)}", "years_pos_share": float((yrs > 0).mean()),
             "ci_day_bp": [ci["day"][0] * 1e4, ci["day"][1] * 1e4], "ci_week_bp": [ci["week"][0] * 1e4, ci["week"][1] * 1e4],
             "ci_month_bp": [ci["month"][0] * 1e4, ci["month"][1] * 1e4], "p_month": ci["month"][2],

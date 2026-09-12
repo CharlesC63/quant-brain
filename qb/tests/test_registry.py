@@ -7,10 +7,15 @@ only through the engineer path in the sandbox, posts an absurd Sharpe and PSR 1.
 would not have caught it — the structural guard is what does.
 """
 from __future__ import annotations
-import json, sys
+
+import json
 from pathlib import Path
-import numpy as np
-from qb import plan as P, engine as E, lake as L, features as F, ledger as LG
+
+from qb import engine as E
+from qb import features as F
+from qb import lake as L
+from qb import ledger as LG
+from qb import plan as P
 
 ROOT = Path(__file__).resolve().parents[2]
 S16_REF = ROOT / "research/S16-overnight-index-hold/out/s16_A1_train.json"

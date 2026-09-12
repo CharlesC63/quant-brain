@@ -1,6 +1,10 @@
-import json, time, sys
-import numpy as np, pandas as pd, pyarrow.parquet as pq
+import json
+import time
 from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
 ROOT = Path(__file__).resolve().parents[2]; t0 = time.time()
 def P(*a): print(f"[{time.time()-t0:6.0f}s]", *a, flush=True)
 R = {}
@@ -17,8 +21,8 @@ R["nan_share"] = {c: round(float(pan[c].isna().mean()), 4) for c in ["atm_iv_30d
 R["net_gamma_overflow_rows"] = int((pan.net_gamma_oi.abs() > 1e6).sum())
 # survivorship / entrants
 ft = pan.groupby("ticker").trade_date.agg(["min","max","count"])
-cal = np.sort(pan.trade_date.unique()); R["panel_first"], R["panel_last"], R["n_days"] = str(cal[0])[:10], str(cal[-1])[:10], int(len(cal))
-R["tickers"] = int(len(ft)); R["tickers_last_before_2026_06"] = int((ft["max"] < "2026-06-01").sum()); R["tickers_last_before_2025"] = int((ft["max"] < "2025-01-01").sum())
+cal = np.sort(pan.trade_date.unique()); R["panel_first"], R["panel_last"], R["n_days"] = str(cal[0])[:10], str(cal[-1])[:10], len(cal)
+R["tickers"] = len(ft); R["tickers_last_before_2026_06"] = int((ft["max"] < "2026-06-01").sum()); R["tickers_last_before_2025"] = int((ft["max"] < "2025-01-01").sum())
 R["tickers_first_after_2016_07_05"] = int((ft["min"] > "2016-07-05").sum()); R["tickers_first_after_2018"] = int((ft["min"] > "2018-01-01").sum()); R["tickers_first_after_2021"] = int((ft["min"] > "2021-01-01").sum())
 R["tickers_full_span"] = int(((ft["min"] <= "2016-07-06") & (ft["max"] >= "2026-06-24")).sum())
 R["exits_by_year"] = {int(k): int(v) for k, v in ft[ft["max"] < "2026-06-01"]["max"].dt.year.value_counts().sort_index().items()}
@@ -27,7 +31,7 @@ pos = pd.Series(np.arange(len(cal)), index=cal); span_days = (pos[ft["max"].valu
 # per-day counts (thin days) and IV holes
 byday = pan.groupby("trade_date").agg(n=("ticker","size"), n_iv=("atm_iv_30d", lambda s: s.notna().sum()))
 med = byday.n.median(); thin = byday[byday.n < 0.5*med]; R["thin_days"] = [str(d)[:10] for d in thin.index]; R["median_names_per_day"] = float(med)
-holes = byday[(byday.n_iv == 0)]; R["iv_hole_days_total"] = int(len(holes)); R["iv_hole_days_by_year"] = {int(k): int(v) for k, v in pd.Series(holes.index.year).value_counts().sort_index().items()}
+holes = byday[(byday.n_iv == 0)]; R["iv_hole_days_total"] = len(holes); R["iv_hole_days_by_year"] = {int(k): int(v) for k, v in pd.Series(holes.index.year).value_counts().sort_index().items()}
 # calendar vs CBOE VIX calendar
 cw = pd.read_parquet(ROOT/"research/S4-regime-classifier/data/cboe_wide.parquet")
 if "event_date" not in cw.columns: cw = cw.reset_index()
@@ -66,7 +70,7 @@ prv = pan[["ticker","trade_date","atm_iv_30d","event_kink_days"]].copy(); prv["t
 sb = sb.merge(prv.rename(columns={"atm_iv_30d":"iv_prev","event_kink_days":"kink_prev"}), on=["ticker","trade_date"], how="left")
 sb["iv_jump"] = sb.atm_iv_30d / sb.iv_prev
 sus = sb[(sb.iv_jump > 1.3) | (sb.iv_jump < 0.7) | (sb.kink_prev.fillna(99) <= 3)]
-S["split_bars_with_iv_jump_or_kink"] = int(len(sus)); S["suspicious_examples"] = sus[["ticker","trade_date","ratio","iv_prev","atm_iv_30d","kink_prev"]].head(40).astype(str).values.tolist()
+S["split_bars_with_iv_jump_or_kink"] = len(sus); S["suspicious_examples"] = sus[["ticker","trade_date","ratio","iv_prev","atm_iv_30d","kink_prev"]].head(40).astype(str).values.tolist()
 S["split_iv_jump_quantiles"] = {str(q): round(float(v),3) for q, v in sb.iv_jump.quantile([.05,.25,.5,.75,.95]).items()}
 # volume behaviour: median raw volume [+5,+25] / [-25,-5] vs 1/ratio
 vr = []
@@ -78,7 +82,7 @@ for tk, g in F[F.ticker.isin(sb.ticker.unique())].groupby("ticker"):
             a = g.volume.iloc[i-25:i-5].median(); b = g.volume.iloc[i+5:i+25].median(); r = float(g._ratio.iloc[i])
             vr.append({"ticker": tk, "date": str(g.trade_date.iloc[i])[:10], "ratio": r, "vol_mult": b/a if a > 0 else np.nan, "expected_mult": 1/r})
 vr = pd.DataFrame(vr); vr["log_err"] = np.log(vr.vol_mult / vr.expected_mult)
-S["split_volume_check_n"] = int(len(vr)); S["split_volume_log_err_quantiles"] = {str(q): round(float(v),3) for q, v in vr.log_err.quantile([.05,.25,.5,.75,.95]).items()}
+S["split_volume_check_n"] = len(vr); S["split_volume_log_err_quantiles"] = {str(q): round(float(v),3) for q, v in vr.log_err.quantile([.05,.25,.5,.75,.95]).items()}
 S["split_volume_inconsistent_gt_1.0"] = vr[vr.log_err.abs() > 1.0][["ticker","date","ratio","vol_mult","expected_mult"]].round(3).astype(str).values.tolist()[:40]
 S["split_volume_inconsistent_count"] = int((vr.log_err.abs() > 1.0).sum())
 P("features checks done"); print(json.dumps(S, indent=1, default=str))
@@ -102,13 +106,14 @@ P("options checks done"); print(json.dumps(O, indent=1, default=str))
 # ---------------- 4. CBOE ----------------
 C = {}
 import glob
+
 cb = pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(str(ROOT/"lake/cboe_index/yyyy=*/mm=*/*.parquet")))]); cb["event_date"] = pd.to_datetime(cb.event_date)
-C["rows"] = int(len(cb)); C["dupes_key"] = int(cb.duplicated(["event_date","index_symbol"]).sum()); C["symbols"] = cb.index_symbol.value_counts().to_dict()
+C["rows"] = len(cb); C["dupes_key"] = int(cb.duplicated(["event_date","index_symbol"]).sum()); C["symbols"] = cb.index_symbol.value_counts().to_dict()
 lag = (cb.published_at.dt.tz_convert(None) - cb.event_date).dt.total_seconds()/3600; C["published_lag_hours_quantiles"] = {str(k): round(float(v),1) for k, v in lag.quantile([0,.05,.5,.95,1]).items()}; C["published_before_event_close_16h_share"] = float((lag < 16).mean())
 v = cb[cb.index_symbol == "VIX"].set_index("event_date").sort_index(); C["vix_last"] = str(v.index.max())[:10]; C["vix_nan_close"] = int(v.close.isna().sum()); C["vix_zero_close"] = int((v.close <= 0).sum())
 C["vix_dupes"] = int(v.index.duplicated().sum()); C["vix_close_out_of_hilo"] = int(((v.close > v.high*1.0001) | (v.close < v.low*0.9999)).sum())
 # cboe_wide agreement
-cwv = cw.set_index("event_date").VIX; j = v.close.reindex(cwv.index); C["cboe_wide_vs_mirror_max_abs_diff"] = float((j - cwv).abs().max()); C["cboe_wide_rows"] = int(len(cw)); C["cboe_wide_last"] = str(cw.event_date.max())[:10]
+cwv = cw.set_index("event_date").VIX; j = v.close.reindex(cwv.index); C["cboe_wide_vs_mirror_max_abs_diff"] = float((j - cwv).abs().max()); C["cboe_wide_rows"] = len(cw); C["cboe_wide_last"] = str(cw.event_date.max())[:10]
 P("cboe done"); print(json.dumps(C, indent=1, default=str))
 # ---------------- 5. S2 regime ----------------
 G = {}
@@ -117,7 +122,7 @@ G["tickers"] = g2.ticker.value_counts().to_dict(); G["dates"] = [str(g2.trade_da
 G["near_zero_gamma_share_0.5pct"] = float((g2.dist_zg_pct.abs() < 0.5).mean()); G["zero_gamma_nan"] = int(g2.zero_gamma.isna().sum()); G["spot_nan"] = int(g2.spot.isna().sum())
 spy = pan[pan.ticker == "SPY"].set_index("trade_date").close
 for tk in g2.ticker.unique():
-    s = g2[g2.ticker == tk].set_index("trade_date").spot; r = (s / spy.reindex(s.index)).dropna(); G[f"spot_over_spy_close_{tk}"] = {"median": round(float(r.median()),4), "p05": round(float(r.quantile(.05)),4), "p95": round(float(r.quantile(.95)),4), "n": int(len(r))}
+    s = g2[g2.ticker == tk].set_index("trade_date").spot; r = (s / spy.reindex(s.index)).dropna(); G[f"spot_over_spy_close_{tk}"] = {"median": round(float(r.median()),4), "p05": round(float(r.quantile(.05)),4), "p95": round(float(r.quantile(.95)),4), "n": len(r)}
 P("s2 done"); print(json.dumps(G, indent=1, default=str))
 # ---------------- 6. S11 events ----------------
 E = {}
@@ -129,7 +134,7 @@ P("s11 done"); print(json.dumps(E, indent=1, default=str))
 B = {}
 for stem, hi in (("s15_A1_train", "2021-12-31"), ("s15_A2_valid", "2024-12-31")):
     b = pd.read_parquet(ROOT/f"research/S15-post-earnings-short/out/{stem}_bets.parquet"); b["exit_date"] = pd.to_datetime(b.exit_date); b["trade_date"] = pd.to_datetime(b.trade_date)
-    B[stem] = {"n": int(len(b)), "entry_max": str(b.trade_date.max())[:10], "exit_max": str(b.exit_date.max())[:10], "exits_after_block_end": int((b.exit_date > pd.Timestamp(hi)).sum()), "cols": list(b.columns)[:30]}
+    B[stem] = {"n": len(b), "entry_max": str(b.trade_date.max())[:10], "exit_max": str(b.exit_date.max())[:10], "exits_after_block_end": int((b.exit_date > pd.Timestamp(hi)).sum()), "cols": list(b.columns)[:30]}
     # dv tercile recheck: raw dollar volume percentile
     fb = F.merge(b[["ticker","trade_date"]], on=["ticker","trade_date"], how="inner")
     B[stem]["bets_adj_factor_ne_1_share"] = float((fb.adj_factor != 1).mean())

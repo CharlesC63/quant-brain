@@ -5,17 +5,17 @@ repos:
     hooks:
       - id: ruff
         name: ruff (qb/ and scripts/)
-        entry: ~/.venvs/quant-brain-py311/bin/ruff check qb scripts
+        entry: bash -c '~/.venvs/quant-brain-py311/bin/ruff check qb scripts'   # bash expands ~; pre-commit does not
         language: system
         pass_filenames: false
       - id: ledger-check
         name: family charges sum to the recorded totals
-        entry: ~/.venvs/quant-brain-py311/bin/python -m qb.ledger check
+        entry: bash -c '~/.venvs/quant-brain-py311/bin/python -m qb.ledger check'
         language: system
         pass_filenames: false
       - id: registry-spec
         name: qb registry spec (6 tests, ~1 s)
-        entry: ~/.venvs/quant-brain-py311/bin/python -m qb.tests.test_registry
+        entry: bash -c '~/.venvs/quant-brain-py311/bin/python -m qb.tests.test_registry'
         language: system
         pass_filenames: false
       - id: no-secrets

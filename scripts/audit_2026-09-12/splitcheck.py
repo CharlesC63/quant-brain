@@ -1,7 +1,11 @@
 """Which detected 'splits' are really binary price events? Volume test: a true k:1 split multiplies share volume by ~k permanently;
 a real +/-50-100% move does not. Then: which recorded bets (S12/S13/S14/S15 tables) hold a position across such a day."""
-import numpy as np, pandas as pd, json, glob
+import glob
 from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
 ROOT = Path(__file__).resolve().parents[2]
 F = pd.read_parquet(ROOT/"lake/features/features_daily.parquet", columns=["ticker","trade_date","close","adj_factor","split_bar","volume"]); F["trade_date"] = pd.to_datetime(F.trade_date)
 F = F.sort_values(["ticker","trade_date"]).reset_index(drop=True); F["ratio"] = F.groupby("ticker").adj_factor.shift(1) / F.adj_factor

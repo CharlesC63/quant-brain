@@ -1,5 +1,9 @@
-import hashlib, json, glob, os
+import glob
+import hashlib
+import json
+import os
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[2]
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()[:16]
 # recorded -> (file whose hash it is, source of the record)
@@ -32,7 +36,8 @@ checks = [
  ("research/S8-cross-sectional-options/code/s8_hedged.py", "d77a06df22824d17", "s8_hedged meta code_sha256"),
 ]
 for m in ["c1_squeeze_internals","c2_trend_structure","c3_composite_scores","c4_oscillators","c5_htf_alignment","c6_extension","c7_volume"]:
-    rec = json.load(open(ROOT/"lake/s9/s9_features.parquet.meta.json"))["ports_sha256"][m]
+    with open(ROOT/"lake/s9/s9_features.parquet.meta.json") as fh:
+        rec = json.load(fh)["ports_sha256"][m]
     checks.append((f"research/S9-fire-feature-importance/code/ports/{m}.py", rec, "s9 meta ports_sha256"))
 bad = 0
 for f, rec, src in checks:
@@ -44,4 +49,6 @@ for f, rec, src in checks:
 print("mismatches:", bad)
 # study-level meta files that record their own input hashes
 for mf in sorted(glob.glob(str(ROOT/"research/S*/**/*.meta.json"), recursive=True)):
-    print("--", os.path.relpath(mf, ROOT)); print("   ", open(mf).read().replace("\n"," ")[:600])
+    print("--", os.path.relpath(mf, ROOT))
+    with open(mf) as fh:
+        print("   ", fh.read().replace("\n"," ")[:600])

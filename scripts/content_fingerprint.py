@@ -12,9 +12,13 @@ and finally sha256 over "name:hexdigest" lines joined by \\n. First 16 hex print
 
 usage: python3 scripts/content_fingerprint.py FILE.parquet [--key ticker,trade_date] [--columns]
 """
-import hashlib, argparse
-import numpy as np, pandas as pd
+import argparse
+import hashlib
+
+import numpy as np
+import pandas as pd
 import pyarrow.parquet as pq
+
 
 def _col_hash(s: pd.Series, order: np.ndarray) -> str:
     s = s.iloc[order]; h = hashlib.sha256()

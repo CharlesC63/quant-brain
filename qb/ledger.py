@@ -12,8 +12,12 @@ last column; S13–S18 write the family charge there (``index hold 6``). Both ar
 ``tag`` and, where it matches ``<family> <n>``, also as ``family`` and ``charge``.
 """
 from __future__ import annotations
-import json, re, sqlite3, sys
-from dataclasses import dataclass, asdict
+
+import json
+import re
+import sqlite3
+import sys
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

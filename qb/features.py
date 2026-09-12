@@ -6,9 +6,12 @@ The leaky family (`next_return`, `next_open_return`) is registered so the guard 
 is never in `selectable()`.
 """
 from __future__ import annotations
+
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
-import numpy as np, pandas as pd
+
+import numpy as np
+import pandas as pd
 
 
 @dataclass(frozen=True)
