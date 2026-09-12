@@ -25,6 +25,6 @@ repos:
         pass_filenames: false
       - id: no-simpler-source
         name: no Simpler .ts source in the tree
-        entry: bash -c 'if git diff --cached --name-only | grep -E "\.ts$" | grep -vi "typescript" ; then echo "a .ts file is staged; the repo stores specs, never Simpler source"; exit 1; fi'
+        entry: bash -c 'if git diff --cached --name-only | grep -E "\.ts$" | grep -v "^sources/tos-suite/" | grep -vi "typescript" ; then echo "a .ts file is staged outside sources/tos-suite/ (the operator'"'"'s own thinkorswim studies); the repo stores specs, never Simpler source"; exit 1; fi'
         language: system
         pass_filenames: false
