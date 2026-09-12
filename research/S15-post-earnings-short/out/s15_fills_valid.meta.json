@@ -1,0 +1,17 @@
+{
+ "artifact": "lake/s15/s15_fills_valid.parquet",
+ "sha256": "0a00e20bd8eccc6b",
+ "rows": 124249,
+ "pairs": 4527,
+ "source": "massive/us_stocks_sip/minute_aggs_v1/ via Athena quant_brain.sip_minute_v1 (ym projection) joined to quant_brain.s15_fill_pairs; CTAS quant_brain.s15_fills -> quant-brain/lake/s15_fills/; 14.28 GB scanned",
+ "inputs": {
+  "a3_bets": "research/S15-post-earnings-short/out/s15_A3_valid_bets.parquet (Run 4; code 60ce3e555e6b7bc7)",
+  "features_sha256": "127835ac84e91c59",
+  "pairs_csv_sha256": "6390abed577b17a5"
+ },
+ "code_sha256_at_build": "a6b3c821ce1117af",
+ "code_sha256_at_corrected_run": "7b89e58da888ffba",
+ "code_sha256_current": "26e9ee23b21aae17",
+ "built": "2026-09-12",
+ "note": "written 2026-09-12 late on the Critic's finding that S15 carried no .meta.json"
+}

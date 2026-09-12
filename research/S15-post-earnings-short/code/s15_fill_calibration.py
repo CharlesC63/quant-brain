@@ -11,7 +11,7 @@ the achievable price is measured on every recorded entry morning. Fill definitio
     FWORST  the 09:30 bar's low (the worst print of the first minute; template (k)'s worst case for a short) — reported
 The exit is unchanged (the close 21 bars later, a closing order). For a short the return moves by  delta = log(F / F0)  (negative when
 the price fell after the open). The SPY hedge leg's own first-five-minute slippage (log(F5_SPY / open_SPY)) is reported beside, not added.
-Commands: test-spec | export-pairs | sql | athena | run --i-have-a-ledger-row. The Athena work reads the mirror in place and writes only
+Commands: test-spec | export-pairs | sql | athena | delayed-opens | run --i-have-a-ledger-row. The Athena work reads the mirror in place and writes only
 under quant-brain/ prefixes; nothing here pulls the 45 GB.
 """
 from __future__ import annotations
@@ -136,11 +136,22 @@ def run(out_dir: Path, rung: float = X.HEADLINE) -> dict:
     # the hedge leg: SPY's first five minutes on the same mornings (reported, not added)
     sd = np.log(spy["F5"] / spy["F0"]).dropna(); res["spy_leg_first5_bp"] = {"mean": float(sd.mean() * 1e4), "median": float(sd.median() * 1e4), "n": int(len(sd))}
     res["verdict"] = f"headline {HEADLINE_FILL}: DG-11 {'PASS' if h['gate_dg11'] else 'FAIL'} (mean {h['mean']*1e4:+.1f} bp, PSR {psr:.4f})"
+    res["fill_bars_in_window"] = {str(k): int(v) for k, v in m["n_bars_5"].value_counts().sort_index().items()}   # Critic F7: F5 is the VWAP of the bars PRESENT in 09:30-09:34
     out_dir.mkdir(parents=True, exist_ok=True); (out_dir / "s15_A4_valid.json").write_text(json.dumps(res, indent=1, default=float))
     series[HEADLINE_FILL].drop(columns=["dt"]).to_parquet(out_dir / "s15_A4_valid_bets.parquet", index=False)
-    res["missing_0930_tickers_top"] = m[m["F0"].isna()]["ticker"].value_counts().head(10).to_dict() if m["F0"].isna().any() else {}
     pd.DataFrame({k: {"n": v["n"], "slippage_bp": v["slippage_bp_mean"], "mean_bp": v["mean"] * 1e4, "month_lo": v["ci_month"][0] * 1e4, "month_hi": v["ci_month"][1] * 1e4, "years": v["years_pos"], "t_month": v["t_month"]} for k, v in res["fills"].items()}).T.to_csv(out_dir / "s15_A4_valid_fills.csv")
     print(json.dumps({k: res[k] for k in ("n_bets", "n_with_minutes", "daily_open_vs_0930_open", "spy_leg_first5_bp", "verdict")}, indent=1, default=float)); return res
+
+
+def delayed_opens(out_dir: Path) -> None:
+    """Critic (2026-09-12) minor finding: the delayed-open diagnostic was dead code. This writes the artifact: for every recorded Run 4 bet
+    without a 09:30 bar in the extract, the first bar's time and the number of bars in 09:30-09:59. No outcome column is read."""
+    b = pd.read_parquet(BETS_A3, columns=["ticker", "trade_date"]); b["dt"] = pd.to_datetime(b["trade_date"]).dt.strftime("%Y-%m-%d")
+    mm = pd.read_parquet(FILLS); mm["t"] = pd.to_datetime(mm["window_start"], unit="ns", utc=True).dt.tz_convert(NY); mm["hm"] = mm["t"].dt.strftime("%H:%M")
+    g = mm.groupby(["ticker", "dt"]).agg(first_bar=("hm", "min"), n_bars_0930_0959=("hm", "size")).reset_index()
+    x = b.merge(g, on=["ticker", "dt"], how="left"); d = x[x["first_bar"] != "09:30"].sort_values(["dt", "ticker"])
+    out_dir.mkdir(parents=True, exist_ok=True); d[["ticker", "dt", "first_bar", "n_bars_0930_0959"]].to_csv(out_dir / "s15_A4_delayed_opens.csv", index=False)
+    print(f"bets {len(b)}; without a 09:30 bar {len(d)} (no bars at all in 09:30-09:59: {int(d['first_bar'].isna().sum())}); first-bar times: {d['first_bar'].value_counts().sort_index().to_dict()}; by year {d['dt'].str[:4].value_counts().sort_index().to_dict()}; wrote {out_dir / 's15_A4_delayed_opens.csv'}")
 
 
 # ------------------------------------------------------------------------------------------------------------ test-spec
@@ -170,13 +181,14 @@ def test_spec() -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("test-spec", "export-pairs", "sql", "athena"): sub.add_parser(c)
+    for c in ("test-spec", "export-pairs", "sql", "athena", "delayed-opens"): sub.add_parser(c)
     r = sub.add_parser("run"); r.add_argument("--i-have-a-ledger-row", action="store_true"); r.add_argument("--out-dir", type=Path, default=HERE / "out"); r.add_argument("--rung", type=float, default=X.HEADLINE)
     a = ap.parse_args()
     if a.cmd == "test-spec": test_spec()
     elif a.cmd == "export-pairs": export_pairs()
     elif a.cmd == "sql": print("\n\n".join(sql_statements()))
     elif a.cmd == "athena": athena_run()
+    elif a.cmd == "delayed-opens": delayed_opens(HERE / "out")
     elif a.cmd == "run":
         if not a.i_have_a_ledger_row: sys.exit("refused: write the ledger row first (--i-have-a-ledger-row)")
         sys.path.insert(0, str(ROOT)); from qb.ledger import require_row; require_row("S15-post-earnings-short", "valid", arm="A4")

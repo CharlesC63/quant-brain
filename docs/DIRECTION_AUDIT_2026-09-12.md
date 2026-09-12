@@ -37,7 +37,7 @@
 
 **3.4 Nobody computed what the candidate is worth at retail scale.** The record measures edge per bet. On the recorded Run 4 table (descriptive; no trial): 1,396 bets a year, 8.8 per entry day, held 21 bars; taking every bet means **122 concurrent short-and-hedge pairs on average, 384 at the peak**. Capped books drawn at random within each day, 200 seeds, annualised as mean per bet × 12 turns, on capital at Reg T's ≈ 2 × notional (short 150 % + hedge 50 %):
 
-| concurrent cap | bets / year | mean per bet | 5th–95th across seeds | annual on capital | P(three-year mean < 0) |
+| concurrent cap | bets / year | mean per bet | 5th–95th across seeds | annual on capital | share of within-sample resamples with a negative mean (NOT a forward probability — Critic) |
 |---|---|---|---|---|---|
 | 10 | 110 | +44 bp | [−24, +120] | +2.7 % [−1.5, +7.2] | 0.14 |
 | 20 | 214 | +52 bp | [+11, +95] | +3.1 % [+0.6, +5.7] | 0.01 |
@@ -45,7 +45,7 @@
 | 80 | 675 | +76 bp | [+64, +88] | +4.6 % [+3.8, +5.3] | 0.00 |
 | 120 | 886 | +94 bp | [+83, +105] | +5.6 % [+5.0, +6.3] | 0.00 |
 
-Before the hedge's own spread (≈ 1 bp a side, inside the rung), before financing (a cash account holding the margin pays none), before slippage at the open (the paper quarter's question). **Reading:** the edge is real and it is a breadth edge — at ten positions it is noise, at forty or more it is a steady 4–6 % a year on capital with a peak-to-trough that the record has not yet computed at the portfolio level. Against that, the operation's incremental cost of ≈ $300–800 a month is 3.6–9.6 % a year on a $100,000 account and 1.4–3.8 % on $250,000. **The candidate alone does not pay for the full stack at a small account.** It pays for the cheap version of it (Alpaca, commission-free equities, the simulator, one data plan) and it earns a place as ballast in a book that needs more than one sleeve.
+Before the hedge's own spread (≈ 1 bp a side, inside the rung), before financing — **which is unmodelled and unquantified: a cash account cannot carry the short leg, and whether short proceeds fund the long leg at a margin account's rebate and interest is not in the record (Critic F9)** — and before slippage at the open (measured later the same night at 5.7 bp per bet, Run 5). **Reading** (the last column is the share of reseeded draws from the same 4,064 already-read bets whose mean came out negative; it says how noisy a capped book is on this block, not what the next three years will do): the edge is real and it is a breadth edge — at ten positions it is noise, at forty or more it is a steady 4–6 % a year on capital with a peak-to-trough that the record has not yet computed at the portfolio level. Against that, the operation's incremental cost of ≈ $300–800 a month is 3.6–9.6 % a year on a $100,000 account and 1.4–3.8 % on $250,000. **The candidate alone does not pay for the full stack at a small account.** It pays for the cheap version of it (Alpaca, commission-free equities, the simulator, one data plan) and it earns a place as ballast in a book that needs more than one sleeve.
 
 **3.5 Two subscriptions carry no measured role.** SpotGamma's live label was never wired to anything the record trusts and the gamma regime is dead as a trade gate; TrendSpider was designated the conformance oracle and never run. Both may still serve the discretionary desk, which has no measured default trade. That is a spend decision, not a research one.
 
