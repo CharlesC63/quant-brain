@@ -1,66 +1,145 @@
 {
-  "_about": "Trial families of the record, arm × block, as stated in CLAUDE.md §3/§4 and MASTERPLAN §6 on 2026-09-12. Each charge names the study and the trials it spent. `recorded_total` is the number the prose states; `qb.ledger check` fails if the charges do not sum to it. Append charges; never edit a spent one. The evaluator reads family_n(<family>) for the DSR threshold.",
+  "_about": "Trial families of the record, arm × block, as stated in CLAUDE.md §3/§4 and MASTERPLAN §6 on 2026-09-12. Each charge names the study and the trials it spent. `recorded_total` is the number the prose states; `qb.ledger check` fails if the charges do not sum to it. Append charges; never edit a spent one. The evaluator reads family_n(<family>) for the DSR threshold. 2026-09-12 audit: 'straddle' is an alias of 'cross-sectional' (one family of six); 'earnings-event' (S11) added at zero.",
   "families": {
     "squeeze-fire": {
       "recorded_total": 36,
       "status": "closed for indicator batches (CLAUDE.md §4a: no further indicator batch)",
       "charges": [
-        {"study": "S1b-squeeze-fire", "trials": 12, "note": "withdrawn as untested but charged (ruling 2026-09-04)"},
-        {"study": "S2-gex-proxy-regime", "trials": 1, "note": "part (B) v1"},
-        {"study": "S1b-v2-squeeze-fire-taught", "trials": 12},
-        {"study": "S2-gex-proxy-regime", "trials": 1, "note": "part (B)-v2"},
-        {"study": "S9-fire-feature-importance", "trials": 2, "note": "rows 27–28, A1 direction and A2 expansion"},
-        {"study": "S10-squeeze-settings-plateau", "trials": 1, "note": "29"},
-        {"study": "S12-early-squeeze-entry", "trials": 1, "note": "30"},
-        {"study": "S13-directional-assembly-line", "trials": 6, "note": "the six squeeze-conditioned rules, 31–36"}
+        {
+          "study": "S1b-squeeze-fire",
+          "trials": 12,
+          "note": "withdrawn as untested but charged (ruling 2026-09-04)"
+        },
+        {
+          "study": "S2-gex-proxy-regime",
+          "trials": 1,
+          "note": "part (B) v1"
+        },
+        {
+          "study": "S1b-v2-squeeze-fire-taught",
+          "trials": 12
+        },
+        {
+          "study": "S2-gex-proxy-regime",
+          "trials": 1,
+          "note": "part (B)-v2"
+        },
+        {
+          "study": "S9-fire-feature-importance",
+          "trials": 2,
+          "note": "rows 27–28, A1 direction and A2 expansion"
+        },
+        {
+          "study": "S10-squeeze-settings-plateau",
+          "trials": 1,
+          "note": "29"
+        },
+        {
+          "study": "S12-early-squeeze-entry",
+          "trials": 1,
+          "note": "30"
+        },
+        {
+          "study": "S13-directional-assembly-line",
+          "trials": 6,
+          "note": "the six squeeze-conditioned rules, 31–36"
+        }
       ]
     },
     "directional batch": {
       "recorded_total": 30,
       "status": "open; S15 reopens as 31 on the desk's measured borrow",
       "charges": [
-        {"study": "S13-directional-assembly-line", "trials": 14, "note": "1–14"},
-        {"study": "S14-triggers-without-simpler", "trials": 12, "note": "15–26"},
-        {"study": "S15-post-earnings-short", "trials": 3, "note": "27–28 train (Run 1 expiry-day error charged, Run 2 announcement gap), 29 validation under DG-11"},
-        {"study": "S18-risk-managed-etf-trend", "trials": 1, "note": "30, train"}
+        {
+          "study": "S13-directional-assembly-line",
+          "trials": 14,
+          "note": "1–14"
+        },
+        {
+          "study": "S14-triggers-without-simpler",
+          "trials": 12,
+          "note": "15–26"
+        },
+        {
+          "study": "S15-post-earnings-short",
+          "trials": 3,
+          "note": "27–28 train (Run 1 expiry-day error charged, Run 2 announcement gap), 29 validation under DG-11"
+        },
+        {
+          "study": "S18-risk-managed-etf-trend",
+          "trials": 1,
+          "note": "30, train"
+        }
       ]
     },
     "index hold": {
       "recorded_total": 7,
       "status": "open",
       "charges": [
-        {"study": "S14-triggers-without-simpler", "trials": 1, "note": "T10, the overnight drift"},
-        {"study": "S16-overnight-index-hold", "trials": 6, "note": "A1/A2 train (2–3), Amendment 1 IWM train re-read (4–5), IWM validation (6–7)"}
+        {
+          "study": "S14-triggers-without-simpler",
+          "trials": 1,
+          "note": "T10, the overnight drift"
+        },
+        {
+          "study": "S16-overnight-index-hold",
+          "trials": 6,
+          "note": "A1/A2 train (2–3), Amendment 1 IWM train re-read (4–5), IWM validation (6–7)"
+        }
       ]
     },
     "index premium": {
       "recorded_total": 8,
       "status": "open; the VIX-level gate on S7 A1 would be 9 (not registered)",
       "charges": [
-        {"study": "S7-index-premium-benchmark", "trials": 6, "note": "three strike arms × train/valid"},
-        {"study": "S21-term-structure-index-premium", "trials": 2, "note": "A1 contango gate, A2 inverse-variance sizing, train (2026-09-12)"}
+        {
+          "study": "S7-index-premium-benchmark",
+          "trials": 6,
+          "note": "three strike arms × train/valid"
+        },
+        {
+          "study": "S21-term-structure-index-premium",
+          "trials": 2,
+          "note": "A1 contango gate, A2 inverse-variance sizing, train (2026-09-12)"
+        }
       ]
     },
     "cross-sectional": {
       "recorded_total": 6,
       "status": "closed (S8 Run 3, 2026-09-06); reopens only on the journal's measured fills",
       "charges": [
-        {"study": "S8-cross-sectional-options", "trials": 6, "note": "gate trials 1–2, hedged arms A1–A4 on train"}
+        {
+          "study": "S8-cross-sectional-options",
+          "trials": 6,
+          "note": "gate trials 1–2, hedged arms A1–A4 on train"
+        }
       ]
     },
     "straddle": {
       "recorded_total": 6,
-      "status": "COMPOSITION NOT RECONCILED — CLAUDE.md §4 (2026-09-07 late) lists 'straddle 6'; S11's own file says family 0. Reconcile before charging this family again.",
+      "status": "ALIAS of cross-sectional (reconciled 2026-09-12, data audit F6): MASTERPLAN §2 names 'the straddle family (cross-sectional, 6, closed)' — the same six S8 trials. CLAUDE.md §4 listed 'straddle 6, cross-sectional 6' as if two families; it is one. Never charge this alias; charge cross-sectional.",
       "charges": [
-        {"study": "unreconciled", "trials": 6, "note": "placeholder carrying the recorded total; replace with the real charge list"}
+        {
+          "study": "S8-cross-sectional-options",
+          "trials": 6,
+          "note": "the same six trials as the cross-sectional family (gate 1–2, hedged arms A1–A4); alias, not a second charge"
+        }
       ]
     },
     "squeeze-state": {
       "recorded_total": 2,
       "status": "closed",
       "charges": [
-        {"study": "S1-surface-compression", "trials": 2}
+        {
+          "study": "S1-surface-compression",
+          "trials": 2
+        }
       ]
+    },
+    "earnings-event": {
+      "recorded_total": 0,
+      "status": "open at zero (S11 registered 2026-09-06 and halted before any trial; its ledger names this family)",
+      "charges": []
     }
   }
 }

@@ -38,3 +38,10 @@ The Reader and Critic as scripted seats, the fill simulator on the Alpaca option
 ## Guard status of the existing study scripts
 
 S15, S16, S18 and S21 call `qb.ledger.require_row` (the `--i-have-a-ledger-row` flag is kept for the command line but the row itself is checked). Older study scripts (S1–S14) predate the guard and are not re-wired; they are dead studies and are not to be re-run under this package without a new ledger row.
+
+## Audit 2026-09-12 — what the registry must carry before its first signal-driven or single-name study (`docs/DATA_AUDIT_2026-09-12.md` F3, F4)
+
+- **Fill convention.** `daily_hold` and `overnight_hold` take the position at the close of the signal bar (w_t from the graph evaluated on bar t, return from close t). For a constant signal (S16) or a trailing-variance weight that is the literature's convention; for a signal built from bar t's own close it is a one-bar execution look-ahead that template (k) forbids. The archetype gets an explicit `fill` parameter (`"open_t+1"` default, `"close_t"` only with a stated reason) before any plan with a non-constant signal is registered. The S16 reference test is unaffected (constant signal).
+- **Per-date universe and gap exclusion.** `lake.bars` returns every row of the named tickers; nothing in the engine applies `in_universe`, `ern_excl` or `gap_excl`. Fine for SPY / QQQ / IWM; not for single names. Both must live in `qb.lake` (row masks handed out with the bars) before a single-name plan runs.
+- **Block end.** `lake.bars` hands out one outcome bar past the block end (into the holdout for `valid`). Keep it at one and document it, or truncate to the block's last close; the path-based studies outside the registry read up to 41 bars past the end and are being fixed the same way.
+- **Split detector.** `features_daily` is built by `s12_entry.split_adjust`, which the audit found adjusting real ±50–300 % days away (F2). The rebuilt table gets a new hash; `lake.FEATURES_DAILY` points at whichever build the metas name.
