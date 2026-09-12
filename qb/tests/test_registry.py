@@ -131,8 +131,8 @@ def t8_universe_policy():
 
 def t6_families():
     probs = LG.check_families(); assert not probs, probs
-    assert LG.family_n("index premium") == 8 and LG.family_n("directional batch") == 31
-    print("t6 families: every charge list sums to the recorded total; index premium 8, directional 31")
+    assert LG.family_n("index premium") == 8 and LG.family_n("directional batch") == 32
+    print("t6 families: every charge list sums to the recorded total; index premium 8, directional 32")
 
 
 if __name__ == "__main__":
